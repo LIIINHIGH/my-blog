@@ -19,8 +19,8 @@ Thumbs.db
 *.log
 npm-debug.log*
 
+# 编辑器临时文件（Windows 写盘抖动残留）
+*~*
+
 # 本地搜索索引产物（阶段 5 由 pagefind 生成）
 public/pagefind/
-
-# �༭����ʱ�ļ�
-*.~*
