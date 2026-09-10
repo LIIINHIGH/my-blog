@@ -7,6 +7,7 @@ import TagCloud from '../components/TagCloud.astro';
 import LabSection from '../components/LabSection.astro';
 import PixelBadge from '../components/PixelBadge.astro';
 import SocialGrid from '../components/SocialGrid.astro';
+import Ticker from '../components/Ticker.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
 import { SITE, CATEGORIES, SOCIALS, THEMES } from '../config/site';
 
@@ -26,9 +27,17 @@ const kpis = all.length
   : [{ value: '0', label: '暂无文章' }];
 
 const TERMINAL = [
-  { text: '$ dsh web --theme', tone: 'cmd' as const },
-  { text: `> ${THEMES.length} themes · system-follow · localStorage`, tone: 'ok' as const },
-  { text: `> phase 3/7 · design system v2.0 · ${all.length} posts`, tone: 'accent' as const },
+  { text: '$ dsh web --max-brave', tone: 'cmd' as const },
+  { text: `> ${THEMES.length} themes · same devices · system-follow`, tone: 'ok' as const },
+  { text: `> phase 3/7 · design v2.1 bold · ${all.length} posts`, tone: 'accent' as const },
+];
+
+const TICKER_ITEMS = [
+  'dsh × Blog',
+  '一切皆插件',
+  'BUILT WITH DEEPSEEK HARNESS',
+  '玻璃拟态 · 编辑杂志 · 最大胆',
+  'EDITORIAL GLASS',
 ];
 ---
 
@@ -47,6 +56,8 @@ const TERMINAL = [
       metrics={kpis}
       terminal={TERMINAL}
     />
+
+    <Ticker items={TICKER_ITEMS} />
 
     <section class="sec" id="featured">
       <SectionHeading index="01" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />

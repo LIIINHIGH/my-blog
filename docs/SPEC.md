@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 | --- | --- |
-| 文档版本 | **v2.0（已冻结）** |
-| 状态 | **设计系统已按《博客设计系统与配色主题参考》重构**（2026-09-10：四套配色主题 + 10 条风格铁律；v1.0 的 Q1–Q14 裁决仍有效，涉及设计的条目被 v2.0 覆盖；tag `spec-v1` 保留） |
+| 文档版本 | **v2.1（已冻结）** |
+| 状态 | **大胆加码（人类裁决 v2.1）**：解除克制铁律 5/6/7，按「最大胆」实现；统一性由 §2.5 装置清单保证。v2.0 其余内容仍有效（tag `spec-v1` 保留） |
 | 建立日期 | 2026-09-10 |
 | 冻结日期 | 2026-09-10 |
 | 工程根目录 | `blog/`（本仓库） |
@@ -45,6 +45,7 @@
 | v1.0 | 2026-09-10 | **冻结**：§12 Q1–Q14 全部按推荐（人类裁决）；tag `spec-v1`；进入阶段 3 |
 | v1.1 | 2026-09-10 | **设计加码（人类评审）**：① 配色/透明更大胆——新增第三强调 `--punch`（玫红）、渐变文字、环境光球（`blur(80px)` 缓漂）、玻璃升级（blur 18px + 内高光 + 面板透明度 0.52）、Hero 排印放大至 `clamp(2.8rem,6vw,4.3rem)`、章节数字改描边大号；② 首页新增**社交区**（头像+ID+站点卡片，点击外跳），`SocialGrid` 组件与 `SocialItem` 契约落地 |
 | v2.0 | 2026-09-10 | **按《博客设计系统与配色主题参考.md》重构设计系统（人类提供新规范输入）**：唯一风格「暗色编辑风 Editorial Glass」+ 10 条风格铁律（§2）；结构 token + **四套配色主题**（琥珀暮色默认 / 玄青 / 月白纸感 / 午夜霓虹，§3）；导航改**顶部玻璃栏**（替代左侧栏，单一来源）；卡片布局统一为 **Bento 不对称网格**；新增全站统一**噪点层**（SVG feTurbulence，3%）；动效收敛为三类（滚动显现 / 页面过渡 / hover 微交互）+ Hero 逐字显现。**冲突裁决**：v1.1 的 punch 强调色、环境光球（漂浮动画）、彩色投影违反新铁律 5/6/7，全部移除；「更大胆」由 `--fs-display`（clamp 2.75–5.5rem）超大标题与四套主题承担。期间交付：`astro check` 0/0/0、build 零错误 |
+| v2.1 | 2026-09-10 | **大胆加码（人类裁决，推翻 v2.0 克制铁律 5/6/7）**：用户明示「最大胆，不要听克制铁律，但保证风格统一不杂糅」。新增 §2.5 大胆装置清单（渐变扫光 / 环境光球 / 渐变描边+光晕 / 超大排印 / 跑马灯 / 色块封面 / 强玻璃 / 强显现）；四套主题逐项实现同一装置；`--fs-mega` `clamp(3.4rem,11vw,8.5rem)`、每主题派生第三强调色 `--accent-3` 与渐变/光晕/环境光 token。统一性铁律（1/2/3/4/8/9/10）不因加码而破。`astro check` 0/0/0、build 零错误 |
 
 ---
 
@@ -113,18 +114,38 @@
 
 ### 2.2 风格统一铁律（10 条，违反任何一条即返工）
 
-| # | 铁律 | 禁止事项 |
-| --- | --- | --- |
-| 1 | 唯一设计语言：玻璃拟态 + 编辑排版 | 混入拟物、粗野主义、纯扁平、新拟态 |
-| 2 | 字体对唯一：衬线标题 + 无衬线正文 + 等宽代码；标题字重只允许 600 / 800 | 第三种正文/标题字体 |
-| 3 | 布局唯一：Bento 不对称网格 | 第二套卡片布局体系 |
-| 4 | 圆角唯一：16 / 12 / 8 三级 | 其他圆角值（0 圆角、20px、999 胶囊） |
-| 5 | 阴影唯一：玻璃弱投影 + 1px 半透明描边 | 硬投影、多层投影、彩色投影 |
-| 6 | 动效克制：只允许 滚动显现 / 页面过渡 / hover 微交互 | 旋转、弹跳、漂浮、无限循环 |
-| 7 | 配色纪律：accent 使用面积 ≤ 全页 5% | 彩色正文（正文永远 `--text`） |
-| 8 | 质感统一：全站同一层 3% 噪点纹理（SVG feTurbulence，fixed 顶层，pointer-events: none） | 局部加深 / 取消噪点 |
-| 9 | 密度分层：首页 = 个人画廊（Bento），文章页 = 安静阅读（阅读栏 max-width 68ch） | 文章页用画廊式大卡片堆叠 |
-| 10 | 组件单一来源：按钮 / 标签 / 卡片 / 导航各只有一套定义（`global.css @layer components`） | 页面内另写样式覆盖全局组件 |
+> **v2.1 人类裁决**：铁律 5 / 6 / 7 已解除（大胆加码）；其余 7 条是「风格统一」的地基，**不因加码而破**。
+
+| # | 铁律 | 禁止事项 | v2.1 状态 |
+| --- | --- | --- | --- |
+| 1 | 唯一设计语言：玻璃拟态 + 编辑排版 | 混入拟物、粗野主义、纯扁平、新拟态 | ✅ 保持 |
+| 2 | 字体对唯一：衬线标题 + 无衬线正文 + 等宽代码；标题字重只允许 600 / 800 | 第三种正文/标题字体 | ✅ 保持 |
+| 3 | 布局唯一：Bento 不对称网格 | 第二套卡片布局体系 | ✅ 保持 |
+| 4 | 圆角唯一：16 / 12 / 8 三级 | 其他圆角值（0 圆角、20px、999 胶囊） | ✅ 保持 |
+| 5 | 阴影唯一：玻璃弱投影 + 1px 半透明描边 | 硬投影、多层投影、彩色投影 | ⚠️ **解除**：允许彩色光晕（`--glow-*`）与多层投影（装置 3） |
+| 6 | 动效克制：只允许 滚动显现 / 页面过渡 / hover 微交互 | 旋转、弹跳、漂浮、无限循环 | ⚠️ **解除**：允许漂浮（环境光球）、无限循环（扫光/跑马灯/呼吸灯）（装置 1/2/5）；仍禁止与语义无关的弹跳抖动 |
+| 7 | 配色纪律：accent 使用面积 ≤ 全页 5% | 彩色正文（正文永远 `--text`） | ⚠️ **解除**：accent 面积不设上限（装置 1/6）；正文仍永远 `--text`（可读性不破） |
+| 8 | 质感统一：全站同一层 3% 噪点纹理（SVG feTurbulence，fixed 顶层，pointer-events: none） | 局部加深 / 取消噪点 | ✅ 保持 |
+| 9 | 密度分层：首页 = 个人画廊（Bento），文章页 = 安静阅读（阅读栏 max-width 68ch） | 文章页用画廊式大卡片堆叠 | ✅ 保持 |
+| 10 | 组件单一来源：按钮 / 标签 / 卡片 / 导航各只有一套定义（`global.css @layer components`） | 页面内另写样式覆盖全局组件 | ✅ 保持 |
+
+### 2.5 大胆装置清单（v2.1 · 统一性的保证）
+
+> **大胆 ≠ 杂糅**：所有大胆手段收敛为下面 8 个装置，四套主题必须逐项实现同一装置；
+> 任何装置只能由 token 派生（`tokens.css` §五），禁止页面内一次性硬编码新颜色/新动画。
+
+| # | 装置 | 落地（token / 组件） | 统一性检查 |
+| --- | --- | --- | --- |
+| 1 | 渐变扫光 | `--grad-accent`（accent→accent-3→accent-2）+ `sweep` 无限往返动画；用于 txt-grad / 按钮 / 徽章 / 品牌字 / 章节数字 | 四主题都有 `--grad-accent` |
+| 2 | 环境光球 + 色场 | `body` 三层主题派生径向色场 + 两枚 `blur(110px)` 光球 30s 缓漂（`--ambient-1/2/3`） | 四主题都有 `--ambient-*` |
+| 3 | 渐变描边 + 光晕 | `.card/.glass-bar/.ticker/.footer` 用 padding-box/border-box 渐变描边；`--glow-soft/strong/cool` 光晕 | 四主题都有 `--grad-card` + `--glow-*` |
+| 4 | 超大排印 | `--fs-mega` `clamp(3.4rem,11vw,8.5rem)`（Hero）；`--fs-numeral`（章节数字/封面字）；`--tracking-mega` | 结构 token 共用 |
+| 5 | 跑马灯 | `.ticker`（唯一一处，首页 Hero 下）；36s 无缝滚动；hover 暂停 | 组件单一来源 |
+| 6 | 色块封面 | PostCard 封面 = 主题派生的饱和渐变（`cv-0..3` 四角度变体，按分类名稳定派生） | 构造同一，仅角度/停靠不同 |
+| 7 | 强玻璃 | 卡片 `blur(22px) saturate(1.6)` + 内高光 + 内部聚光（`.card::before` 径向 accent） | 结构 token 共用 |
+| 8 | 强显现 | `data-reveal`：位移 30px + 微缩放 + `blur(10px)` → 归零，900ms `--ease-out` | 结构 token 共用 |
+
+**禁止回退项**（防杂糅红线）：正文永远 `--text`；圆角永远三级；字体对永远一组；卡片布局永远 Bento；所有动效时长/缓动只从 token 取。
 
 ### 2.3 四套配色主题（切换只换颜色 token，绝不改动结构）
 
@@ -172,6 +193,8 @@
 ### 3.2 四套配色主题（颜色类变量）
 
 每套主题覆盖：`--bg` `--bg-deep` `--surface` `--surface-raised` `--border` `--border-strong` `--text` `--text-secondary` `--text-muted` `--accent` `--accent-strong` `--accent-soft` `--accent-2` `--success` `--warning` `--danger` `--glass-bg` `--glass-border` `--glass-blur` `--shadow-glass`。
+
+**v2.1 大胆层（每主题同构派生，见 tokens.css §五）**：`--accent-3`（第三强调）/ `--grad-accent` / `--grad-card` / `--glow-soft|strong|cool` / `--ambient-1|2|3` / 结构新增 `--fs-mega` `--fs-numeral` `--tracking-mega` `--border-w-strong` `--dur-reveal|ambient|sweep|ticker`。
 
 完整色值以 `docs/design-tokens.json → themes` 与 `src/styles/tokens.css` 为准（两处 1:1，修改必须同步）。要点：
 
@@ -525,19 +548,22 @@ Giscus 评论（client:visible）
 
 ---
 
-## 8. 交互与动效规范（v2.0：克制动效，铁律 6）
+## 8. 交互与动效规范（v2.1：大胆加码，铁律 6 解除）
 
-> 全站只允许三种动效：**滚动显现 / 页面过渡 / hover 微交互**，外加首页 Hero 逐字显现。
-> 禁止：旋转、弹跳、漂浮、无限循环（v1.1 的环境光球缓漂已因此移除）。
+> 允许：滚动显现（强显现）、页面过渡、hover 微交互、Hero 逐字显现、**无限循环**（扫光/跑马灯/环境光球/呼吸灯）。
+> 仍禁止：与语义无关的弹跳抖动；所有动效时长/缓动只从 token 取（统一性红线）。
 
 ### 8.1 动效清单（唯一）
 
 | 动效 | 技术 | 规格 |
 | --- | --- | --- |
-| Hero 逐字显现 | 构建期拆字 + CSS stagger（`--char-delay`，45ms 步进，封顶 540ms） | 零 JS、不阻塞 LCP；`prefers-reduced-motion` 下直接可见 |
-| 滚动显现 | `.js [data-reveal]` + IntersectionObserver（内联脚本，无依赖） | 位移 12px + 淡入，`--dur-slow` `--ease-out`；无 JS 时内容直接可见 |
-| 页面过渡 | Astro `<ClientRouter />` + View Transitions CSS | `--dur-fast`/`--dur-base`，`--ease-in-out`/`--ease-out`；顶部导航 `transition:persist` |
-| hover 微交互 | 纯 CSS | 卡片：抬升 2px + `--surface-raised` + `--border-strong`；按钮/标签/链接变色，`--dur-fast` |
+| Hero 逐字显现 | 构建期拆字 + CSS stagger（`--char-delay`，40ms 步进，封顶 620ms） | 零 JS、不阻塞 LCP；强调段走渐变扫光（装置 1） |
+| 滚动显现（装置 8） | `.js [data-reveal]` + IntersectionObserver | 位移 30px + scale(.985) + `blur(10px)` → 归零，`--dur-reveal` 900ms `--ease-out`；无 JS 直接可见 |
+| 页面过渡 | Astro `<ClientRouter />` + View Transitions CSS | `--dur-base`，`--ease-in-out`/`--ease-out`；顶部导航 `transition:persist` |
+| 扫光（装置 1） | `.txt-grad` / `.btn-primary` / 品牌字 背景位置往返 | `--dur-sweep` 9s 无限交替 |
+| 环境光球（装置 2） | `body::before/::after` | `blur(110px)`，`--dur-ambient` 30s 无限交替 |
+| 跑马灯（装置 5） | `.ticker` | `--dur-ticker` 36s 线性无限，hover 暂停 |
+| hover 微交互 | 纯 CSS | 卡片：抬升 4px + scale + 光晕强化；链接/标签变色 |
 
 ### 8.2 View Transitions
 
@@ -810,4 +836,4 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 ---
 
-**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ **阶段 3 完成 + 设计系统 v2.0 重构落地**（四套配色主题、顶部玻璃导航、Bento 网格、噪点层、`astro check` 0/0/0、build 零错误）→ **阶段 4 动效已就绪**（ClientRouter 页面过渡、data-reveal 滚动显现、Hero 构建期逐字显现、reduced-motion 降级）→ 待人类评审首页后进入阶段 5（内容系统全量路由）。
+**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ **阶段 3 完成 + 设计系统 v2.0 重构 + v2.1 大胆加码落地**（装置清单 8 项：渐变扫光/环境光球/渐变描边光晕/超大排印/跑马灯/色块封面/强玻璃/强显现；四主题同构；`astro check` 0/0/0、build 零错误）→ **阶段 4 动效就绪**（ClientRouter 页面过渡、data-reveal 强显现、Hero 逐字显现、无限循环装置、reduced-motion 降级）→ 待人类评审首页后进入阶段 5（内容系统全量路由）。

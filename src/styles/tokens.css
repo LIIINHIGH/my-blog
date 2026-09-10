@@ -1,16 +1,16 @@
 /* ============================================================================
    设计 Token · CSS 落地层
    ────────────────────────────────────────────────────────────────────────────
-   依据：工作区《博客设计系统与配色主题参考.md（可直接喂给dsh）》（权威设计系统输入）
-   机器可读镜像：docs/design-tokens.json ｜ 说明：docs/SPEC.md §3
-   规则：
-     1) §三「结构 Token」四套主题共用，禁止修改（本文件原样落地）。
-     2) §四「四套配色主题」只覆盖颜色类变量，绝不改动结构。
-     3) 组件内只允许使用 var(--*)，禁止硬编码颜色（验收铁律 7）。
+   依据：
+     · §三「结构 Token」：《博客设计系统与配色主题参考.md》——四套主题共用
+     · §四「四套配色主题」：同上，只覆盖颜色类变量
+     · §五「大胆层（v2.1，人类裁决）」：解除克制铁律，按「最大胆」实现
+       统一性由「固定装置清单」保证——四套主题必须逐项实现同一套装置，
+       且所有大胆装置只能由 token 派生（禁止页面内一次性硬编码）。
    ============================================================================ */
 
 /* ===========================================================================
-   §三 结构 Token（四套主题共用 · 禁止修改）
+   §三 结构 Token（四套主题共用）
    =========================================================================== */
 :root {
   /* ---- 字体 ---- */
@@ -19,11 +19,11 @@
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
   /* ---- 字号阶梯 ---- */
-  --fs-display: clamp(2.75rem, 7vw, 5.5rem); /* 首页 hero 标题 */
+  --fs-display: clamp(2.75rem, 7vw, 5.5rem);
   --fs-h1: clamp(2rem, 4vw, 2.75rem);
   --fs-h2: 1.75rem;
   --fs-h3: 1.375rem;
-  --fs-body: 1.0625rem; /* 正文，行高 1.75 */
+  --fs-body: 1.0625rem;
   --fs-body-lg: 1.1875rem;
   --fs-small: 0.875rem;
   --fs-caption: 0.75rem;
@@ -40,136 +40,214 @@
   --space-8: 64px;
   --space-9: 96px;
 
-  /* ---- 圆角（唯一三级） ---- */
-  --radius-lg: 16px; /* 大卡片、弹层 */
-  --radius-md: 12px; /* 常规卡片、输入框 */
-  --radius-sm: 8px; /* 按钮、标签、小元素 */
+  /* ---- 圆角（唯一三级，保持不破） ---- */
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
 
-  /* ---- 动效（三种，统一时长与缓动） ---- */
+  /* ---- 动效基础 ---- */
   --dur-fast: 150ms;
   --dur-base: 300ms;
   --dur-slow: 600ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* 出场 / 显现 */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* 页面过渡 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ---- 排版参数 ---- */
   --leading-body: 1.75;
   --leading-heading: 1.15;
-  --tracking-tight: -0.02em; /* 仅大标题使用 */
-  --reading-width: 68ch; /* 文章阅读栏最大宽 */
+  --tracking-tight: -0.02em;
+  --reading-width: 68ch;
 
-  /* ---- 质感 ---- */
-  --noise-opacity: 0.03; /* 全站统一噪点强度，SVG feTurbulence 实现 */
+  /* ---- 质感（统一噪点，不因加码而破） ---- */
+  --noise-opacity: 0.03;
 
-  /* ---- 布局常量（本实现追加；四套主题共用，非配色变量） ---- */
+  /* ==========================================================================
+     §五 大胆层 · 结构部分（四套主题共用；装置清单见 SPEC §2.5）
+     ========================================================================== */
+
+  /* 超大排印（装置 4） */
+  --fs-mega: clamp(3.4rem, 11vw, 8.5rem);
+  --fs-numeral: clamp(2.75rem, 7vw, 5.5rem);
+  --tracking-mega: -0.045em;
+
+  /* 边框加粗（装置 3：渐变描边） */
+  --border-w: 1px;
+  --border-w-strong: 2px;
+
+  /* 玻璃加强（装置 7） */
+  --glass-blur-card: 22px;
+  --glass-saturate: 1.6;
+
+  /* 动效加码（装置 1/2/5/8；仍统一时长与缓动，不许各写一套） */
+  --dur-reveal: 900ms;
+  --dur-ambient: 30s;
+  --dur-sweep: 9s;
+  --dur-ticker: 36s;
+
+  /* ---- 布局常量 ---- */
   --wrap-max: 1180px;
   --wrap-pad-x: 24px;
   --content-max: 1120px;
   --nav-h: 62px;
   --hit-min: 44px;
   --scroll-pad-top: 80px;
-  --glass-blur-card: 8px; /* 卡片「背景微模糊」强度（导航/弹层用 --glass-blur） */
-  --border-width: 1px;
 }
 
 /* ===========================================================================
-   §四 四套配色主题（切换只换颜色 token，不改结构）
-   机制：html[data-theme="<key>"]；localStorage 记忆；首访跟随系统
+   §四 四套配色主题（颜色 + 由颜色派生的渐变/光晕/环境光）
+   统一性铁则：每套主题都必须提供同一组变量，不得只做一套。
    =========================================================================== */
 
-/* 主题 1 · 琥珀暮色 Amber Dusk（默认 · 暗 · 温暖编辑感） */
+/* 主题 1 · 琥珀暮色 Amber Dusk（默认 · 暗） */
 :root,
 :root[data-theme='amber-dusk'] {
   --bg: #0b1220;
   --bg-deep: #070c16;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-raised: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(229, 182, 92, 0.35);
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-raised: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(229, 182, 92, 0.45);
   --text: #e9eef7;
   --text-secondary: #93a6c4;
   --text-muted: #5e6f8f;
   --accent: #e5b65c;
   --accent-strong: #f0c87e;
-  --accent-soft: rgba(229, 182, 92, 0.12);
+  --accent-soft: rgba(229, 182, 92, 0.14);
   --accent-2: #2dd4bf;
+  --accent-3: #ff4d8f;
   --success: #34d399;
   --warning: #f59e0b;
   --danger: #f87171;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: 16px;
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-blur: 18px;
   --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.25);
+  /* 大胆层：渐变 / 光晕 / 环境光球 */
+  --grad-accent: linear-gradient(100deg, #e5b65c 0%, #ff4d8f 52%, #2dd4bf 100%);
+  --grad-card: linear-gradient(
+    145deg,
+    rgba(229, 182, 92, 0.55),
+    rgba(255, 77, 143, 0.4) 45%,
+    rgba(45, 212, 191, 0.5)
+  );
+  --glow-soft: 0 0 38px rgba(229, 182, 92, 0.18);
+  --glow-strong: 0 0 90px rgba(229, 182, 92, 0.38), 0 0 160px rgba(255, 77, 143, 0.18);
+  --glow-cool: 0 0 80px rgba(45, 212, 191, 0.3);
+  --ambient-1: rgba(229, 182, 92, 0.5);
+  --ambient-2: rgba(255, 77, 143, 0.42);
+  --ambient-3: rgba(45, 212, 191, 0.4);
 }
 
-/* 主题 2 · 玄青 Jade Ink（暗 · 冷静玉石青） */
+/* 主题 2 · 玄青 Jade Ink（暗） */
 :root[data-theme='jade-ink'] {
   --bg: #0b1210;
   --bg-deep: #070d0b;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-raised: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(53, 208, 166, 0.35);
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-raised: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(53, 208, 166, 0.45);
   --text: #e7efeb;
   --text-secondary: #8fa89e;
   --text-muted: #5c736a;
   --accent: #35d0a6;
   --accent-strong: #6be3c0;
-  --accent-soft: rgba(53, 208, 166, 0.12);
+  --accent-soft: rgba(53, 208, 166, 0.14);
   --accent-2: #c9a86a;
+  --accent-3: #4d7bff;
   --success: #34d399;
   --warning: #f59e0b;
   --danger: #f87171;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: 16px;
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-blur: 18px;
   --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.25);
+  --grad-accent: linear-gradient(100deg, #35d0a6 0%, #4d7bff 52%, #c9a86a 100%);
+  --grad-card: linear-gradient(
+    145deg,
+    rgba(53, 208, 166, 0.55),
+    rgba(77, 123, 255, 0.4) 45%,
+    rgba(201, 168, 106, 0.5)
+  );
+  --glow-soft: 0 0 38px rgba(53, 208, 166, 0.18);
+  --glow-strong: 0 0 90px rgba(53, 208, 166, 0.38), 0 0 160px rgba(77, 123, 255, 0.18);
+  --glow-cool: 0 0 80px rgba(201, 168, 106, 0.3);
+  --ambient-1: rgba(53, 208, 166, 0.5);
+  --ambient-2: rgba(77, 123, 255, 0.42);
+  --ambient-3: rgba(201, 168, 106, 0.4);
 }
 
-/* 主题 3 · 月白纸感 Paper Moon（亮 · 宣纸 + 墨 + 朱砂） */
+/* 主题 3 · 月白纸感 Paper Moon（亮） */
 :root[data-theme='paper-moon'] {
   --bg: #f7f4ec;
   --bg-deep: #efeae0;
-  --surface: rgba(255, 255, 255, 0.65);
+  --surface: rgba(255, 255, 255, 0.7);
   --surface-raised: rgba(255, 255, 255, 0.92);
-  --border: rgba(20, 30, 40, 0.1);
-  --border-strong: rgba(194, 59, 46, 0.35);
+  --border: rgba(20, 30, 40, 0.12);
+  --border-strong: rgba(194, 59, 46, 0.45);
   --text: #1f2429;
   --text-secondary: #5a636c;
   --text-muted: #9aa1a8;
   --accent: #c23b2e;
   --accent-strong: #a93024;
-  --accent-soft: rgba(194, 59, 46, 0.08);
+  --accent-soft: rgba(194, 59, 46, 0.1);
   --accent-2: #3a5a78;
+  --accent-3: #e0803a;
   --success: #3d9a6d;
   --warning: #d97706;
   --danger: #dc2626;
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.8);
-  --glass-blur: 12px;
-  --shadow-glass: 0 8px 24px rgba(30, 40, 60, 0.1); /* 亮色投影必须减淡 */
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-blur: 14px;
+  --shadow-glass: 0 8px 24px rgba(30, 40, 60, 0.12);
+  --grad-accent: linear-gradient(100deg, #c23b2e 0%, #e0803a 52%, #3a5a78 100%);
+  --grad-card: linear-gradient(
+    145deg,
+    rgba(194, 59, 46, 0.5),
+    rgba(224, 128, 58, 0.38) 45%,
+    rgba(58, 90, 120, 0.45)
+  );
+  --glow-soft: 0 0 32px rgba(194, 59, 46, 0.14);
+  --glow-strong: 0 0 70px rgba(194, 59, 46, 0.26), 0 0 130px rgba(224, 128, 58, 0.14);
+  --glow-cool: 0 0 64px rgba(58, 90, 120, 0.2);
+  --ambient-1: rgba(194, 59, 46, 0.34);
+  --ambient-2: rgba(224, 128, 58, 0.3);
+  --ambient-3: rgba(58, 90, 120, 0.3);
 }
 
-/* 主题 4 · 午夜霓虹 Midnight Neon（暗 · 实验位 · 电光紫，仅用于首页 hero / 关于页展示） */
+/* 主题 4 · 午夜霓虹 Midnight Neon（暗 · 实验位） */
 :root[data-theme='midnight-neon'] {
   --bg: #0a0a12;
   --bg-deep: #06060b;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-raised: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(124, 92, 255, 0.4);
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-raised: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(124, 92, 255, 0.5);
   --text: #ededf5;
   --text-secondary: #9a9ab0;
   --text-muted: #5e5e78;
   --accent: #6c5ce7;
   --accent-strong: #8b7bff;
-  --accent-soft: rgba(108, 92, 231, 0.14);
+  --accent-soft: rgba(108, 92, 231, 0.16);
   --accent-2: #f472b6;
+  --accent-3: #22d3ee;
   --success: #34d399;
   --warning: #f59e0b;
   --danger: #f87171;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: 16px;
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-blur: 18px;
   --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --grad-accent: linear-gradient(100deg, #6c5ce7 0%, #f472b6 52%, #22d3ee 100%);
+  --grad-card: linear-gradient(
+    145deg,
+    rgba(108, 92, 231, 0.55),
+    rgba(244, 114, 182, 0.42) 45%,
+    rgba(34, 211, 238, 0.5)
+  );
+  --glow-soft: 0 0 38px rgba(108, 92, 231, 0.22);
+  --glow-strong: 0 0 90px rgba(108, 92, 231, 0.42), 0 0 160px rgba(244, 114, 182, 0.2);
+  --glow-cool: 0 0 80px rgba(34, 211, 238, 0.32);
+  --ambient-1: rgba(108, 92, 231, 0.55);
+  --ambient-2: rgba(244, 114, 182, 0.42);
+  --ambient-3: rgba(34, 211, 238, 0.42);
 }

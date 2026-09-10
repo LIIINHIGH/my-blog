@@ -7,10 +7,10 @@ interface Props {
 
 const { items } = Astro.props;
 const fallbackGradients = [
-  'linear-gradient(135deg, var(--accent), var(--accent-2))',
+  'linear-gradient(135deg, var(--accent), var(--accent-3))',
+  'linear-gradient(135deg, var(--accent-3), var(--accent-2))',
   'linear-gradient(135deg, var(--accent-2), var(--accent))',
-  'linear-gradient(135deg, var(--accent-strong), var(--accent-2))',
-  'linear-gradient(135deg, var(--accent-2), var(--accent-strong))',
+  'linear-gradient(135deg, var(--accent), var(--accent-2))',
 ];
 ---
 
@@ -35,7 +35,7 @@ const fallbackGradients = [
         <span class="s-id mono">{s.id}</span>
         <span class="s-site">{s.site}</span>
       </span>
-      <span class="s-arrow" aria-hidden="true">↗</span>
+      <span class="s-arrow txt-grad" aria-hidden="true">↗</span>
     </a>
   ))}
 </div>
@@ -63,7 +63,8 @@ const fallbackGradients = [
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid var(--border);
+    border: var(--border-w) solid var(--border);
+    box-shadow: var(--glow-soft);
   }
   .s-img {
     width: 100%;
@@ -98,13 +99,11 @@ const fallbackGradients = [
     top: var(--space-3);
     right: var(--space-3);
     font-size: var(--fs-small);
-    color: var(--text-muted);
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
   }
   .social-card:hover .s-arrow {
     opacity: 1;
-    transform: translate(1px, -1px);
-    color: var(--accent);
+    transform: translate(2px, -2px);
   }
 </style>

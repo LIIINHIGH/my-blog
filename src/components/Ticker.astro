@@ -1,0 +1,57 @@
+---
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+// 内容重复两份实现无缝循环（translateX(-50%)）
+const doubled = [...items, ...items];
+---
+
+<div class="ticker" role="marquee" aria-label="标语带" data-reveal>
+  <div class="ticker-track">
+    {doubled.map((t) => (
+      <span class="ticker-item">{t}</span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-3);
+    background: linear-gradient(var(--bg-deep), var(--bg-deep)) padding-box,
+      var(--grad-card) border-box;
+    border-block: var(--border-w-strong) solid transparent;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--glow-soft);
+  }
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    gap: var(--space-7);
+    width: max-content;
+    animation: ticker-scroll var(--dur-ticker) linear infinite;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-7);
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h3);
+    letter-spacing: var(--tracking-tight);
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+  .ticker-item::after {
+    content: '◆';
+    font-size: var(--fs-caption);
+    color: var(--accent);
+    text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+</style>

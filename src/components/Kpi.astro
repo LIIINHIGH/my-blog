@@ -9,9 +9,9 @@ const { items } = Astro.props;
 ---
 
 <div class="kpi" data-reveal>
-  {items.map((k) => (
-    <div class="kpi-cell">
-      <span class="kpi-value mono">{k.value}</span>
+  {items.map((k, i) => (
+    <div class:list={['kpi-cell', { 'kpi-lead': i === 0 }]}>
+      <span class="kpi-value txt-grad">{k.value}</span>
       <span class="kpi-label">{k.label}</span>
     </div>
   ))}
@@ -20,24 +20,35 @@ const { items } = Astro.props;
 <style>
   .kpi {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: var(--space-3);
   }
   .kpi-cell {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3);
-    border: 1px solid var(--border);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-w) solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
+    transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
   }
+  .kpi-cell:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--glow-soft);
+    transform: translateY(-2px);
+  }
+  /* 装置 4：巨型渐变数字 */
   .kpi-value {
-    font-size: var(--fs-h3);
-    font-weight: 600;
-    color: var(--text);
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h1);
+    line-height: 1;
     letter-spacing: var(--tracking-tight);
-    line-height: 1.2;
+  }
+  .kpi-lead .kpi-value {
+    font-size: var(--fs-numeral);
   }
   .kpi-label {
     font-size: var(--fs-caption);
@@ -47,10 +58,8 @@ const { items } = Astro.props;
     .kpi {
       grid-template-columns: repeat(2, 1fr);
     }
-  }
-  @media (max-width: 520px) {
-    .kpi {
-      grid-template-columns: 1fr 1fr;
+    .kpi-lead .kpi-value {
+      font-size: var(--fs-h1);
     }
   }
 </style>

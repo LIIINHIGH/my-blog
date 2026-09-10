@@ -23,6 +23,7 @@ const toneClass: Record<string, string> = {
       <span class="dot d-success"></span>
     </span>
     <span class="term-title mono">{title}</span>
+    <span class="term-live mono" aria-hidden="true">● LIVE</span>
   </div>
   <div class="term-body mono">
     {lines.map((l) => (
@@ -31,23 +32,25 @@ const toneClass: Record<string, string> = {
         {l.text}
       </p>
     ))}
+    <p class="line t-cmd"><span class="prompt" aria-hidden="true">▊</span></p>
   </div>
 </div>
 
 <style>
   .term {
-    border: 1px solid var(--border);
+    border: var(--border-w-strong) solid transparent;
     border-radius: var(--radius-md);
     overflow: hidden;
-    background: var(--bg-deep);
-    box-shadow: var(--shadow-glass);
+    background: linear-gradient(var(--bg-deep), var(--bg-deep)) padding-box,
+      var(--grad-card) border-box;
+    box-shadow: var(--shadow-glass), var(--glow-cool);
   }
   .term-head {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-4);
-    border-bottom: 1px solid var(--border);
+    border-bottom: var(--border-w) solid var(--border);
     background: var(--surface);
   }
   .dots {
@@ -61,16 +64,25 @@ const toneClass: Record<string, string> = {
   }
   .d-danger {
     background: var(--danger);
+    box-shadow: 0 0 8px var(--danger);
   }
   .d-warning {
     background: var(--warning);
+    box-shadow: 0 0 8px var(--warning);
   }
   .d-success {
     background: var(--success);
+    box-shadow: 0 0 8px var(--success);
   }
   .term-title {
     font-size: var(--fs-caption);
     color: var(--text-muted);
+  }
+  .term-live {
+    margin-left: auto;
+    font-size: var(--fs-caption);
+    color: var(--accent);
+    animation: live-pulse 2.4s var(--ease-in-out) infinite;
   }
   .term-body {
     padding: var(--space-4);
@@ -95,5 +107,14 @@ const toneClass: Record<string, string> = {
   }
   .t-accent {
     color: var(--accent);
+  }
+  @keyframes live-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
   }
 </style>

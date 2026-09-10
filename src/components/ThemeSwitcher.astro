@@ -48,14 +48,18 @@ import { THEMES } from '../config/site';
     color: var(--text);
   }
   .ts-btn[aria-pressed='true'] {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box,
+      var(--grad-card) border-box;
+    border: var(--border-w) solid transparent;
+    color: var(--accent-strong);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   .ts-dot {
     width: 10px;
     height: 10px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent);
   }
   @media (max-width: 860px) {
     .ts-label {

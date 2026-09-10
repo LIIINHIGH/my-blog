@@ -52,13 +52,19 @@ const { items, activeKey } = Astro.props;
     font-size: 1.05rem;
     letter-spacing: var(--tracking-tight);
     white-space: nowrap;
-    transition: color var(--dur-fast) var(--ease-out);
+    transition: transform var(--dur-fast) var(--ease-out);
   }
   .brand:hover {
-    color: var(--accent);
+    transform: translateY(-1px);
   }
   .brand-mark {
-    color: var(--text);
+    background-image: var(--grad-accent);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: sweep var(--dur-sweep) var(--ease-in-out) infinite alternate;
   }
   .links {
     display: flex;
@@ -81,18 +87,19 @@ const { items, activeKey } = Astro.props;
     color: var(--text-secondary);
     white-space: nowrap;
     border-radius: var(--radius-sm);
-    transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out),
+      text-shadow var(--dur-fast) var(--ease-out);
   }
   .rail-link:hover {
     color: var(--text);
     background: var(--accent-soft);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
   }
-  .rail-link.is-active {
-    color: var(--accent);
-    background: var(--accent-soft);
-  }
+  .rail-link.is-active,
   .rail-link[aria-current='page'] {
     color: var(--accent);
+    background: var(--accent-soft);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
   }
   @media (max-width: 860px) {
     .links {

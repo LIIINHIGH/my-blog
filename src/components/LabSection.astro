@@ -28,23 +28,24 @@ const { title, badge, badgeTone = 'accent', caption } = Astro.props;
 <style>
   .lab {
     position: relative;
-    border: 1px solid var(--border);
+    border: var(--border-w-strong) solid var(--border-strong);
     border-radius: var(--radius-lg);
     padding: var(--space-5);
     background: var(--surface);
-    box-shadow: var(--shadow-glass);
+    box-shadow: var(--shadow-glass), var(--glow-soft);
     /* 蓝图网格：只用 token 色 + 透明 */
     background-image: linear-gradient(var(--border) 1px, transparent 1px),
       linear-gradient(90deg, var(--border) 1px, transparent 1px);
     background-size: 26px 26px;
     background-position: -1px -1px;
+    overflow: hidden;
   }
   .lab::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: var(--radius-lg);
-    background: radial-gradient(360px 200px at 88% -10%, var(--accent-soft), transparent 70%);
+    background: radial-gradient(460px 240px at 92% -16%, var(--accent-soft), transparent 72%);
     pointer-events: none;
   }
   .lab-head {
@@ -57,7 +58,8 @@ const { title, badge, badgeTone = 'accent', caption } = Astro.props;
   .lab-title {
     font-family: var(--font-serif);
     font-weight: 800;
-    font-size: var(--fs-h3);
+    font-size: var(--fs-h2);
+    letter-spacing: var(--tracking-tight);
     color: var(--text);
   }
   .lab-body {

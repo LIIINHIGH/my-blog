@@ -15,7 +15,7 @@ interface Props {
 
 const { kicker, title, titleAccent, lead, metrics, terminal, terminalTitle } = Astro.props;
 
-// 逐字拆分（构建期完成）：零 JS、不阻塞 LCP；强调段字符标 accent
+// 构建期逐字拆分：零 JS、不阻塞 LCP；强调段字符走渐变扫光
 const chars: { ch: string; accent: boolean }[] = [];
 {
   const acc = titleAccent && title.includes(titleAccent) ? titleAccent : '';
@@ -25,8 +25,8 @@ const chars: { ch: string; accent: boolean }[] = [];
     chars.push({ ch: ch === ' ' ? '\u00A0' : ch, accent: start >= 0 && i >= start && i < end });
   });
 }
-const CHAR_STEP = 45;
-const CHAR_CAP = 540;
+const CHAR_STEP = 40;
+const CHAR_CAP = 620;
 ---
 
 <section class="hero card card-lg">
@@ -39,6 +39,7 @@ const CHAR_CAP = 540;
       >{c.ch}</span>
     ))}
   </h1>
+  <hr class="rule-grad hero-rule" />
   <p class="hero-lead">{lead}</p>
   <div class="hero-grid">
     <div class="hg-main">
@@ -62,19 +63,28 @@ const CHAR_CAP = 540;
   .hero-title {
     font-family: var(--font-serif);
     font-weight: 800;
-    font-size: var(--fs-display);
-    line-height: var(--leading-heading);
-    letter-spacing: var(--tracking-tight);
+    font-size: var(--fs-mega);
+    line-height: 0.98;
+    letter-spacing: var(--tracking-mega);
     color: var(--text);
-    max-width: 16ch;
+    max-width: 14ch;
     text-wrap: balance;
   }
+  .hero-rule {
+    width: min(320px, 46%);
+  }
   .char-accent {
-    color: var(--accent);
+    background-image: var(--grad-accent);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: sweep var(--dur-sweep) var(--ease-in-out) infinite alternate;
   }
   .hero-lead {
     margin: 0;
-    max-width: 52ch;
+    max-width: 54ch;
     font-size: var(--fs-body-lg);
     color: var(--text-secondary);
   }
@@ -96,6 +106,9 @@ const CHAR_CAP = 540;
     .hg-main,
     .hg-side {
       grid-column: span 1;
+    }
+    .hero-title {
+      max-width: 100%;
     }
   }
 </style>

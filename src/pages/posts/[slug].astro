@@ -30,6 +30,7 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
           <span>{summary.minutes} min read</span>
         </div>
         <h1>{summary.title}</h1>
+        <hr class="rule-grad post-rule" />
         <p class="post-lead">{summary.description}</p>
         <div class="post-tags">
           {summary.tags.map((t) => <span class="pill pill-muted mono">{t}</span>)}
@@ -91,8 +92,12 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
     text-wrap: balance;
     margin: var(--space-3) 0 0;
   }
+  .post-rule {
+    width: min(240px, 40%);
+    margin-top: var(--space-4);
+  }
   .post-lead {
-    margin-top: var(--space-3);
+    margin-top: var(--space-4);
     color: var(--text-secondary);
     font-size: var(--fs-body-lg);
     max-width: 60ch;

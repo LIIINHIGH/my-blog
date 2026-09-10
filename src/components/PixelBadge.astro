@@ -20,15 +20,18 @@ const { text, tone = 'accent' } = Astro.props;
     font-weight: 600;
     letter-spacing: 0.06em;
     transform: rotate(-2deg); /* 静态倾斜，非动画 */
-    box-shadow: var(--shadow-glass);
+    box-shadow: var(--shadow-glass), var(--glow-soft);
   }
   .p-accent {
-    background: var(--accent);
+    border: var(--border-w) solid transparent;
+    background-image: var(--grad-accent);
+    background-size: 220% 100%;
     color: var(--bg-deep);
+    animation: sweep var(--dur-sweep) var(--ease-in-out) infinite alternate;
   }
   .p-muted {
     background: var(--surface-raised);
     color: var(--text-secondary);
-    border: 1px solid var(--border);
+    border: var(--border-w) solid var(--border);
   }
 </style>
