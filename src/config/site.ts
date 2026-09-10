@@ -2,7 +2,7 @@
  * 站点元信息 · 单一来源（docs/SPEC.md §9 / §12 Q9）
  * TODO(Q9)：以下占位值需人类提供真实信息后替换。
  */
-import type { NavItem } from '../types/content';
+import type { NavItem, SocialItem } from '../types/content';
 
 export interface SiteConfig {
   /** 站点品牌名（骨架期固定，正式名由 title 决定） */
@@ -57,3 +57,38 @@ export const ANALYTICS = {
   websiteId: 'TODO_UMAMI_WEBSITE_ID',
   host: 'TODO_UMAMI_HOST',
 } as const;
+
+/**
+ * 社交链接（SPEC §7.1 社交区；点击外跳）
+ * TODO(Q9)：以下为占位条目——把 id/url/avatarUrl 换成你的真实账号即可。
+ */
+export const SOCIALS: SocialItem[] = [
+  {
+    id: '@your-github',
+    site: 'GitHub',
+    url: 'https://github.com/',
+    avatarGradient: 'linear-gradient(135deg, #6e5494, #24292e)',
+    note: 'TODO(Q9)：替换为你的 GitHub 主页',
+  },
+  {
+    id: '@your-x',
+    site: 'X / Twitter',
+    url: 'https://x.com/',
+    avatarGradient: 'linear-gradient(135deg, #1da1f2, #0f1419)',
+    note: 'TODO(Q9)：替换为你的 X 主页',
+  },
+  {
+    id: '@your-juejin',
+    site: '掘金',
+    url: 'https://juejin.cn/',
+    avatarGradient: 'linear-gradient(135deg, #1e80ff, #0e5fd8)',
+    note: 'TODO(Q9)：替换为你的掘金主页',
+  },
+  {
+    id: '@your-mail',
+    site: 'Email',
+    url: 'mailto:todo@example.com',
+    avatarGradient: 'linear-gradient(135deg, #e8b54b, #ff4d8f)',
+    note: 'TODO(Q9)：替换为你的邮箱',
+  },
+];

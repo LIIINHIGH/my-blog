@@ -53,3 +53,19 @@ export interface ArchiveGroup {
   year: number;
   months: ArchiveMonth[];
 }
+
+/** 社交链接条目（SPEC §6.4 / §7.1 社交区） */
+export interface SocialItem {
+  /** 展示 ID（如 @handle） */
+  id: string;
+  /** 平台 / 网站名 */
+  site: string;
+  /** 点击跳转地址 */
+  url: string;
+  /** 头像图片地址（可选；缺省用首字渐变头像） */
+  avatarUrl?: string;
+  /** 头像渐变（缺省按站点色板兜底） */
+  avatarGradient?: string;
+  /** 悬停提示（如 TODO 提醒） */
+  note?: string;
+}

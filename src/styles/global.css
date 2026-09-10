@@ -48,8 +48,9 @@
     margin: 0;
     min-height: 100dvh;
     background:
-      radial-gradient(1100px 720px at 88% -8%, color-mix(in oklab, var(--cyan) 6%, transparent), transparent 62%),
-      radial-gradient(980px 640px at -12% 18%, color-mix(in oklab, var(--amber) 5%, transparent), transparent 58%),
+      radial-gradient(1100px 720px at 88% -8%, color-mix(in oklab, var(--cyan) 14%, transparent), transparent 62%),
+      radial-gradient(980px 640px at -12% 16%, color-mix(in oklab, var(--punch) 12%, transparent), transparent 58%),
+      radial-gradient(760px 520px at 62% 104%, color-mix(in oklab, var(--amber) 11%, transparent), transparent 62%),
       var(--bg0);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -58,6 +59,38 @@
     letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  /* v1.1 加码：环境光球——为玻璃面板提供可被模糊的颜色底，透明关系才「看得见」 */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.6;
+  }
+  body::before {
+    width: 46vw;
+    height: 46vw;
+    min-width: 320px;
+    min-height: 320px;
+    top: -12vw;
+    right: -8vw;
+    background: radial-gradient(circle at 40% 40%, var(--orb-1), transparent 68%);
+    animation: orb-drift-a 26s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 52vw;
+    height: 52vw;
+    min-width: 340px;
+    min-height: 340px;
+    bottom: -18vw;
+    left: -12vw;
+    background: radial-gradient(circle at 60% 50%, var(--orb-2), transparent 70%);
+    animation: orb-drift-b 32s ease-in-out infinite alternate;
   }
 
   ::selection {
@@ -250,20 +283,48 @@
   }
 }
 
-/* —— 玻璃拟态基元（模糊层 ≤ 2，移动端降级为实色，SPEC §3.4） —— */
+/* —— 玻璃拟态基元 v1.1（模糊 ≤ 2 层；移动端降级为实色，SPEC §3.4） —— */
 @layer components {
   .glass {
-    background: var(--glass-bg);
-    border: var(--border-width) solid var(--line);
+    background: var(--bg1);
+    border: var(--border-width) solid var(--line2);
     border-radius: var(--radius-lg);
+    box-shadow: var(--glass-edge), var(--shadow-card);
   }
 
   @supports (backdrop-filter: blur(1px)) and (min-width: 861px) {
     .glass {
-      background: color-mix(in oklab, var(--bg1) 72%, transparent);
+      background: var(--glass-panel);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       transform: translateZ(0);
     }
+  }
+
+  /* 渐变文字（强调词 / 品牌字），不支持时回退为琥珀金 */
+  .txt-grad {
+    color: var(--amber);
+    background-image: var(--grad-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* 环境光球缓漂 */
+@keyframes orb-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-4vw, 3vw, 0) scale(1.08);
+  }
+}
+@keyframes orb-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5vw, -3vw, 0) scale(1.06);
   }
 }

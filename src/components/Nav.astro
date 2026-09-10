@@ -47,9 +47,13 @@ const { items, activeKey = '' } = Astro.props;
     flex-direction: column;
     min-height: calc(100dvh - var(--sticky-top) * 2);
     padding: var(--space-3);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line2);
     border-radius: var(--radius-lg);
-    background: color-mix(in oklab, var(--bg1) 72%, transparent);
+    background: color-mix(in oklab, var(--bg1) 46%, transparent);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge), var(--shadow-card);
+    transform: translateZ(0);
   }
 
   .brand {
@@ -70,6 +74,10 @@ const { items, activeKey = '' } = Astro.props;
     font-size: 16px;
     letter-spacing: 0.02em;
     color: var(--amber);
+    background-image: var(--grad-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
   .brand-sub {
     font-size: 10.5px;

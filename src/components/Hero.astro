@@ -44,30 +44,44 @@ const { kicker, title, titleAccent, lead, metrics, terminal, terminalTitle } = A
   .kicker {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    color: var(--cyan);
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    gap: 10px;
+    color: var(--cyan2);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     margin: 0 0 var(--space-4);
   }
   .kicker::before {
     content: '';
-    width: 26px;
-    height: 1px;
-    background: var(--cyan);
+    width: 30px;
+    height: 2px;
+    background: var(--grad-accent);
+  }
+  .kicker::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--punch);
+    box-shadow: 0 0 10px var(--punch);
   }
   .h1 {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(2.35rem, 5vw, 3.4rem);
-    line-height: 1.16;
-    letter-spacing: 0.015em;
+    font-size: clamp(2.8rem, 6vw, 4.3rem);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
     color: var(--ink);
     text-wrap: balance;
     margin: 0;
   }
   .h1 .amp {
-    color: var(--amber);
+    background-image: var(--grad-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 0 26px color-mix(in oklab, var(--punch) 42%, transparent));
   }
   .lead {
     margin: var(--space-4) 0 0;

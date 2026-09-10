@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 | --- | --- |
-| 文档版本 | **v1.0（已冻结）** |
-| 状态 | **设计方向已确认**（2026-09-10，§12 Q1–Q14 全部按推荐；已打 tag `spec-v1`） |
+| 文档版本 | **v1.1（已冻结）** |
+| 状态 | **设计方向已确认**（2026-09-10：Q1–Q14 全部按推荐；v1.1 人类评审加码「配色/透明更大胆 + 社交区」；tag `spec-v1`） |
 | 建立日期 | 2026-09-10 |
 | 冻结日期 | 2026-09-10 |
 | 工程根目录 | `blog/`（本仓库） |
@@ -43,6 +43,7 @@
 | --- | --- | --- |
 | v0.1 | 2026-09-10 | 首版：设计 token、路由、内容 schema、组件契约、验收标准；阶段 1–2 产出物 |
 | v1.0 | 2026-09-10 | **冻结**：§12 Q1–Q14 全部按推荐（人类裁决）；tag `spec-v1`；进入阶段 3 |
+| v1.1 | 2026-09-10 | **设计加码（人类评审）**：① 配色/透明更大胆——新增第三强调 `--punch`（玫红）、渐变文字、环境光球（`blur(80px)` 缓漂）、玻璃升级（blur 18px + 内高光 + 面板透明度 0.52）、Hero 排印放大至 `clamp(2.8rem,6vw,4.3rem)`、章节数字改描边大号；② 首页新增**社交区**（头像+ID+站点卡片，点击外跳），`SocialGrid` 组件与 `SocialItem` 契约落地 |
 
 ---
 
@@ -153,14 +154,18 @@
 | `--ink2` | `#a5b2c1` | 次文字（正文辅助、说明） |
 | `--ink3` | `#6f7f92` | 弱文字（标注、时间戳） |
 | `--amber` | `#e8b54b` | **主强调**：章节数字、关键数据、CTA、选中态 |
-| `--amber2` | `#f2cc7e` | 主强调高亮（hover、正文强调） |
-| `--amber-dim` | `rgba(232,181,75,.12)` | 主强调底纹 |
+| `--amber2` | `#ffd585` | 主强调高亮（hover、正文强调） |
+| `--amber-dim` | `rgba(232,181,75,.14)` | 主强调底纹 |
 | `--cyan` | `#5ec8c8` | **辅助强调**：链接、代码、状态、运行时层标识 |
 | `--cyan2` | `#8adfdf` | 辅助强调高亮 |
 | `--cyan-dim` | `rgba(94,200,200,.10)` | 辅助强调底纹 |
+| `--punch` | `#ff4d8f` | **第三强调（v1.1 加码）**：渐变端点、环境光球、社交 hover、纪念性高亮 |
+| `--punch2` | `#ff8ab5` | 第三强调高亮 |
+| `--punch-dim` | `rgba(255,77,143,.14)` | 第三强调底纹 |
+| `--grad-accent` | `linear-gradient(115deg, amber → punch → punch2)` | 渐变文字（Hero 强调词、品牌字、kicker 短线） |
 | `--danger` | `#e08a6a` | 警示 / 风险等级（少量） |
 
-**用色原则**：琥珀金只给「值得被记住」的元素，青色只给功能性元素；两色面积合计 **≤ 画面 8%**，其余交给文字层级与留白。
+**用色原则（v1.1 加码）**：琥珀金给「值得被记住」的元素，青色给功能性元素，玫红 `--punch` 只用于渐变端点、环境光球与纪念性高亮；三色面积合计 **≤ 画面 12%**（v1.0 为 8%），其余交给文字层级与留白。
 
 ### 3.2 色板 · 亮色（备，建议值待确认）
 
@@ -175,6 +180,7 @@
 | `--ink / --ink2 / --ink3` | `#1c1a16` / `#4c463a` / `#8b8371` | 三层文字 |
 | `--amber` | `#b1791a` | 亮底加深以保证对比（≥ 4.5:1） |
 | `--cyan` | `#0f6f6f` | 同上 |
+| `--punch` | `#d61f6b` | 第三强调（亮色加深版） |
 | `--danger` | `#b4451f` | 警示 |
 
 ### 3.3 字体与排印
@@ -189,7 +195,7 @@
 
 | 角色 | 字体 | 规格 |
 | --- | --- | --- |
-| 展示 / H1 | display 900 | `clamp(2.4rem, 5vw, 3.7rem)` · lh 1.16 · ls .015em · `text-wrap: balance` |
+| 展示 / H1 | display 900 | `clamp(2.8rem, 6vw, 4.3rem)` · lh 1.1 · ls .01em · `text-wrap: balance` · 强调词用 `--grad-accent` 渐变 + punch 光晕 |
 | 章节标题 / H2 | display 700 | `clamp(1.45rem, 2.6vw, 1.95rem)` · lh 1.3 |
 | H3 | sans 700 | 1.12rem · 前置菱形标记 |
 | 正文 | sans 400/500 | 15.5px（移动 14.5px）· lh 1.85 · ls .01em · **行长 ≤ 40 全角字** |
@@ -205,10 +211,11 @@
 | 间距 | `space-1..12` = 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 54 / 64 / 80 px |
 | 圆角 | `radius-sm` 8 · `radius-md` 12 · `radius-lg` 16 · `radius-pill` 999 |
 | 边框 | `1px solid var(--line)`；强调用 `var(--line2)` |
-| 阴影 | `shadow-card`: `0 18px 44px -22px rgba(0,0,0,.65)`（暗）/ `0 12px 32px -20px rgba(33,29,21,.35)`（亮） |
-| 玻璃 | `glass-bg`: `linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01))` + `backdrop-filter: blur(14px) saturate(1.2)` |
+| 阴影 | `shadow-card`: `0 22px 60px -26px rgba(0,0,0,.8)`（暗）/ `0 16px 40px -22px rgba(33,29,21,.4)`（亮） |
+| 玻璃 | `glass-panel`（暗 `rgba(15,23,32,.52)` / 亮 `rgba(255,253,248,.58)`）+ `backdrop-filter: blur(18px) saturate(1.4)` + 内高光 `inset 0 1px 0 rgba(255,255,255,.1)` |
+| 环境光球 | `body::before/::after` 固定光球（cyan 右上 / punch 左下，`blur(80px)`，26–32s 缓漂）——**为玻璃提供可模糊的彩色底**，透明关系才「看得见」 |
 
-**玻璃性能约束**（对应设计文档风险项）：模糊层级 ≤ 2 层；只作用于小面积面板（≤ 40% 视口）；模糊元素加 `transform: translateZ(0)`；`max-width: 860px` 以下移动端降级为实色 `--bg1`。
+**玻璃性能约束**（对应设计文档风险项）：模糊层级 ≤ 2 层；只作用于小面积面板（≤ 45% 视口）；模糊元素加 `transform: translateZ(0)`；`max-width: 860px` 以下移动端降级为实色 `--bg1`；光球遵循 `prefers-reduced-motion`（动画归零，静态显示）。
 
 ### 3.5 动效 Token
 
@@ -416,6 +423,7 @@ BaseLayout
 | `Giscus` | 6 | 岛屿：`client:visible`，滚动到评论区才加载 |
 | `Analytics` | 6 | Umami 脚本（`defer`，非阻塞） |
 | `Footer` | 3 | RSS 入口 + 版权 + 签名 |
+| `SocialGrid` | 3（v1.1 追加） | 社交链接卡片：头像 + ID + 站点，点击外跳 |
 
 ### 6.3 Props 契约（结构组件）
 
@@ -445,6 +453,7 @@ BaseLayout
 | `SearchModal` | `{ placeholder?: string; hotkey?: string }` |
 | `Giscus` | `{ repo: string; repoId: string; category: string; categoryId: string; mapping?: 'pathname' \| 'title'; reactions?: string; inputPosition?: 'top' \| 'bottom' }` |
 | `Footer` | `{ since: number; icp?: string }` |
+| `SocialGrid` | `{ items: SocialItem[] }` |
 
 ### 6.4 数据契约（`src/types/content.ts`）
 
@@ -470,6 +479,14 @@ export interface TerminalLine { text: string; tone?: 'cmd' | 'ok' | 'accent' }
 export interface TocHeading { depth: number; slug: string; text: string }
 export interface TagWeight { name: string; count: number; weight: 1 | 2 | 3 | 4 | 5 }
 export interface ArchiveGroup { year: number; months: { month: number; posts: PostSummary[] }[] }
+export interface SocialItem {
+  id: string;            // 展示 ID（如 @handle）
+  site: string;          // 平台 / 网站名
+  url: string;           // 点击跳转地址
+  avatarUrl?: string;    // 头像图片（可选；缺省用首字渐变头像）
+  avatarGradient?: string;
+  note?: string;         // 悬停提示
+}
 ```
 
 **派生函数契约**（`src/lib/posts.ts`，纯函数、无副作用、可单测）：
@@ -507,6 +524,7 @@ export interface ArchiveGroup { year: number; months: { month: number; posts: Po
 | 精选文章 | 1 个 `feature` 大卡 + 2–4 个 `standard` 不等宽卡 | 非对称：`1.4fr / 1fr / 1fr`，feature 跨 2 行 |
 | 实验区 Lab | 蓝图网格背景；放小工具 / 像素徽章 / 终端彩蛋 | 单列，含 `caption` 说明 |
 | 最新文章 | `compact` 列表 + 「全部文章 →」 | 单列 |
+| 社交区（v1.1 追加） | 多个社交卡片：渐变/图片头像 + `@ID` + 站点名，整卡点击 `_blank` 外跳（`rel="noopener noreferrer"`） | `auto-fill minmax(190px,1fr)` |
 | 标签云 | 加权标签 | 流式换行 |
 
 ### 7.2 文章页（借鉴 Astro Cactus 排印 + maximeheckel 代码视觉化）
@@ -822,4 +840,4 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 ---
 
-**当前进度**：阶段 1–2 完成（tag `spec-v1`，2026-09-10）→ **阶段 3 进行中**（切片 P3-1 ~ P3-6，按 §11.3 逐个落地，每切片一次提交）。
+**当前进度**：阶段 1–2 完成（tag `spec-v1`，2026-09-10）→ **阶段 3 已完成核心组件，v1.1 设计加码已落地**（punch 强调色、环境光球、玻璃升级、Hero 放大、章节描边数字、社交区 `SocialGrid`）→ 待人类评审首页后进入阶段 4（样式与动效）。

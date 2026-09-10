@@ -6,8 +6,9 @@ import PostList from '../components/PostList.astro';
 import TagCloud from '../components/TagCloud.astro';
 import LabSection from '../components/LabSection.astro';
 import PixelBadge from '../components/PixelBadge.astro';
+import SocialGrid from '../components/SocialGrid.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
-import { SITE, CATEGORIES } from '../config/site';
+import { SITE, CATEGORIES, SOCIALS } from '../config/site';
 
 const all = await getPostSummaries();
 const featured = await getFeatured(5);
@@ -91,8 +92,18 @@ const TERMINAL = [
     }
   </section>
 
+  <section class="sec" id="social">
+    <SectionHeading
+      index="03"
+      title="社交链接"
+      en="SOCIAL"
+      lead="在多处冲浪的我——点击卡片跳转。以下为占位条目，阶段 6 前替换为真实主页（SPEC §12 Q9）。"
+    />
+    <SocialGrid items={SOCIALS} />
+  </section>
+
   <section class="sec" id="tags">
-    <SectionHeading index="03" title="标签云" en="TAGS" lead={`默认分类体系：${CATEGORIES.join(' / ')}（SPEC §12 Q14）。`} />
+    <SectionHeading index="04" title="标签云" en="TAGS" lead={`默认分类体系：${CATEGORIES.join(' / ')}（SPEC §12 Q14）。`} />
     {tags.length ? <TagCloud tags={tags} /> : <p class="empty">暂无标签。</p>}
   </section>
 </BaseLayout>

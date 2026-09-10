@@ -1,0 +1,118 @@
+---
+import type { SocialItem } from '../types/content';
+
+interface Props {
+  items: SocialItem[];
+}
+
+const { items } = Astro.props;
+const fallbackGradients = [
+  'linear-gradient(135deg, #e8b54b, #ff4d8f)',
+  'linear-gradient(135deg, #5ec8c8, #1da1f2)',
+  'linear-gradient(135deg, #8b7bff, #ff4d8f)',
+  'linear-gradient(135deg, #ff8a3c, #e8b54b)',
+];
+---
+
+<div class="socials">
+  {items.map((s, i) => (
+    <a
+      class="s-card glass"
+      href={s.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={s.note ?? `${s.id} · ${s.site}`}
+    >
+      <span class="s-ava" style={`background:${s.avatarGradient ?? fallbackGradients[i % fallbackGradients.length]}`}>
+        {s.avatarUrl ? (
+          <img class="s-img" src={s.avatarUrl} alt="" width="64" height="64" loading="lazy" />
+        ) : (
+          <span class="s-letter" aria-hidden="true">{s.site.slice(0, 1)}</span>
+        )}
+      </span>
+      <span class="s-id mono">{s.id}</span>
+      <span class="s-site">{s.site}</span>
+      <span class="s-arrow" aria-hidden="true">↗</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .socials {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-3);
+  }
+  .s-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--ink);
+    position: relative;
+    transition: transform var(--dur-base) var(--ease-standard), border-color var(--dur-base),
+      box-shadow var(--dur-base);
+  }
+  .s-card:hover {
+    transform: translateY(var(--lift-hover)) scale(1.01);
+    border-color: color-mix(in oklab, var(--punch) 55%, var(--line2));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--punch) 35%, transparent), var(--shadow-card);
+  }
+  .s-ava {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid color-mix(in oklab, var(--ink) 22%, transparent);
+    box-shadow: 0 0 14px color-mix(in oklab, var(--punch) 30%, transparent);
+  }
+  .s-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .s-letter {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 19px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .s-id {
+    font-size: 12.5px;
+    color: var(--ink2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-site {
+    position: absolute;
+    right: 14px;
+    bottom: 8px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+  }
+  .s-arrow {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 12px;
+    color: var(--ink3);
+    opacity: 0;
+    transition: opacity var(--dur-fast), transform var(--dur-fast);
+  }
+  .s-card:hover .s-arrow {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+  .s-card:hover .s-id {
+    color: var(--punch2);
+  }
+</style>

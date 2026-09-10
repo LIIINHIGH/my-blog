@@ -21,18 +21,28 @@
   --ink3: #6f7f92;
 
   --amber: #e8b54b;
-  --amber2: #f2cc7e;
-  --amber-dim: rgba(232, 181, 75, 0.12);
+  --amber2: #ffd585;
+  --amber-dim: rgba(232, 181, 75, 0.14);
 
   --cyan: #5ec8c8;
   --cyan2: #8adfdf;
   --cyan-dim: rgba(94, 200, 200, 0.1);
 
+  /* 第三强调：玫红（渐变、orbs、纪念性高亮；SPEC §3.1 v1.1 加码） */
+  --punch: #ff4d8f;
+  --punch2: #ff8ab5;
+  --punch-dim: rgba(255, 77, 143, 0.14);
+
   --danger: #e08a6a;
 
-  --shadow-card: 0 18px 44px -22px rgba(0, 0, 0, 0.65);
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
-  --glass-blur: blur(14px) saturate(1.2);
+  --shadow-card: 0 22px 60px -26px rgba(0, 0, 0, 0.8);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02));
+  --glass-panel: rgba(15, 23, 32, 0.52);
+  --glass-blur: blur(18px) saturate(1.4);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --orb-1: rgba(94, 200, 200, 0.5);
+  --orb-2: rgba(255, 77, 143, 0.42);
+  --orb-3: rgba(232, 181, 75, 0.32);
 }
 
 :root[data-theme='light'] {
@@ -51,17 +61,26 @@
 
   --amber: #b1791a;
   --amber2: #8f6113;
-  --amber-dim: rgba(177, 121, 26, 0.1);
+  --amber-dim: rgba(177, 121, 26, 0.12);
 
   --cyan: #0f6f6f;
   --cyan2: #0b5555;
   --cyan-dim: rgba(15, 111, 111, 0.09);
 
+  --punch: #d61f6b;
+  --punch2: #a81754;
+  --punch-dim: rgba(214, 31, 107, 0.12);
+
   --danger: #b4451f;
 
-  --shadow-card: 0 12px 32px -20px rgba(33, 29, 21, 0.35);
-  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.28));
-  --glass-blur: blur(12px) saturate(1.15);
+  --shadow-card: 0 16px 40px -22px rgba(33, 29, 21, 0.4);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.3));
+  --glass-panel: rgba(255, 253, 248, 0.58);
+  --glass-blur: blur(16px) saturate(1.25);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --orb-1: rgba(15, 111, 111, 0.28);
+  --orb-2: rgba(214, 31, 107, 0.24);
+  --orb-3: rgba(177, 121, 26, 0.22);
 }
 
 /* 与主题无关的 token（两套主题共用） */
@@ -115,4 +134,10 @@
   --reveal-y: 14px;
   --lift-hover: -2px;
   --press-scale: 0.98;
+
+  /* —— 渐变（v1.1 加码：强调词 / 品牌字 / 头像） —— */
+  --grad-accent: linear-gradient(115deg, var(--amber) 0%, var(--punch) 78%, var(--punch2) 100%);
+  --grad-cool: linear-gradient(115deg, var(--cyan) 0%, var(--punch) 100%);
+  --grad-panel: linear-gradient(160deg, color-mix(in oklab, var(--amber) 24%, transparent), transparent 55%),
+    linear-gradient(300deg, color-mix(in oklab, var(--cyan) 20%, transparent), transparent 60%);
 }

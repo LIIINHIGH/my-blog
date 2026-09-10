@@ -25,16 +25,17 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 ## 骨架包含
 
 - Astro 7.3.2 + Tailwind CSS v4.3（`@tailwindcss/vite`）+ MDX + sitemap，版本全部锁定
-- 设计 token 落地（暗色主 / 亮色备，首屏无闪烁的主题脚本）
+- 设计 token 落地（暗色主 / 亮色备，首屏无闪烁的主题脚本；v1.1：punch 强调色 + 环境光球 + 玻璃升级）
 - 内容集合 `posts` + `pages`（schema 校验），两条样章，`/posts/[slug]` 文章页
-- 首页 = **设计方向预览页**（色板 / 排印 / 玻璃面板 / 非对称栅格 / 终端彩蛋 / 内容管线证据 / 待确认清单）
+- 阶段 3 首页（真实组件 + 真实数据）：Hero（渐变强调词）/ KPI / 非对称精选 / Lab 实验区 / 最新文章 / **社交链接区**（头像+ID+站点，点击外跳）/ 标签云
+- 桌面左栏导航 + 移动端顶部胶囊；暗/亮主题切换
 - CI：`.github/workflows/deploy.yml` 构建校验 + Cloudflare Pages 部署钩子说明
 
-## 下一步
+## 当前状态与下一步
 
-1. 打开 `http://127.0.0.1:4321` 预览设计方向（右上角可切换暗/亮主题）。
-2. 阅读 `docs/SPEC.md §12`，回复裁决结果（可只回「全部按推荐」）。
-3. 确认后：打 tag `spec-v1` → 进入阶段 3 切片 `P3-1`（`BaseLayout` 组件化 + `Nav`）。
+- 阶段 1–2 完成（tag `spec-v1`）；阶段 3 核心组件完成；v1.1 设计加码已落地
+- 评审首页 → 阶段 4（View Transitions / GSAP 滚动叙事 / 微交互统一）
+- 待人类提供（阶段 6 前）：站点名/作者/域名、社交真实账号（`src/config/site.ts`）、Giscus 仓库
 
 ## 本机环境事实（实测）
 
