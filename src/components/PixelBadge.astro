@@ -1,35 +1,34 @@
 ---
 interface Props {
   text: string;
-  tone?: 'amber' | 'cyan';
+  tone?: 'accent' | 'muted';
 }
 
-const { text, tone = 'amber' } = Astro.props;
+const { text, tone = 'accent' } = Astro.props;
 ---
 
-<span class:list={['badge mono', `tone-${tone}`]} aria-hidden="true">{text}</span>
+<span class:list={['pixel', tone === 'accent' ? 'p-accent' : 'p-muted']}>{text}</span>
 
 <style>
-  .badge {
+  .pixel {
     display: inline-flex;
     align-items: center;
-    padding: 3px 9px;
-    border: 2px solid;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1.4;
-    transform: rotate(-2deg);
+    padding: 4px var(--space-3);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    transform: rotate(-2deg); /* 静态倾斜，非动画 */
+    box-shadow: var(--shadow-glass);
   }
-  .tone-amber {
-    border-color: color-mix(in oklab, var(--amber) 55%, transparent);
-    background: var(--amber-dim);
-    color: var(--amber2);
+  .p-accent {
+    background: var(--accent);
+    color: var(--bg-deep);
   }
-  .tone-cyan {
-    border-color: color-mix(in oklab, var(--cyan) 55%, transparent);
-    background: var(--cyan-dim);
-    color: var(--cyan2);
+  .p-muted {
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
   }
 </style>

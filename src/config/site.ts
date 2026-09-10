@@ -2,7 +2,7 @@
  * 站点元信息 · 单一来源（docs/SPEC.md §9 / §12 Q9）
  * TODO(Q9)：以下占位值需人类提供真实信息后替换。
  */
-import type { NavItem, SocialItem } from '../types/content';
+import type { NavItem, SocialItem, ThemeOption } from '../types/content';
 
 export interface SiteConfig {
   /** 站点品牌名（骨架期固定，正式名由 title 决定） */
@@ -37,6 +37,17 @@ export const SITE: SiteConfig = {
 
 /** 分类体系（SPEC §12 Q14，待确认） */
 export const CATEGORIES = ['随笔', '工程', '设计', '读书'] as const;
+
+/**
+ * 四套配色主题（设计系统规范 §四；顺序即主题切换器展示顺序）
+ * key 与 tokens.css / design-tokens.json 的 data-theme 值一一对应。
+ */
+export const THEMES: ThemeOption[] = [
+  { key: 'amber-dusk', label: '琥珀暮色', mode: 'dark', dot: '#e5b65c' },
+  { key: 'jade-ink', label: '玄青', mode: 'dark', dot: '#35d0a6' },
+  { key: 'paper-moon', label: '月白纸感', mode: 'light', dot: '#c23b2e' },
+  { key: 'midnight-neon', label: '午夜霓虹', mode: 'dark', dot: '#6c5ce7' },
+];
 
 /** 分页大小（SPEC §4.1） */
 export const PAGE_SIZE = 10;

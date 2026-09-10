@@ -1,149 +1,112 @@
 ---
 import type { NavItem } from '../types/content';
-import { SITE } from '../config/site';
+import ThemeSwitcher from './ThemeSwitcher.astro';
 
 interface Props {
   items: NavItem[];
-  /** 当前页面的导航高亮 key（如首页传 'home'）；滚动高亮由 BaseLayout 脚本接管 */
   activeKey?: string;
 }
 
-const { items, activeKey = '' } = Astro.props;
+const { items, activeKey } = Astro.props;
 ---
 
-<aside class="rail">
-  <a class="brand" href="/" aria-label="返回首页">
-    <span class="brand-mark mono">{SITE.brand}</span>
-    <span class="brand-sub mono">EST. {SITE.since} · ASTRO 7</span>
-  </a>
-
-  <nav class="nav" aria-label="主导航">
-    {items.map((it, i) => (
-      <a
-        href={it.href}
-        class:list={['nav-link', activeKey === it.key && 'active']}
-        data-nav-link={it.key}
-      >
-        <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
-        <span class="t">{it.label}</span>
-      </a>
-    ))}
-  </nav>
-
-  <div class="rail-foot">
-    <button type="button" class="rail-btn mono" data-theme-toggle aria-label="切换暗/亮主题">
-      <span data-theme-icon="dark">◐ 主题</span>
-    </button>
-    <span class="rail-note mono" title="搜索在阶段 6 上线">⌘K 搜索 · 阶段 6</span>
-    <span class="rail-note mono" title="RSS 在阶段 6 上线">RSS · 阶段 6</span>
+<header class="glass-bar site-nav" transition:persist="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="回到首页">
+      <span class="brand-mark">dsh × Blog</span>
+    </a>
+    <nav class="links" aria-label="主导航">
+      {items.map((it) => (
+        <a
+          class:list={['rail-link', { 'is-active': it.key === activeKey }]}
+          href={it.href}
+          aria-current={it.key === activeKey ? 'page' : undefined}
+        >
+          {it.label}
+        </a>
+      ))}
+    </nav>
+    <ThemeSwitcher />
   </div>
-</aside>
+</header>
 
 <style>
-  .rail {
-    position: sticky;
-    top: var(--sticky-top);
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100dvh - var(--sticky-top) * 2);
-    padding: var(--space-3);
-    border: 1px solid var(--line2);
-    border-radius: var(--radius-lg);
-    background: color-mix(in oklab, var(--bg1) 46%, transparent);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge), var(--shadow-card);
-    transform: translateZ(0);
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
   }
-
-  .brand {
+  .nav-inner {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--space-2) var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--line);
-    margin-bottom: var(--space-3);
-    border-bottom: none;
-    color: var(--ink);
+    align-items: center;
+    gap: var(--space-5);
+    height: var(--nav-h);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: var(--tracking-tight);
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out);
   }
   .brand:hover {
-    color: var(--ink);
+    color: var(--accent);
   }
   .brand-mark {
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: 0.02em;
-    color: var(--amber);
-    background-image: var(--grad-accent);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text);
   }
-  .brand-sub {
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    color: var(--ink3);
-  }
-
-  .nav {
+  .links {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin-left: var(--space-2);
   }
-  .nav-link {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 8px 12px;
-    border-radius: var(--radius-sm);
-    color: var(--ink2);
-    font-size: 13.5px;
-    border-bottom: none;
-    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast);
+  .links::-webkit-scrollbar {
+    display: none;
   }
-  .nav-link .n {
-    font-size: 10.5px;
-    color: var(--ink3);
-    letter-spacing: 0.04em;
-  }
-  .nav-link:hover {
-    background: color-mix(in oklab, var(--ink) 6%, transparent);
-    color: var(--ink);
-  }
-  .nav-link.active {
-    background: var(--amber-dim);
-    color: var(--amber2);
-  }
-  .nav-link.active .n {
-    color: var(--amber);
-  }
-
-  .rail-foot {
-    margin-top: auto;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .rail-btn {
+  .rail-link {
+    display: inline-flex;
+    align-items: center;
     min-height: var(--hit-min);
-    border: 1px solid var(--line2);
-    background: var(--bg2);
-    color: var(--ink);
+    padding: 0 var(--space-3);
+    font-size: var(--fs-small);
+    color: var(--text-secondary);
+    white-space: nowrap;
     border-radius: var(--radius-sm);
-    font-size: 12px;
-    cursor: pointer;
-    transition: border-color var(--dur-fast), color var(--dur-fast);
+    transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
   }
-  .rail-btn:hover {
-    border-color: var(--amber);
-    color: var(--amber2);
+  .rail-link:hover {
+    color: var(--text);
+    background: var(--accent-soft);
   }
-  .rail-note {
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    color: var(--ink3);
-    padding: 0 4px;
+  .rail-link.is-active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .rail-link[aria-current='page'] {
+    color: var(--accent);
+  }
+  @media (max-width: 860px) {
+    .links {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+      border-top: 1px solid var(--border);
+      padding-top: var(--space-1);
+    }
+    .nav-inner {
+      flex-wrap: wrap;
+      height: auto;
+      padding-block: var(--space-2);
+      row-gap: var(--space-1);
+    }
   }
 </style>

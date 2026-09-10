@@ -1,160 +1,155 @@
 ---
-import '../styles/global.css';
-import { SITE } from '../config/site';
+import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
-import MobileBar from '../components/MobileBar.astro';
 import Footer from '../components/Footer.astro';
+import { SITE } from '../config/site';
+import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
-  /** site=左侧栏导航布局（默认）；bare=无侧栏（404 等独立页） */
+  /** 'site' 含顶部玻璃导航 + 页脚；'bare' 仅内容（404 用） */
   variant?: 'site' | 'bare';
-  /** 导航当前页高亮 key（如 'home'） */
+  /** 当前导航激活项 key（与 SITE.nav 对应） */
   navKey?: string;
 }
 
 const {
   title,
-  description = SITE.description,
+  description = 'TODO_SITE_DESCRIPTION',
   ogType = 'website',
   noindex = false,
   variant = 'site',
-  navKey = '',
+  navKey,
 } = Astro.props;
-
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} · ${SITE.brand}`;
 ---
 
 <!doctype html>
-<html lang={SITE.lang} data-theme="dark">
+<html lang={SITE.lang} data-theme="amber-dusk">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <title>{pageTitle}</title>
     <meta property="og:type" content={ogType} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
-    <!-- 主题初始化：必须内联于 <head>，防 FOUC（docs/SPEC.md §2.3） -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→琥珀暮色，亮→月白纸感） -->
     <script is:inline>
-      (() => {
-        try {
-          const stored = localStorage.getItem('theme');
-          const mode = stored === 'dark' || stored === 'light' ? stored : 'system';
-          const resolved =
-            mode === 'system'
-              ? window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark'
-              : mode;
-          document.documentElement.dataset.theme = resolved;
-          document.documentElement.dataset.themeMode = mode;
-        } catch {
-          document.documentElement.dataset.theme = 'dark';
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var key = '';
+        try { key = localStorage.getItem('theme') || ''; } catch (err) {}
+        var valid = ['amber-dusk', 'jade-ink', 'paper-moon', 'midnight-neon'];
+        if (valid.indexOf(key) === -1) {
+          key = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+            ? 'paper-moon'
+            : 'amber-dusk';
         }
+        d.setAttribute('data-theme', key);
+        d.setAttribute('data-theme-mode', key === 'paper-moon' ? 'light' : 'dark');
       })();
     </script>
+    <ClientRouter />
   </head>
   <body>
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    {variant === 'site' && (
+      <>
+        <Nav items={SITE.nav} activeKey={navKey} />
+        <div class="noise-layer" aria-hidden="true"></div>
+      </>
+    )}
+    <main id="main" class={variant === 'bare' ? 'bare' : undefined}>
+      <slot />
+    </main>
+    {variant === 'site' && <Footer since={SITE.since} />}
 
-    <div class:list={['layout', variant === 'bare' && 'bare']}>
-      {variant === 'site' && <Nav items={SITE.nav} activeKey={navKey} />}
-
-      <div class="main-col">
-        {variant === 'site' && <MobileBar items={SITE.nav} activeKey={navKey} />}
-        <main id="main" class="main">
-          <slot />
-        </main>
-        <Footer since={SITE.since} />
-      </div>
-    </div>
-
-    <!-- 主题切换（事件委托，阶段 4 迁移为 ThemeToggle 岛屿）+ 滚动高亮（SPEC §6.2） -->
+    <!-- 主题切换委托 + 滚动显现（一次绑定，ClientRouter 导航后由 astro:page-load 刷新） -->
     <script is:inline>
-      (() => {
-        document.addEventListener('click', (e) => {
-          const target = e.target;
-          if (!target || typeof target.closest !== 'function') return;
-          const btn = target.closest('[data-theme-toggle]');
+      (function () {
+        var doc = document.documentElement;
+        if (window.__dshUI) { window.__dshRefresh && window.__dshRefresh(); return; }
+        window.__dshUI = true;
+
+        function syncThemePressed() {
+          var cur = doc.getAttribute('data-theme') || 'amber-dusk';
+          document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === cur));
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          var el = e.target;
+          var btn = el && el.closest ? el.closest('[data-theme-set]') : null;
           if (!btn) return;
-          const root = document.documentElement;
-          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-          root.dataset.theme = next;
-          root.dataset.themeMode = next;
-          try {
-            localStorage.setItem('theme', next);
-          } catch {
-            /* 隐私模式等场景忽略 */
-          }
+          var key = btn.getAttribute('data-theme-set');
+          if (!key) return;
+          doc.setAttribute('data-theme', key);
+          doc.setAttribute('data-theme-mode', key === 'paper-moon' ? 'light' : 'dark');
+          try { localStorage.setItem('theme', key); } catch (err) {}
+          syncThemePressed();
         });
 
-        // 滚动高亮：页面存在 [data-nav-section] 时，把对应 nav link 置为 active
-        const sections = document.querySelectorAll('[data-nav-section]');
-        if (sections.length) {
-          const links = document.querySelectorAll('[data-nav-link]');
-          const io = new IntersectionObserver(
-            (entries) => {
-              entries.forEach((en) => {
-                if (!en.isIntersecting) return;
-                const key = en.target.getAttribute('data-nav-section');
-                links.forEach((l) => {
-                  l.classList.toggle('active', l.getAttribute('data-nav-link') === key);
-                });
+        var io = null;
+        function initReveal() {
+          var els = document.querySelectorAll('[data-reveal]:not(.is-in)');
+          if (!('IntersectionObserver' in window)) {
+            els.forEach(function (el) { el.classList.add('is-in'); });
+            return;
+          }
+          if (!io) {
+            io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
               });
-            },
-            { rootMargin: '-30% 0px -60% 0px' },
-          );
-          sections.forEach((s) => io.observe(s));
+            }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+          }
+          els.forEach(function (el, i) {
+            if (!el.style.transitionDelay) { el.style.transitionDelay = Math.min(i % 6, 5) * 60 + 'ms'; }
+            io.observe(el);
+          });
+        }
+
+        function refresh() { syncThemePressed(); initReveal(); }
+        window.__dshRefresh = refresh;
+        document.addEventListener('astro:page-load', refresh);
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', refresh);
+        } else {
+          refresh();
         }
       })();
     </script>
   </body>
 </html>
 
-<style>
-  .layout {
-    display: grid;
-    grid-template-columns: 236px minmax(0, 1fr);
-    gap: 52px;
-    align-items: start;
-    width: 100%;
-    max-width: var(--wrap-max);
-    margin-inline: auto;
-    padding: 34px var(--wrap-pad-x) 0;
+<style is:global>
+  :root {
+    color-scheme: dark;
   }
-  .layout.bare {
-    grid-template-columns: 1fr;
-    gap: 0;
+  :root[data-theme='paper-moon'] {
+    color-scheme: light;
+  }
+  main {
+    padding-top: calc(var(--nav-h) + var(--space-6));
+    padding-bottom: var(--space-9);
+  }
+  main.bare {
     padding-top: 0;
+    padding-bottom: 0;
   }
-  .main-col {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .main {
-    min-width: 0;
-    max-width: var(--content-max);
-  }
-
-  @media (max-width: 1060px) {
-    .layout {
-      grid-template-columns: 1fr;
-      gap: 0;
-      padding-top: 0;
-    }
-    .layout > :global(.rail) {
-      display: none;
+  @media (max-width: 860px) {
+    /* 移动端顶部导航换行成两行，主内容留出对应高度 */
+    main:not(.bare) {
+      padding-top: calc(var(--nav-h) + 58px);
     }
   }
 </style>

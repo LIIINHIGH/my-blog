@@ -32,7 +32,7 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
         <h1>{summary.title}</h1>
         <p class="post-lead">{summary.description}</p>
         <div class="post-tags">
-          {summary.tags.map((t) => <span class="tag mono">{t}</span>)}
+          {summary.tags.map((t) => <span class="pill pill-muted mono">{t}</span>)}
         </div>
       </header>
 
@@ -68,8 +68,8 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
     margin-bottom: var(--space-8);
   }
   .crumb {
-    font-size: 11.5px;
-    color: var(--ink3);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
     margin: 0 0 var(--space-3);
   }
   .crumb a {
@@ -79,56 +79,49 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
     display: flex;
     gap: var(--space-4);
     flex-wrap: wrap;
-    font-size: 11.5px;
-    color: var(--ink3);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
   }
   h1 {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(1.9rem, 4vw, 2.7rem);
-    line-height: 1.2;
-    letter-spacing: 0.01em;
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h1);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-tight);
     text-wrap: balance;
     margin: var(--space-3) 0 0;
   }
   .post-lead {
     margin-top: var(--space-3);
-    color: var(--ink2);
-    font-size: 15.5px;
-    max-width: 62ch;
+    color: var(--text-secondary);
+    font-size: var(--fs-body-lg);
+    max-width: 60ch;
   }
   .post-tags {
     margin-top: var(--space-4);
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     flex-wrap: wrap;
-  }
-  .tag {
-    font-size: 11px;
-    padding: 1px 7px;
-    border-radius: 6px;
-    border: 1px solid var(--line2);
-    color: var(--ink2);
   }
   .post-foot {
     display: flex;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-top: var(--space-9);
+    margin-top: var(--space-8);
     padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
-    font-size: 12px;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-small);
   }
   .dim {
-    color: var(--ink3);
+    color: var(--text-muted);
   }
   .toc-debug {
     margin-top: var(--space-5);
-    border: 1px dashed var(--line2);
+    border: 1px dashed var(--border);
     border-radius: var(--radius-md);
     padding: var(--space-3) var(--space-4);
-    font-size: 11.5px;
-    color: var(--ink3);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
   }
   .toc-debug ul {
     margin: var(--space-2) 0 0;

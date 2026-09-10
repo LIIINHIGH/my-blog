@@ -8,7 +8,7 @@ import LabSection from '../components/LabSection.astro';
 import PixelBadge from '../components/PixelBadge.astro';
 import SocialGrid from '../components/SocialGrid.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
-import { SITE, CATEGORIES, SOCIALS } from '../config/site';
+import { SITE, CATEGORIES, SOCIALS, THEMES } from '../config/site';
 
 const all = await getPostSummaries();
 const featured = await getFeatured(5);
@@ -21,127 +21,111 @@ const kpis = all.length
       { value: String(tags.length), label: '个标签' },
       { value: String(new Set(all.map((p) => p.category)).size), label: '个分类' },
       { value: (all.reduce((s, p) => s + p.minutes, 0) / all.length).toFixed(1), label: '平均阅读(分)' },
-      { value: String(SITE.since), label: '建立年份' },
+      { value: String(THEMES.length), label: '套配色主题' },
     ]
   : [{ value: '0', label: '暂无文章' }];
 
 const TERMINAL = [
-  { text: '$ dsh web --patch', tone: 'cmd' as const },
-  { text: '> spec v1.0 frozen · tag spec-v1', tone: 'ok' as const },
-  { text: `> phase 3/7 · core components · ${all.length} posts`, tone: 'accent' as const },
+  { text: '$ dsh web --theme', tone: 'cmd' as const },
+  { text: `> ${THEMES.length} themes · system-follow · localStorage`, tone: 'ok' as const },
+  { text: `> phase 3/7 · design system v2.0 · ${all.length} posts`, tone: 'accent' as const },
 ];
 ---
 
 <BaseLayout
-  title="dsh × Blog · 首页"
+  title="首页"
   description={SITE.description}
   ogType="website"
   navKey="home"
 >
-  <Hero
-    kicker="PERSONAL BLOG · BUILT WITH DSH"
-    title="写代码的人，也该有座自己的岛"
-    titleAccent="岛"
-    lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。"
-    metrics={kpis}
-    terminal={TERMINAL}
-  />
-
-  <section class="sec" id="featured">
-    <SectionHeading index="01" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先，非对称栅格，拒绝模板脸。" />
-    {
-      featured.length ? (
-        <PostList posts={featured} layout="asymmetric" />
-      ) : (
-        <p class="empty">还没有文章——写第一篇吧（docs/SPEC.md §5）。</p>
-      )
-    }
-  </section>
-
-  <section class="sec" id="lab">
-    <LabSection
-      title="LAB · 实验区"
-      badge="LAB"
-      badgeTone="cyan"
-      caption="SIGNATURE ZONE · 阶段 4 增加装饰与动效"
-    >
-      <div class="lab-inner">
-        <p>
-          这里放小工具、彩蛋与不值一提的实验——是这座岛的签名位。骨架期先立骨架：
-          <PixelBadge text="DPI=96" tone="amber" />
-          <PixelBadge text="PIXEL" tone="cyan" />
-        </p>
-        <p class="lab-note">
-          蓝图网格已就位。阶段 4 会在这里加入终端彩蛋升级版与滚动叙事（GSAP，按需加载）。
-        </p>
-      </div>
-    </LabSection>
-  </section>
-
-  <section class="sec" id="latest">
-    <SectionHeading index="02" title="最新文章" en="LATEST" />
-    {
-      latest.length ? (
-        <>
-          <PostList posts={latest} layout="list" />
-          <a class="more" href="/posts/">全部文章 →</a>
-        </>
-      ) : (
-        <p class="empty">暂无文章。</p>
-      )
-    }
-  </section>
-
-  <section class="sec" id="social">
-    <SectionHeading
-      index="03"
-      title="社交链接"
-      en="SOCIAL"
-      lead="在多处冲浪的我——点击卡片跳转。以下为占位条目，阶段 6 前替换为真实主页（SPEC §12 Q9）。"
+  <div class="wrap">
+    <Hero
+      kicker="PERSONAL BLOG · BUILT WITH DSH"
+      title="写代码的人，也该有座自己的岛"
+      titleAccent="岛"
+      lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。"
+      metrics={kpis}
+      terminal={TERMINAL}
     />
-    <SocialGrid items={SOCIALS} />
-  </section>
 
-  <section class="sec" id="tags">
-    <SectionHeading index="04" title="标签云" en="TAGS" lead={`默认分类体系：${CATEGORIES.join(' / ')}（SPEC §12 Q14）。`} />
-    {tags.length ? <TagCloud tags={tags} /> : <p class="empty">暂无标签。</p>}
-  </section>
+    <section class="sec" id="featured">
+      <SectionHeading index="01" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />
+      {
+        featured.length ? (
+          <PostList posts={featured} layout="bento" />
+        ) : (
+          <p class="empty">还没有文章——写第一篇吧（docs/SPEC.md §5）。</p>
+        )
+      }
+    </section>
+
+    <section class="sec" id="lab">
+      <LabSection
+        title="LAB · 实验区"
+        badge="LAB"
+        caption="SIGNATURE ZONE · 这里只放不值一提的实验与彩蛋"
+      >
+        <div class="lab-inner">
+          <p>
+            这座岛的签名位：小工具、彩蛋、像素徽章——骨架期先立骨架：
+            <PixelBadge text="DPI=96" />
+            <PixelBadge text="PIXEL" tone="muted" />
+          </p>
+        </div>
+      </LabSection>
+    </section>
+
+    <section class="sec" id="latest">
+      <SectionHeading index="03" title="最新文章" en="LATEST" />
+      {
+        latest.length ? (
+          <>
+            <PostList posts={latest} layout="list" />
+            <a class="btn btn-secondary more" href="/posts/">全部文章 →</a>
+          </>
+        ) : (
+          <p class="empty">暂无文章。</p>
+        )
+      }
+    </section>
+
+    <section class="sec" id="social">
+      <SectionHeading
+        index="04"
+        title="社交链接"
+        en="SOCIAL"
+        lead="在多处冲浪的我——点击卡片跳转。以下为占位条目，阶段 6 前替换为真实主页（SPEC §12 Q9）。"
+      />
+      <SocialGrid items={SOCIALS} />
+    </section>
+
+    <section class="sec" id="tags">
+      <SectionHeading index="05" title="标签云" en="TAGS" lead={`默认分类体系：${CATEGORIES.join(' / ')}（SPEC §12 Q14）。`} />
+      {tags.length ? <TagCloud tags={tags} /> : <p class="empty">暂无标签。</p>}
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
   .sec {
-    padding-block: var(--space-8) var(--space-2);
+    padding-block: var(--space-7) var(--space-1);
   }
   .empty {
     padding: var(--space-5);
-    border: 1px dashed var(--line2);
+    border: 1px dashed var(--border);
     border-radius: var(--radius-md);
-    color: var(--ink3);
-    font-size: 13.5px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
   }
   .more {
-    display: inline-block;
-    margin-top: var(--space-4);
-    font-size: 13.5px;
-  }
-
-  .lab-inner {
-    max-width: 62ch;
-    font-size: 14px;
-    color: var(--ink2);
+    margin-top: var(--space-5);
   }
   .lab-inner p {
     margin: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-  }
-  .lab-inner p + p {
-    margin-top: var(--space-4);
-  }
-  .lab-note {
-    font-size: 12.5px;
-    color: var(--ink3);
+    gap: var(--space-3);
+    color: var(--text-secondary);
   }
 </style>

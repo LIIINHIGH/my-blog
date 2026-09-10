@@ -1,36 +1,26 @@
-/* ============================================================================
-   全局样式
-   1) Tailwind v4 入口（CSS-first，无 tailwind.config.js）
-   2) token → Tailwind 主题命名空间映射（仅颜色；其余直接用 var()）
-   3) 基础层、排版基线、无障碍与降级
-   见 docs/SPEC.md §3 / §7.5 / §8.5
-   ============================================================================ */
-
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* —— token → 工具类：只映射颜色（inline 保证 utilities 直接引用 CSS 变量，
-      主题切换时自动跟随，无需重建类） —— */
+/* Tailwind v4：只做「颜色变量 → 工具类」映射，命名空间里仍是同一批 token */
 @theme inline {
-  --color-bg0: var(--bg0);
-  --color-bg1: var(--bg1);
-  --color-bg2: var(--bg2);
-  --color-bg3: var(--bg3);
-
-  --color-line: var(--line);
-  --color-line2: var(--line2);
-
-  --color-ink: var(--ink);
-  --color-ink2: var(--ink2);
-  --color-ink3: var(--ink3);
-
-  --color-amber: var(--amber);
-  --color-amber2: var(--amber2);
-  --color-cyan: var(--cyan);
-  --color-cyan2: var(--cyan2);
-  --color-danger: var(--danger);
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
 }
 
+/* ===========================================================================
+   基础层
+   =========================================================================== */
 @layer base {
   *,
   *::before,
@@ -47,139 +37,81 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background:
-      radial-gradient(1100px 720px at 88% -8%, color-mix(in oklab, var(--cyan) 14%, transparent), transparent 62%),
-      radial-gradient(980px 640px at -12% 16%, color-mix(in oklab, var(--punch) 12%, transparent), transparent 58%),
-      radial-gradient(760px 520px at 62% 104%, color-mix(in oklab, var(--amber) 11%, transparent), transparent 62%),
-      var(--bg0);
-    color: var(--ink);
+    background: var(--bg);
+    color: var(--text); /* 铁律 7：正文永远是 --text，禁止彩色正文 */
     font-family: var(--font-sans);
-    font-size: 15.5px;
-    line-height: 1.85;
-    letter-spacing: 0.01em;
+    font-size: var(--fs-body);
+    line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* v1.1 加码：环境光球——为玻璃面板提供可被模糊的颜色底，透明关系才「看得见」 */
-  body::before,
-  body::after {
-    content: '';
-    position: fixed;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.6;
-  }
-  body::before {
-    width: 46vw;
-    height: 46vw;
-    min-width: 320px;
-    min-height: 320px;
-    top: -12vw;
-    right: -8vw;
-    background: radial-gradient(circle at 40% 40%, var(--orb-1), transparent 68%);
-    animation: orb-drift-a 26s ease-in-out infinite alternate;
-  }
-  body::after {
-    width: 52vw;
-    height: 52vw;
-    min-width: 340px;
-    min-height: 340px;
-    bottom: -18vw;
-    left: -12vw;
-    background: radial-gradient(circle at 60% 50%, var(--orb-2), transparent 70%);
-    animation: orb-drift-b 32s ease-in-out infinite alternate;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    line-height: var(--leading-heading);
+    margin: 0;
   }
 
-  ::selection {
-    background: var(--amber-dim);
-    color: var(--ink);
+  /* 铁律 2：标题字重只允许 600 / 800 */
+  h1,
+  h2 {
+    font-weight: 800;
   }
-
-  /* 焦点可见：禁止裸用 outline:none（SPEC §7.5） */
-  :focus-visible {
-    outline: 2px solid var(--amber);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
+  h3,
+  h4 {
+    font-weight: 600;
   }
 
   a {
-    color: var(--cyan);
+    color: inherit;
     text-decoration: none;
-    border-bottom: 1px solid color-mix(in oklab, var(--cyan) 30%, transparent);
-    transition: color var(--dur-fast) var(--ease-standard),
-      border-color var(--dur-fast) var(--ease-standard);
-  }
-
-  a:hover {
-    color: var(--cyan2);
-    border-bottom-color: var(--cyan);
-  }
-
-  strong {
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  code,
-  pre,
-  kbd {
-    font-family: var(--font-mono);
-  }
-
-  code {
-    font-size: 12.3px;
-    background: color-mix(in oklab, var(--ink) 8%, transparent);
-    padding: 1.5px 6px;
-    border-radius: 5px;
-  }
-
-  pre {
-    background: color-mix(in oklab, var(--bg0) 70%, #000);
-    border: var(--border-width) solid var(--line);
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
-    overflow-x: auto;
-    line-height: 1.7;
-  }
-
-  pre code {
-    background: none;
-    padding: 0;
   }
 
   img,
-  picture,
+  svg,
   video {
     max-width: 100%;
-    height: auto;
     display: block;
   }
 
-  hr {
-    border: none;
-    border-top: var(--border-width) solid var(--line);
-    margin: var(--space-8) 0;
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
   }
 
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
-  ::-webkit-scrollbar-thumb {
-    background: var(--bg3);
-    border-radius: 6px;
-    border: 2px solid var(--bg0);
-  }
   ::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--bg-deep);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface-raised);
+    border-radius: var(--radius-sm);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
+
+  html {
+    scrollbar-color: var(--surface-raised) var(--bg-deep);
   }
 }
 
-/* —— 排版基线容器（阶段 4 由 Prose 组件细化，见 SPEC §6.2） —— */
+/* ===========================================================================
+   组件层（铁律 10：按钮/标签/卡片/导航各只有一套定义，页面不得另写覆盖）
+   =========================================================================== */
 @layer components {
+  /* —— 布局容器 —— */
   .wrap {
     width: 100%;
     max-width: var(--wrap-max);
@@ -189,142 +121,306 @@
 
   .skip-link {
     position: absolute;
-    left: -9999px;
-    top: 0;
-    z-index: 100;
-    background: var(--bg2);
-    color: var(--ink);
+    left: var(--space-4);
+    top: -60px;
+    z-index: 10000;
     padding: var(--space-3) var(--space-4);
-    border: var(--border-width) solid var(--amber);
+    background: var(--accent);
+    color: var(--bg-deep);
     border-radius: var(--radius-sm);
+    font-size: var(--fs-small);
+    transition: top var(--dur-fast) var(--ease-out);
   }
   .skip-link:focus {
-    left: var(--space-4);
-    top: var(--space-4);
+    top: var(--space-3);
   }
 
+  /* —— 卡片（玻璃拟态基元 · 唯一一套） —— */
+  .card {
+    background: var(--surface);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--glass-blur-card)) saturate(1.1);
+    -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(1.1);
+    padding: var(--space-5);
+    transition: background var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  }
+
+  .card-lg {
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+  }
+
+  a.card:hover,
+  .card-hover:hover {
+    background: var(--surface-raised);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  /* —— 按钮（主 / 次，唯一两套） —— */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--hit-min);
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg-deep);
+    border: var(--border-width) solid var(--accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: var(--border-width) solid var(--border-strong);
+  }
+  .btn-secondary:hover {
+    background: var(--accent-soft);
+  }
+
+  /* —— 标签 / 分类（唯一一套） —— */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 3px var(--space-3);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  a.pill:hover {
+    color: var(--accent-strong);
+  }
+
+  .pill-muted {
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+  }
+
+  /* —— 顶部导航玻璃栏（唯一一套） —— */
+  .glass-bar {
+    background: var(--glass-bg);
+    border-bottom: var(--border-width) solid var(--border);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  }
+
+  /* —— 全站统一噪点层（铁律 8） —— */
+  .noise-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: var(--noise-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+
+  /* —— 文章正文（安静阅读 · 阅读栏 68ch） —— */
   .prose {
-    max-width: var(--prose-max);
-    color: var(--ink2);
+    max-width: var(--reading-width);
+    font-size: var(--fs-body);
+    line-height: var(--leading-body);
+    color: var(--text);
   }
+
   .prose > * + * {
-    margin-top: 0.9em;
+    margin-top: var(--space-5);
   }
-  .prose h2,
-  .prose h3,
-  .prose h4 {
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-weight: 700;
-    line-height: 1.35;
-    margin-top: 1.8em;
-    scroll-margin-top: var(--scroll-pad-top);
-  }
+
   .prose h2 {
-    font-size: 1.45rem;
+    font-size: var(--fs-h2);
+    margin-top: var(--space-8);
+    padding-top: var(--space-2);
+    border-top: var(--border-width) solid var(--border);
   }
+
   .prose h3 {
-    font-size: 1.18rem;
+    font-size: var(--fs-h3);
+    margin-top: var(--space-7);
   }
+
+  .prose h4 {
+    font-size: var(--fs-body);
+    margin-top: var(--space-6);
+  }
+
+  .prose a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--accent-2);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .prose a:hover {
+    color: var(--accent-strong);
+    text-decoration-color: var(--accent-strong);
+  }
+
+  .prose strong {
+    font-weight: 700;
+    color: var(--text);
+  }
+
   .prose ul,
   .prose ol {
-    padding-left: 1.35em;
+    padding-left: var(--space-5);
   }
-  .prose li {
-    margin: 0.28em 0;
+  .prose li::marker {
+    color: var(--text-muted);
   }
+
   .prose blockquote {
-    margin: 1.2em 0;
-    padding: 0.2em 0 0.2em 1em;
-    border-left: 3px solid var(--amber);
-    color: var(--ink3);
+    margin-inline: 0;
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--border-strong);
+    color: var(--text-secondary);
   }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-code);
+    background: var(--surface-raised);
+    border-radius: var(--radius-sm);
+    padding: 2px 6px;
+  }
+
+  .prose pre {
+    background: var(--bg-deep);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    overflow-x: auto;
+    font-size: var(--fs-code);
+    line-height: 1.7;
+  }
+
+  .prose pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .prose img {
+    border-radius: var(--radius-md);
+    border: var(--border-width) solid var(--border);
+  }
+
+  .prose hr {
+    border: 0;
+    border-top: var(--border-width) solid var(--border);
+    margin-block: var(--space-7);
+  }
+
   .prose table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13.5px;
-    display: block;
-    overflow-x: auto;
+    font-size: var(--fs-small);
   }
   .prose th,
   .prose td {
-    border: var(--border-width) solid var(--line);
-    padding: 8px 12px;
+    border: var(--border-width) solid var(--border);
+    padding: var(--space-2) var(--space-3);
     text-align: left;
   }
   .prose th {
-    background: color-mix(in oklab, var(--ink) 5%, transparent);
-    color: var(--ink);
+    background: var(--surface-raised);
+    font-weight: 600;
+    color: var(--text-secondary);
   }
 }
 
-/* —— 响应式：仅调整容器级 token，不重写组件 —— */
-@media (max-width: 520px) {
-  :root {
-    --wrap-pad-x: 18px;
-  }
-  body {
-    font-size: 14.5px;
+/* ===========================================================================
+   动效（铁律 6：只允许 ① 滚动显现 ② 页面过渡 ③ hover 微交互）
+   —— 无 JS 时内容直接可见；仅在 JS 可用时启用「初始隐藏 + 显现」
+   =========================================================================== */
+
+/* ① 滚动显现 */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* 首页 hero 逐字显现（构建期拆字，零 JS 依赖、不阻塞 LCP） */
+.js .char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.28em);
+  animation: char-in var(--dur-slow) var(--ease-out) forwards;
+  animation-delay: var(--char-delay, 0ms);
+}
+
+@keyframes char-in {
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* —— 无障碍：动画全量降级（SPEC §8.5） —— */
+/* ② 页面过渡（View Transitions · Astro ClientRouter） */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation-duration: var(--dur-fast);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .js [data-reveal],
+  .js .char {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
   }
-}
-
-/* —— 玻璃拟态基元 v1.1（模糊 ≤ 2 层；移动端降级为实色，SPEC §3.4） —— */
-@layer components {
-  .glass {
-    background: var(--bg1);
-    border: var(--border-width) solid var(--line2);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glass-edge), var(--shadow-card);
-  }
-
-  @supports (backdrop-filter: blur(1px)) and (min-width: 861px) {
-    .glass {
-      background: var(--glass-panel);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      transform: translateZ(0);
-    }
-  }
-
-  /* 渐变文字（强调词 / 品牌字），不支持时回退为琥珀金 */
-  .txt-grad {
-    color: var(--amber);
-    background-image: var(--grad-accent);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-}
-
-/* 环境光球缓漂 */
-@keyframes orb-drift-a {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-4vw, 3vw, 0) scale(1.08);
-  }
-}
-@keyframes orb-drift-b {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(5vw, -3vw, 0) scale(1.06);
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }

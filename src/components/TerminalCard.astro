@@ -6,70 +6,94 @@ interface Props {
   lines: TerminalLine[];
 }
 
-const { title = 'dsh — DeepSeek Harness', lines } = Astro.props;
+const { title = 'TERMINAL', lines } = Astro.props;
+
+const toneClass: Record<string, string> = {
+  cmd: 't-cmd',
+  ok: 't-ok',
+  accent: 't-accent',
+};
 ---
 
-<div class="term" aria-hidden="true">
-  <div class="term-bar">
-    <span class="dot r"></span>
-    <span class="dot y"></span>
-    <span class="dot g"></span>
+<div class="term" data-reveal>
+  <div class="term-head">
+    <span class="dots" aria-hidden="true">
+      <span class="dot d-danger"></span>
+      <span class="dot d-warning"></span>
+      <span class="dot d-success"></span>
+    </span>
     <span class="term-title mono">{title}</span>
   </div>
   <div class="term-body mono">
-    {lines.map((l) => <div class:list={['tl', l.tone && `t-${l.tone}`]}>{l.text}</div>)}
+    {lines.map((l) => (
+      <p class:list={['line', toneClass[l.tone ?? 'cmd']]}>
+        <span class="prompt" aria-hidden="true">{l.tone === 'cmd' ? '$' : '›'}</span>
+        {l.text}
+      </p>
+    ))}
   </div>
 </div>
 
 <style>
   .term {
-    border: 1px solid var(--line2);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     overflow: hidden;
-    background: linear-gradient(180deg, color-mix(in oklab, var(--bg0) 88%, #000), var(--bg0));
-    box-shadow: 0 0 42px color-mix(in oklab, var(--punch) 16%, transparent), var(--shadow-card);
+    background: var(--bg-deep);
+    box-shadow: var(--shadow-glass);
   }
-  .term-bar {
+  .term-head {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--line);
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 6px;
   }
   .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--radius-sm);
   }
-  .dot.r {
-    background: #e06c5a;
+  .d-danger {
+    background: var(--danger);
   }
-  .dot.y {
-    background: var(--amber);
+  .d-warning {
+    background: var(--warning);
   }
-  .dot.g {
-    background: #5fbf7a;
+  .d-success {
+    background: var(--success);
   }
   .term-title {
-    margin-left: 8px;
-    color: var(--ink3);
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
   }
   .term-body {
-    padding: 14px 16px;
-    font-size: 12.5px;
-    line-height: 1.75;
-    color: #b9c7d6;
-    overflow-x: auto;
+    padding: var(--space-4);
+    font-size: var(--fs-code);
+    line-height: 1.9;
   }
-  .tl.t-cmd {
-    color: #eef3f9;
+  .line {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
-  .tl.t-ok {
-    color: var(--cyan2);
+  .prompt {
+    display: inline-block;
+    width: 1.4em;
+    color: var(--text-muted);
   }
-  .tl.t-accent {
-    color: var(--amber2);
+  .t-cmd {
+    color: var(--text-secondary);
+  }
+  .t-ok {
+    color: var(--success);
+  }
+  .t-accent {
+    color: var(--accent);
   }
 </style>

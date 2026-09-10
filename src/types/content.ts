@@ -69,3 +69,12 @@ export interface SocialItem {
   /** 悬停提示（如 TODO 提醒） */
   note?: string;
 }
+
+/** 配色主题选项（设计系统规范 §四；与 tokens.css data-theme 键一致） */
+export interface ThemeOption {
+  key: string;
+  label: string;
+  mode: 'dark' | 'light';
+  /** 主题切换器色点 */
+  dot: string;
+}

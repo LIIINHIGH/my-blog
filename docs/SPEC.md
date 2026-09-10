@@ -2,12 +2,12 @@
 
 | 项 | 值 |
 | --- | --- |
-| 文档版本 | **v1.1（已冻结）** |
-| 状态 | **设计方向已确认**（2026-09-10：Q1–Q14 全部按推荐；v1.1 人类评审加码「配色/透明更大胆 + 社交区」；tag `spec-v1`） |
+| 文档版本 | **v2.0（已冻结）** |
+| 状态 | **设计系统已按《博客设计系统与配色主题参考》重构**（2026-09-10：四套配色主题 + 10 条风格铁律；v1.0 的 Q1–Q14 裁决仍有效，涉及设计的条目被 v2.0 覆盖；tag `spec-v1` 保留） |
 | 建立日期 | 2026-09-10 |
 | 冻结日期 | 2026-09-10 |
 | 工程根目录 | `blog/`（本仓库） |
-| 关联输入 | `用dsh搭建个人博客 · 技术设计文档.html`（技术设计）<br>`个人博客技术栈选型调研报告（补充）.html`（选型数据）<br>`dsh建站可行性调研报告（补充）.html`（dsh 可行性/插件） |
+| 关联输入 | `用dsh搭建个人博客 · 技术设计文档.html`（技术设计）<br>`个人博客技术栈选型调研报告（补充）.html`（选型数据）<br>`dsh建站可行性调研报告（补充）.html`（dsh 可行性/插件）<br>**`博客设计系统与配色主题参考.md（可直接喂给dsh）.md`（权威设计系统输入，§2/§3 依据）** |
 | 读者 | **执行者**：dsh Agent；**决策者/验收者**：人类 |
 | 协议 | MIT |
 
@@ -44,6 +44,7 @@
 | v0.1 | 2026-09-10 | 首版：设计 token、路由、内容 schema、组件契约、验收标准；阶段 1–2 产出物 |
 | v1.0 | 2026-09-10 | **冻结**：§12 Q1–Q14 全部按推荐（人类裁决）；tag `spec-v1`；进入阶段 3 |
 | v1.1 | 2026-09-10 | **设计加码（人类评审）**：① 配色/透明更大胆——新增第三强调 `--punch`（玫红）、渐变文字、环境光球（`blur(80px)` 缓漂）、玻璃升级（blur 18px + 内高光 + 面板透明度 0.52）、Hero 排印放大至 `clamp(2.8rem,6vw,4.3rem)`、章节数字改描边大号；② 首页新增**社交区**（头像+ID+站点卡片，点击外跳），`SocialGrid` 组件与 `SocialItem` 契约落地 |
+| v2.0 | 2026-09-10 | **按《博客设计系统与配色主题参考.md》重构设计系统（人类提供新规范输入）**：唯一风格「暗色编辑风 Editorial Glass」+ 10 条风格铁律（§2）；结构 token + **四套配色主题**（琥珀暮色默认 / 玄青 / 月白纸感 / 午夜霓虹，§3）；导航改**顶部玻璃栏**（替代左侧栏，单一来源）；卡片布局统一为 **Bento 不对称网格**；新增全站统一**噪点层**（SVG feTurbulence，3%）；动效收敛为三类（滚动显现 / 页面过渡 / hover 微交互）+ Hero 逐字显现。**冲突裁决**：v1.1 的 punch 强调色、环境光球（漂浮动画）、彩色投影违反新铁律 5/6/7，全部移除；「更大胆」由 `--fs-display`（clamp 2.75–5.5rem）超大标题与四套主题承担。期间交付：`astro check` 0/0/0、build 零错误 |
 
 ---
 
@@ -75,7 +76,7 @@
 | 框架 | Astro | **7.3.2** | Rust 编译链提速 15–61%，群岛默认零 JS，Cloudflare 原生集成 |
 | 样式 | Tailwind CSS | **4.3.3**（`@tailwindcss/vite` 4.3.3） | CSS-first `@theme` token + 容器查询/`:has()`；原子类利于逐组件生成 |
 | 内容 | MDX + Content Layer | `@astrojs/mdx` 8.0.1 | schema 校验 + 类型安全，与 Git 工作流同构 |
-| 动画 | View Transitions + GSAP + CSS | `gsap` 3.15.0 | 过渡 / 滚动叙事 / 微交互各司其职 |
+| 动画 | View Transitions（`<ClientRouter />`）+ 原生 CSS/内联脚本 | —（v2.0：不引入 gsap，见 §8.3） | 页面过渡 / 滚动显现 / hover 微交互 / Hero 逐字显现，全部克制实现 |
 | 搜索 | Pagefind | 1.5.2 | 构建期静态索引，零后端，中文 WASM 分词 |
 | 评论 | Giscus | GitHub Discussions 驱动 | 免后端，数据与代码同仓 |
 | 分析 | Umami（自托管）或 Plausible | — | 轻量、隐私友好、无 Cookie 合规负担 |
@@ -97,151 +98,108 @@
 
 ---
 
-## 2. 设计方向（已确认 · 2026-09-10 冻结）
+## 2. 设计方向（v2.0 · 按《博客设计系统与配色主题参考.md》重构）
 
-> 人类已裁决：§12 Q1–Q8 / Q13 / Q14 **全部按推荐**。本节即最终方向，后续修改须走 §0.4 变更记录并重新评审。
+> 权威设计系统输入：**`博客设计系统与配色主题参考.md（可直接喂给dsh）.md`**（工作区根目录）。
+> v1.0 的 Q1–Q14 裁决仍有效；其中设计相关条目（Q1–Q8/Q13）被本版覆盖。后续修改须走 §0.4 变更记录并重新评审。
 
-### 2.1 视觉 DNA
+### 2.1 唯一风格声明
 
-**玻璃拟态为基底 + 非对称杂志排版 + 艺术家个性化元素。**
+**暗色编辑风 · Editorial Glass = 玻璃拟态 × 杂志排版 × 克制动效。** 三根支柱缺一不可：
 
-页面由「深蓝灰画布 + 低透明度玻璃面板 + 编辑级栅格」构成；个性元素（像素徽章、终端彩蛋、等宽标注、手写感批注）像贴纸一样**克制地**出现在固定位置，不干扰阅读。
+1. **玻璃拟态**：卡片 = 半透明玻璃底 + 1px 半透明描边 + 弱投影 + 背景微模糊；禁止拟物、纯扁平、粗野主义。
+2. **编辑排版**：标题衬线（Serif）/ 正文无衬线（Sans）；超大标题 `--fs-display`（clamp 2.75–5.5rem）作为首页主视觉。
+3. **克制动效**：全站只允许 滚动显现 / 页面过渡 / hover 微交互 + 首页 Hero 逐字显现；禁止旋转、弹跳、漂浮、无限循环。
 
-### 2.2 设计语言三要素
+### 2.2 风格统一铁律（10 条，违反任何一条即返工）
 
-| 要素 | 落点 | 反例（禁止） |
+| # | 铁律 | 禁止事项 |
 | --- | --- | --- |
-| 反模板 | 首页非对称栅格 + 实验区；侧栏 OS 隐喻窗口卡片 | 居中大标题 + 三栏等宽卡片堆叠的通用博客壳 |
-| 亚文化痕迹 | 像素风徽章、终端/命令行彩蛋、等宽字体标注、mascot 小元素 | 满屏霓虹、贴纸覆盖主视觉、动漫立绘当 Hero |
-| 工艺感 | 排版密度与留白节奏对齐编辑杂志；动效服务叙事 | 无意义的入场动画、滚动视差堆砌 |
+| 1 | 唯一设计语言：玻璃拟态 + 编辑排版 | 混入拟物、粗野主义、纯扁平、新拟态 |
+| 2 | 字体对唯一：衬线标题 + 无衬线正文 + 等宽代码；标题字重只允许 600 / 800 | 第三种正文/标题字体 |
+| 3 | 布局唯一：Bento 不对称网格 | 第二套卡片布局体系 |
+| 4 | 圆角唯一：16 / 12 / 8 三级 | 其他圆角值（0 圆角、20px、999 胶囊） |
+| 5 | 阴影唯一：玻璃弱投影 + 1px 半透明描边 | 硬投影、多层投影、彩色投影 |
+| 6 | 动效克制：只允许 滚动显现 / 页面过渡 / hover 微交互 | 旋转、弹跳、漂浮、无限循环 |
+| 7 | 配色纪律：accent 使用面积 ≤ 全页 5% | 彩色正文（正文永远 `--text`） |
+| 8 | 质感统一：全站同一层 3% 噪点纹理（SVG feTurbulence，fixed 顶层，pointer-events: none） | 局部加深 / 取消噪点 |
+| 9 | 密度分层：首页 = 个人画廊（Bento），文章页 = 安静阅读（阅读栏 max-width 68ch） | 文章页用画廊式大卡片堆叠 |
+| 10 | 组件单一来源：按钮 / 标签 / 卡片 / 导航各只有一套定义（`global.css @layer components`） | 页面内另写样式覆盖全局组件 |
 
-### 2.3 主题模式策略
+### 2.3 四套配色主题（切换只换颜色 token，绝不改动结构）
 
-| 模式 | 地位 | 默认行为 |
-| --- | --- | --- |
-| 暗色 | **主** | `prefers-color-scheme: dark` 或无偏好时的默认 |
-| 亮色 | 备 | 跟随系统；手动切换后以 `localStorage` 记忆 |
+| 主题 | key | 明暗 | 气质 | 主强调 accent |
+| --- | --- | --- | --- | --- |
+| 琥珀暮色 Amber Dusk（默认） | `amber-dusk` | 暗 | 深夜台灯下的老杂志 | 琥珀金 `#E5B65C` |
+| 玄青 Jade Ink | `jade-ink` | 暗 | 冷静玉石青 | 青玉 `#35D0A6` |
+| 月白纸感 Paper Moon | `paper-moon` | 亮 | 宣纸 + 墨 + 朱砂 | 朱砂 `#C23B2E` |
+| 午夜霓虹 Midnight Neon | `midnight-neon` | 暗 | 实验位 · 电光紫 | 电光紫 `#6C5CE7` |
 
-- 切换实现：`<html data-theme="dark\|light">` + 内联首屏脚本（防 FOUC，**不允许**主题闪烁）。
-- 无 JS 时：靠 `@media (prefers-color-scheme)` 兜底暗色，站点完全可读。
+- 切换机制：`<html data-theme="<key>">` + 顶部主题切换器（4 选 1）；`localStorage('theme')` 记忆；首访跟随 `prefers-color-scheme`（暗 → 琥珀暮色，亮 → 月白纸感）；内联首屏脚本防 FOUC，**不允许主题闪烁**。
+- 无 JS 时：`:root` 即琥珀暮色，站点完全可读。
+- 完整色值见 `docs/design-tokens.json → themes` 与 `src/styles/tokens.css`（1:1 镜像）。
 
 ### 2.4 个性符号使用守则（防止审美失控）
 
-1. 单屏最多出现 **2 个**个性符号。
-2. 符号色只用 `--amber`（纪念性元素）/ `--cyan`（功能性元素）两色。
+1. 单屏最多出现 **2 个**个性符号（像素徽章、终端彩蛋等）。
+2. 符号色只用 `--accent`（纪念性元素）/ `--accent-2`（功能性元素）两色。
 3. 符号尺寸不超过所在容器高度的 25%，不得参与主要信息层级。
 4. 每个符号必须有 `aria-hidden="true"`（装饰性，不进屏幕阅读器）。
 
 ---
 
-## 3. 设计 Token 体系
+## 3. 设计 Token 体系（v2.0）
 
+> 权威输入：《博客设计系统与配色主题参考.md》§三（结构）/ §四（四套主题）
 > 机器可读版本：`docs/design-tokens.json`（**唯一来源**）
 > 浏览器落地版本：`src/styles/tokens.css`（由 JSON 逐项镜像，命名 1:1）
 > 修改流程：改 JSON → 同步 tokens.css → 提交（两步必须同一次 commit）
 
-### 3.1 色板 · 暗色（主）
-
-| Token | 色值 | 用途 |
-| --- | --- | --- |
-| `--bg0` | `#0a0f16` | 页面底色（深蓝灰近黑，冷调） |
-| `--bg1` | `#0f1720` | 卡片 / 面板 |
-| `--bg2` | `#141e2a` | 悬浮层 / 弹层 |
-| `--bg3` | `#1a2634` | 强调面板 / 滚动条 |
-| `--line` | `rgba(154,174,199,.14)` | 边框 / 分割线（克制低对比） |
-| `--line2` | `rgba(154,174,199,.28)` | 强调边框 / hover |
-| `--ink` | `#e8edf3` | 主文字 |
-| `--ink2` | `#a5b2c1` | 次文字（正文辅助、说明） |
-| `--ink3` | `#6f7f92` | 弱文字（标注、时间戳） |
-| `--amber` | `#e8b54b` | **主强调**：章节数字、关键数据、CTA、选中态 |
-| `--amber2` | `#ffd585` | 主强调高亮（hover、正文强调） |
-| `--amber-dim` | `rgba(232,181,75,.14)` | 主强调底纹 |
-| `--cyan` | `#5ec8c8` | **辅助强调**：链接、代码、状态、运行时层标识 |
-| `--cyan2` | `#8adfdf` | 辅助强调高亮 |
-| `--cyan-dim` | `rgba(94,200,200,.10)` | 辅助强调底纹 |
-| `--punch` | `#ff4d8f` | **第三强调（v1.1 加码）**：渐变端点、环境光球、社交 hover、纪念性高亮 |
-| `--punch2` | `#ff8ab5` | 第三强调高亮 |
-| `--punch-dim` | `rgba(255,77,143,.14)` | 第三强调底纹 |
-| `--grad-accent` | `linear-gradient(115deg, amber → punch → punch2)` | 渐变文字（Hero 强调词、品牌字、kicker 短线） |
-| `--danger` | `#e08a6a` | 警示 / 风险等级（少量） |
-
-**用色原则（v1.1 加码）**：琥珀金给「值得被记住」的元素，青色给功能性元素，玫红 `--punch` 只用于渐变端点、环境光球与纪念性高亮；三色面积合计 **≤ 画面 12%**（v1.0 为 8%），其余交给文字层级与留白。
-
-### 3.2 色板 · 亮色（备，建议值待确认）
-
-| Token | 建议值 | 说明 |
-| --- | --- | --- |
-| `--bg0` | `#f6f2ea` | 暖纸底，延续编辑杂志气质（非纯白） |
-| `--bg1` | `#fffdf8` | 卡片 |
-| `--bg2` | `#f1ece1` | 悬浮层 |
-| `--bg3` | `#e9e2d4` | 强调面板 |
-| `--line` | `rgba(33,29,21,.12)` | 边框 |
-| `--line2` | `rgba(33,29,21,.26)` | 强调边框 |
-| `--ink / --ink2 / --ink3` | `#1c1a16` / `#4c463a` / `#8b8371` | 三层文字 |
-| `--amber` | `#b1791a` | 亮底加深以保证对比（≥ 4.5:1） |
-| `--cyan` | `#0f6f6f` | 同上 |
-| `--punch` | `#d61f6b` | 第三强调（亮色加深版） |
-| `--danger` | `#b4451f` | 警示 |
-
-### 3.3 字体与排印
-
-字体栈（**阶段 2 不加载任何远程字体**，仅系统栈；自托管子集化见 §9.4）：
-
-```css
---font-display: "Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"SimSun",serif;
---font-sans:    "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
---font-mono:    "JetBrains Mono","SFMono-Regular",Consolas,"Noto Sans Mono CJK SC",monospace;
-```
-
-| 角色 | 字体 | 规格 |
-| --- | --- | --- |
-| 展示 / H1 | display 900 | `clamp(2.8rem, 6vw, 4.3rem)` · lh 1.1 · ls .01em · `text-wrap: balance` · 强调词用 `--grad-accent` 渐变 + punch 光晕 |
-| 章节标题 / H2 | display 700 | `clamp(1.45rem, 2.6vw, 1.95rem)` · lh 1.3 |
-| H3 | sans 700 | 1.12rem · 前置菱形标记 |
-| 正文 | sans 400/500 | 15.5px（移动 14.5px）· lh 1.85 · ls .01em · **行长 ≤ 40 全角字** |
-| 辅助 / 标注 | sans 300 | 11.5–13px · ls .05–.14em |
-| 代码 / 数据 | mono 400/500/700 | 12.3–12.5px · lh 1.7 |
-
-中文排版铁律：正文行高 ≥ 1.7；字重 ≥ 400；标题用衬线建立杂志感，正文用无衬线保证长文可读；数字与英文统一走等宽形成「数据感」。
-
-### 3.4 间距 / 圆角 / 边框 / 阴影 / 玻璃
+### 3.1 结构 Token（四套主题共用，禁止修改）
 
 | 组 | Token 与值 |
 | --- | --- |
-| 间距 | `space-1..12` = 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 54 / 64 / 80 px |
-| 圆角 | `radius-sm` 8 · `radius-md` 12 · `radius-lg` 16 · `radius-pill` 999 |
-| 边框 | `1px solid var(--line)`；强调用 `var(--line2)` |
-| 阴影 | `shadow-card`: `0 22px 60px -26px rgba(0,0,0,.8)`（暗）/ `0 16px 40px -22px rgba(33,29,21,.4)`（亮） |
-| 玻璃 | `glass-panel`（暗 `rgba(15,23,32,.52)` / 亮 `rgba(255,253,248,.58)`）+ `backdrop-filter: blur(18px) saturate(1.4)` + 内高光 `inset 0 1px 0 rgba(255,255,255,.1)` |
-| 环境光球 | `body::before/::after` 固定光球（cyan 右上 / punch 左下，`blur(80px)`，26–32s 缓漂）——**为玻璃提供可模糊的彩色底**，透明关系才「看得见」 |
+| 字体 | `--font-serif`: Fraunces → Noto Serif SC / Songti SC<br>`--font-sans`: Inter → Noto Sans SC / PingFang SC / Microsoft YaHei<br>`--font-mono`: JetBrains Mono / SFMono-Regular / Consolas |
+| 字号阶梯 | `--fs-display` `clamp(2.75rem,7vw,5.5rem)`（首页 hero）· `--fs-h1` `clamp(2rem,4vw,2.75rem)` · `--fs-h2` `1.75rem` · `--fs-h3` `1.375rem` · `--fs-body` `1.0625rem` · `--fs-body-lg` `1.1875rem` · `--fs-small` `0.875rem` · `--fs-caption` `0.75rem` · `--fs-code` `0.9rem` |
+| 字重 | 标题只允许 600 / 800（铁律 2） |
+| 间距 | `space-1..9` = 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 px |
+| 圆角 | `radius-lg` 16 · `radius-md` 12 · `radius-sm` 8（唯一三级，铁律 4） |
+| 动效 | `dur-fast` 150ms · `dur-base` 300ms · `dur-slow` 600ms<br>`ease-out` `cubic-bezier(.16,1,.3,1)`（出场/显现）· `ease-in-out` `cubic-bezier(.65,0,.35,1)`（页面过渡） |
+| 排版参数 | `leading-body` 1.75 · `leading-heading` 1.15 · `tracking-tight` `-0.02em`（仅大标题）· `reading-width` 68ch |
+| 质感 | `noise-opacity` 0.03（全站统一噪点，SVG feTurbulence） |
+| 布局（追加，非配色） | `wrap-max` 1180px · `content-max` 1120px · `nav-h` 62px · `hit-min` 44px · `glass-blur-card` 8px |
 
-**玻璃性能约束**（对应设计文档风险项）：模糊层级 ≤ 2 层；只作用于小面积面板（≤ 45% 视口）；模糊元素加 `transform: translateZ(0)`；`max-width: 860px` 以下移动端降级为实色 `--bg1`；光球遵循 `prefers-reduced-motion`（动画归零，静态显示）。
+### 3.2 四套配色主题（颜色类变量）
 
-### 3.5 动效 Token
+每套主题覆盖：`--bg` `--bg-deep` `--surface` `--surface-raised` `--border` `--border-strong` `--text` `--text-secondary` `--text-muted` `--accent` `--accent-strong` `--accent-soft` `--accent-2` `--success` `--warning` `--danger` `--glass-bg` `--glass-border` `--glass-blur` `--shadow-glass`。
 
-| Token | 值 | 用途 |
-| --- | --- | --- |
-| `dur-instant` | 90ms | 按压反馈 |
-| `dur-fast` | 160ms | hover / 边框 / 颜色 |
-| `dur-base` | 220ms | 抬升、面板开合 |
-| `dur-slow` | 420ms | 区块显现 |
-| `dur-page` | 550ms | 页面过渡 |
-| `ease-standard` | `cubic-bezier(.2,.8,.2,1)` | 通用 |
-| `ease-entrance` | `cubic-bezier(.16,1,.3,1)` | 入场 |
-| `ease-exit` | `cubic-bezier(.4,0,1,1)` | 退场 |
-| `reveal-y` | 14px | 滚动显现位移 |
-| `lift-hover` | -2px | hover 抬升 |
+完整色值以 `docs/design-tokens.json → themes` 与 `src/styles/tokens.css` 为准（两处 1:1，修改必须同步）。要点：
 
-### 3.6 断点与栅格
+| 主题 | 底 | 强调 | 投影 |
+| --- | --- | --- | --- |
+| amber-dusk | `#0B1220` / 阅读区 `#070C16` | `#E5B65C`（`--accent-2: #2DD4BF`） | `0 8px 32px rgba(0,0,0,.25)` |
+| jade-ink | `#0B1210` / `#070D0B` | `#35D0A6`（`--accent-2: #C9A86A`） | 同上 |
+| paper-moon | `#F7F4EC` / `#EFEAE0` | `#C23B2E`（`--accent-2: #3A5A78`） | `0 8px 24px rgba(30,40,60,.10)`（亮色必须减淡） |
+| midnight-neon | `#0A0A12` / `#06060B` | `#6C5CE7`（`--accent-2: #F472B6`） | `0 8px 32px rgba(0,0,0,.30)` |
+
+**用色纪律（铁律 7）**：accent + accent-2 面积合计 **≤ 画面 5%**；正文永远 `--text`，禁止彩色正文；阴影只允许 `--shadow-glass` 一层弱投影 + 1px 半透明描边（禁止彩色/多层投影）。
+
+### 3.3 玻璃与噪点
+
+- **卡片**（`.card`，唯一一套）：`--surface` 底 + `1px var(--border)` 描边 + `--shadow-glass` 弱投影 + `backdrop-filter: blur(var(--glass-blur-card))`；hover → `--surface-raised` + `--border-strong`。
+- **顶部导航**（`.glass-bar`，唯一一套）：`--glass-bg` + `blur(var(--glass-blur))` + 1px 底部 `--border`。
+- **噪点层**（`.noise-layer`）：SVG feTurbulence data-URI，`position: fixed; inset: 0; z-index: 9999; opacity: var(--noise-opacity)`，pointer-events: none，全站唯一。
+- **性能**：模糊层级 ≤ 2 层；面板面积 ≤ 45% 视口；`max-width: 860px` 以下卡片降级为不模糊（保留 surface 底色）；无装饰性动画。
+
+### 3.4 断点与栅格
 
 | 断点 | 布局变化 |
 | --- | --- |
-| `> 1060px` | 双栏：左固定侧栏 `236px` + 主区；主内容 `max-width: 920px`；文章正文窄栏 680px + 右侧悬浮 TOC |
-| `≤ 1060px` | 侧栏收起 → 顶部胶囊导航（横向滚动，含滚动高亮） |
-| `≤ 860px` | KPI / 组件网格降为 2 列或 1 列；玻璃降级为实色 |
-| `≤ 520px` | 正文 14.5px；标题缩小；单列 |
+| `> 860px` | 顶部玻璃导航单行；Bento 6 列（feature 3×2 + standard 3×1）；Hero 区 KPI 4 列 + 终端 2 列 |
+| `≤ 860px` | 导航换行两行（链接行横向滚动）；Bento 2 列；Hero 单列堆叠；主题切换器只显色点 |
+| `≤ 520px` | Bento 1 列；正文 `--fs-body`；单列 |
 
-容器：页面 `wrap` max-width `1280px`，左右 padding 28px（移动 18px）。
+容器：`wrap` max-width 1180px，左右 padding 24px。
 
 ---
 
@@ -269,8 +227,8 @@
 ### 4.2 导航结构
 
 ```
-桌面（左栏 sticky）：品牌 → 首页 / 文章 / 分类 / 标签 / 归档 / 关于 → 搜索入口(Ctrl+K) / 主题切换 / RSS
-移动（顶部胶囊）：品牌 + 上述条目的横向滚动胶囊；滚动时高亮当前分区
+顶部玻璃栏（fixed，全断点唯一形态）：品牌 → 首页 / 文章 / 分类 / 标签 / 归档 / 关于 → 主题切换器（4 选 1）
+移动（≤860px）：玻璃栏换行两行，链接行横向滚动；主题切换器只显色点
 页脚：RSS 入口 · 版权 · 「一切皆插件」签名 · 备案（可选）
 ```
 
@@ -399,31 +357,31 @@ BaseLayout
 
 | 组件 | 阶段 | 关键点 |
 | --- | --- | --- |
-| `BaseLayout` | 3 | 主题初始化内联脚本、字体栈、全局样式装配 |
+| `BaseLayout` | 3 | 主题初始化内联脚本（四主题，防 FOUC）、ClientRouter、噪点层、全局样式装配 |
 | `SeoHead` | 6 | canonical / OG / Twitter / JSON-LD |
-| `Nav` / `MobileBar` | 3 | sticky 侧栏 / 胶囊；滚动高亮（IntersectionObserver） |
-| `Hero` | 3 | 大号衬线宣言 + 终端彩蛋 + KPI 条 |
-| `TerminalCard` | 3 | 签名元素：命令行彩蛋（装饰性） |
-| `Kpi` | 3 | 关键数据条 |
-| `PostCard` | 3 | 三态：`feature` / `standard` / `compact` |
-| `PostList` | 3 | 非对称栅格 / 列表两态 |
-| `SectionHeading` | 3 | 章节序号（描边 → 填充）+ 中英标题 |
-| `GlassPanel` | 4 | 玻璃拟态容器（受限使用） |
-| `PixelBadge` | 4 | ACG 点缀符号（装饰性） |
-| `LabSection` | 4 | 蓝图网格背景实验区 |
+| `Nav`（顶部玻璃栏，唯一一套） | 3 | fixed 玻璃栏 + 品牌 + 链接行（移动横向滚动）+ 主题切换器；`transition:persist` |
+| `ThemeSwitcher` | 3 | 4 选 1 主题按钮（色点 + 标签），localStorage 记忆 |
+| `Hero` | 3 | `--fs-display` 超大衬线标题 + 构建期逐字显现 + 终端彩蛋 + KPI 条（Bento 6 列） |
+| `TerminalCard` | 3 | 签名元素：命令行彩蛋（装饰性，dots 用 success/warning/danger） |
+| `Kpi` | 3 | 关键数据条（`--surface` 小格） |
+| `PostCard` | 3 | 三态：`feature` / `standard` / `compact`（基于 `.card` 单一源） |
+| `PostList` | 3 | Bento 不对称网格 / 列表两态 |
+| `SectionHeading` | 3 | 章节序号 + 中英标题（衬线 H2，字重 800） |
+| `PixelBadge` | 3 | 像素徽章（装饰性，静态 2° 倾斜非动画） |
+| `LabSection` | 3 | 蓝图网格背景实验区 |
+| `GlassPanel` | 4 | 废弃：卡片统一走 `.card`（铁律 10） |
 | `TagPill` / `TagCloud` | 5 | 按文章数加权字号 |
 | `TOC` | 5 | 岛屿：`client:idle`，滚动高亮 |
-| `Prose` | 4 | Markdown 容器排版（含代码块样式） |
+| `Prose` | 4 | Markdown 容器排版（含代码块样式，68ch 阅读栏） |
 | `CopyButton` | 4 | 岛屿：`client:visible`，代码块复制 |
 | `PostMeta` | 5 | 日期 / 更新日 / 阅读时长 / 分类 / 标签 |
 | `Pagination` | 5 | 上一页 / 页码 / 下一页 |
 | `Timeline` | 5 | 归档时间线（年 → 月） |
-| `ThemeToggle` | 4 | 岛屿：`client:load`（小体积，首屏可见） |
 | `SearchModal` | 6 | 岛屿：`client:idle`，Pagefind UI，Ctrl/Cmd+K |
 | `Giscus` | 6 | 岛屿：`client:visible`，滚动到评论区才加载 |
 | `Analytics` | 6 | Umami 脚本（`defer`，非阻塞） |
-| `Footer` | 3 | RSS 入口 + 版权 + 签名 |
-| `SocialGrid` | 3（v1.1 追加） | 社交链接卡片：头像 + ID + 站点，点击外跳 |
+| `Footer` | 3 | RSS 入口 + 版权 + 签名（`--bg-deep`） |
+| `SocialGrid` | 3 | 社交链接卡片：头像 + ID + 站点，点击外跳 |
 
 ### 6.3 Props 契约（结构组件）
 
@@ -431,25 +389,23 @@ BaseLayout
 
 | 组件 | Props |
 | --- | --- |
-| `BaseLayout` | `{ title: string; description?: string; ogType?: 'website' \| 'article'; cover?: string; noindex?: boolean }` |
+| `BaseLayout` | `{ title: string; description?: string; ogType?: 'website' \| 'article'; cover?: string; noindex?: boolean; variant?: 'site' \| 'bare'; navKey?: string }` |
 | `SeoHead` | `{ title: string; description: string; canonical: string; ogType: 'website' \| 'article'; image?: string; jsonLd?: Record<string, unknown> }` |
 | `Nav` | `{ items: NavItem[]; activeKey?: string }` |
-| `MobileBar` | `{ items: NavItem[]; activeKey?: string }` |
-| `Hero` | `{ kicker: string; title: string; titleAccent?: string; lead: string; metrics: KpiItem[]; terminal: TerminalLine[] }` |
-| `TerminalCard` | `{ title: string; lines: TerminalLine[] }` |
+| `ThemeSwitcher` | 无（读 `site.ts THEMES`） |
+| `Hero` | `{ kicker: string; title: string; titleAccent?: string; lead: string; metrics: KpiItem[]; terminal: TerminalLine[]; terminalTitle?: string }` |
+| `TerminalCard` | `{ title?: string; lines: TerminalLine[] }` |
 | `Kpi` | `{ items: KpiItem[] }` |
 | `PostCard` | `{ post: PostSummary; variant?: 'feature' \| 'standard' \| 'compact' }` |
-| `PostList` | `{ posts: PostSummary[]; layout?: 'asymmetric' \| 'list' }` |
+| `PostList` | `{ posts: PostSummary[]; layout?: 'bento' \| 'list' }` |
 | `SectionHeading` | `{ index?: string; title: string; en?: string; lead?: string }` |
-| `GlassPanel` | `{ as?: keyof HTMLElementTagNameMap; tone?: 'default' \| 'amber' \| 'cyan'; blur?: 1 \| 2 }` |
-| `PixelBadge` | `{ text: string; tone?: 'amber' \| 'cyan' }` |
-| `LabSection` | `{ title: string; caption?: string }`（内容走 slot） |
+| `PixelBadge` | `{ text: string; tone?: 'accent' \| 'muted' }` |
+| `LabSection` | `{ title: string; badge?: string; badgeTone?: 'accent' \| 'muted'; caption?: string }`（内容走 slot） |
 | `TagCloud` | `{ tags: TagWeight[]; max?: number }` |
 | `TOC` | `{ headings: TocHeading[]; minDepth?: 2; maxDepth?: 3 }` |
 | `PostMeta` | `{ post: PostSummary }` |
 | `Pagination` | `{ current: number; total: number; basePath: string }` |
 | `Timeline` | `{ groups: ArchiveGroup[] }` |
-| `ThemeToggle` | `{ defaultMode?: 'system' \| 'dark' \| 'light' }` |
 | `SearchModal` | `{ placeholder?: string; hotkey?: string }` |
 | `Giscus` | `{ repo: string; repoId: string; category: string; categoryId: string; mapping?: 'pathname' \| 'title'; reactions?: string; inputPosition?: 'top' \| 'bottom' }` |
 | `Footer` | `{ since: number; icp?: string }` |
@@ -487,6 +443,12 @@ export interface SocialItem {
   avatarGradient?: string;
   note?: string;         // 悬停提示
 }
+export interface ThemeOption {
+  key: string;           // 与 tokens.css data-theme 键一致
+  label: string;
+  mode: 'dark' | 'light';
+  dot: string;           // 主题切换器色点
+}
 ```
 
 **派生函数契约**（`src/lib/posts.ts`，纯函数、无副作用、可单测）：
@@ -515,16 +477,15 @@ export interface SocialItem {
 
 ## 7. 页面规格
 
-### 7.1 首页（借鉴 Astro Theme Pure 非对称 + rauno.me 实验区）
+### 7.1 首页（个人画廊 · Bento 不对称网格）
 
 | 区块 | 内容 | 栅格 |
 | --- | --- | --- |
-| Hero | kicker + 大号衬线宣言（含琥珀金强调词）+ 一句 lead + 元信息条 + 终端彩蛋 | 单列，max 920 |
-| KPI 条 | 5 格关键数据（等宽数字 + 说明） | 5 列 → 2 列（≤860）→ 2 列（≤520） |
-| 精选文章 | 1 个 `feature` 大卡 + 2–4 个 `standard` 不等宽卡 | 非对称：`1.4fr / 1fr / 1fr`，feature 跨 2 行 |
-| 实验区 Lab | 蓝图网格背景；放小工具 / 像素徽章 / 终端彩蛋 | 单列，含 `caption` 说明 |
-| 最新文章 | `compact` 列表 + 「全部文章 →」 | 单列 |
-| 社交区（v1.1 追加） | 多个社交卡片：渐变/图片头像 + `@ID` + 站点名，整卡点击 `_blank` 外跳（`rel="noopener noreferrer"`） | `auto-fill minmax(190px,1fr)` |
+| Hero | kicker pill + `--fs-display` 超大衬线标题（构建期逐字显现）+ lead + 终端彩蛋 | `.card card-lg`，KPI 4 列 + 终端 2 列 |
+| 精选文章 | 1 个 `feature` 大卡 + 4 个 `standard` 卡 | Bento 6 列：feature 3×2，standard 3×1 |
+| 实验区 Lab | 蓝图网格背景；像素徽章 / 终端彩蛋 | 整幅（section 级） |
+| 最新文章 | `compact` 列表 + 「全部文章 →」（`btn-secondary`） | 单列 |
+| 社交区 | 多个社交卡片：头像 + `@ID` + 站点名，整卡点击 `_blank` 外跳（`rel="noopener noreferrer"`） | `auto-fill minmax(200px,1fr)` |
 | 标签云 | 加权标签 | 流式换行 |
 
 ### 7.2 文章页（借鉴 Astro Cactus 排印 + maximeheckel 代码视觉化）
@@ -564,48 +525,53 @@ Giscus 评论（client:visible）
 
 ---
 
-## 8. 交互与动效规范
+## 8. 交互与动效规范（v2.0：克制动效，铁律 6）
 
-### 8.1 三层职责（不得越界）
+> 全站只允许三种动效：**滚动显现 / 页面过渡 / hover 微交互**，外加首页 Hero 逐字显现。
+> 禁止：旋转、弹跳、漂浮、无限循环（v1.1 的环境光球缓漂已因此移除）。
 
-| 层 | 技术 | 负责 |
+### 8.1 动效清单（唯一）
+
+| 动效 | 技术 | 规格 |
 | --- | --- | --- |
-| 页面过渡 | View Transitions API | 列表→文章、分类切换的 fade + 8px slide |
-| 滚动叙事 | GSAP ScrollTrigger（按需加载） | 阅读进度条、Hero 首屏视差、章节数字描边填充、代码块逐行显现 |
-| 微交互 | 纯 CSS | hover 抬升 2px、边框变亮、按压回弹、链接下划线 |
+| Hero 逐字显现 | 构建期拆字 + CSS stagger（`--char-delay`，45ms 步进，封顶 540ms） | 零 JS、不阻塞 LCP；`prefers-reduced-motion` 下直接可见 |
+| 滚动显现 | `.js [data-reveal]` + IntersectionObserver（内联脚本，无依赖） | 位移 12px + 淡入，`--dur-slow` `--ease-out`；无 JS 时内容直接可见 |
+| 页面过渡 | Astro `<ClientRouter />` + View Transitions CSS | `--dur-fast`/`--dur-base`，`--ease-in-out`/`--ease-out`；顶部导航 `transition:persist` |
+| hover 微交互 | 纯 CSS | 卡片：抬升 2px + `--surface-raised` + `--border-strong`；按钮/标签/链接变色，`--dur-fast` |
 
 ### 8.2 View Transitions
 
-- 渐进增强：检测 `document.startViewTransition`，不支持时**直接普通导航**，内容不依赖过渡渲染。
-- 默认全站启用淡入淡出 + 8px 位移；同页锚点跳转不触发过渡。
+- 渐进增强：`<ClientRouter />` 在浏览器支持 View Transitions API 时生效，不支持时**直接普通导航**，内容不依赖过渡渲染。
 - 过渡期间禁止布局跳动（图片必须有宽高）。
+- `prefers-reduced-motion: reduce`：过渡动画归零，页面瞬时切换。
 
-### 8.3 GSAP 约束
+### 8.3 GSAP（不引入，v2.0 决策）
 
-- 体积 ~60KB：**只能按需加载**，且只在需要的页面引入；不得进主包。
-- 动画不得阻塞 LCP：首屏关键内容先渲染，动画只做「已渲染元素的显现」。
-- 滚动驱动动画必须用 `ScrollTrigger` 的 `once` 语义（显现类），不做持续绑定滚动事件。
+- 上述四种动效全部以原生 CSS + 内联脚本实现（合计 < 2KB gzip），**不引入 gsap**，守住首页 JS ≤ 20KB 预算。
+- 若阶段 4 评审后需要更复杂的滚动叙事，再按 §8.3（旧）约束按需引入：~60KB 只能按需加载、不阻塞 LCP、ScrollTrigger `once` 语义。
 
 ### 8.4 微交互规范
 
 | 交互 | 规格 |
 | --- | --- |
-| hover | `translateY(-2px)` + 边框 `--line → --line2`，≤ 200ms |
-| 按压 | `scale(.98)`，90ms |
-| 链接 | 下划线由 25% → 100% 透明度，160ms |
-| 面板开合 | 220ms，`ease-standard` |
+| 卡片 hover | `translateY(-2px)` + 背景 `--surface → --surface-raised` + 边框 `--border → --border-strong`，`--dur-base` |
+| 按钮 hover | 主：`--accent → --accent-strong`；次：加 `--accent-soft` 底，`--dur-fast` |
+| 链接 | 下划线色 `--accent-2` → hover `--accent-strong`，`--dur-fast` |
+| 主题切换 | 点击即时切换 + localStorage，无动画 |
 
 ### 8.5 无障碍与降级
 
 ```css
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .js [data-reveal], .js .char { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
 ```
 
-- `prefers-reduced-motion: reduce` 下：GSAP 全部跳过，滚动显现元素直接可见，页面过渡退化为瞬时。
-- 键盘：`Ctrl/Cmd+K` 搜索、`Esc` 关闭弹层、`Tab` 顺序与视觉顺序一致、弹层需焦点陷阱。
+- `prefers-reduced-motion: reduce` 下：显现/逐字/过渡全部退化为瞬时；无 JS 时内容直接可见（`data-reveal` 初始不隐藏）。
+- 键盘：`Ctrl/Cmd+K` 搜索（阶段 6）、`Esc` 关闭弹层、`Tab` 顺序与视觉顺序一致、弹层需焦点陷阱。
 
 ---
 
@@ -752,7 +718,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | 1 | **规范文档** | 本文件 + `design-tokens.json` | 0.5–1 人天 ✅ 已完成 |
 | 2 | **项目初始化** | 可 `dev` / `build` 的 Astro 骨架 + Git + CI | 0.5 人天 ✅ 已完成 |
 | 3 | 核心组件 | Layout / Nav / Hero / PostCard / PostList / SectionHeading / Footer + 首页 | 1–2 人天 |
-| 4 | 样式与动效 | 玻璃拟态面板 / View Transitions / GSAP 滚动叙事 / 微交互统一 | 1–2 人天 |
+| 4 | 样式与动效 | 玻璃拟态面板 / View Transitions / 滚动显现 / hover 微交互统一 / Hero 逐字显现（原生实现，§8.3） | 1–2 人天 |
 | 5 | 内容系统 | 内容集合全量页面（列表/详情/分类/标签/归档/关于）+ TOC + Pagefind | 1 人天 |
 | 6 | 增强功能 | Giscus / Umami / RSS / sitemap / OG / JSON-LD / 字体子集化决策 | 1 人天 |
 | 7 | 部署验收 | Cloudflare Pages 上线 + Lighthouse + E2E 断言 + 回滚演练 | 0.5–1 人天 |
@@ -775,12 +741,15 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 | 切片 | 内容 | 依赖 |
 | --- | --- | --- |
-| P3-1 | `BaseLayout` + `SeoHead`(最小) + 全局样式装配 | 阶段 2 |
-| P3-2 | `Nav` + `MobileBar`（含滚动高亮，先用 CSS+少量 JS） | P3-1 |
-| P3-3 | `SectionHeading` + `Kpi` + `TerminalCard` | P3-1 |
-| P3-4 | `Hero` + 首页静态稿（假数据） | P3-3 |
-| P3-5 | `PostCard`（三态）+ `PostList`（非对称/列表） | P3-1 |
-| P3-6 | 首页接真实内容集合数据 | P3-4、P3-5 |
+| P3-1 | `BaseLayout`（双变体 + 四主题初始化 + 噪点层） + 全局样式装配 | 阶段 2 |
+| P3-2 | `Nav`（顶部玻璃栏，唯一一套）+ `ThemeSwitcher`（4 选 1） | P3-1 |
+| P3-3 | `SectionHeading` + `Kpi` + `TerminalCard` + `PixelBadge` + `LabSection` | P3-1 |
+| P3-4 | `Hero`（`--fs-display` + 构建期逐字显现 + Bento） | P3-3 |
+| P3-5 | `PostCard`（三态，基于 `.card`）+ `PostList`（Bento/列表）+ `SocialGrid` + `TagCloud` | P3-1 |
+| P3-6 | 首页接真实内容集合数据（含社交区、标签云） | P3-4、P3-5 |
+| P4-1 | View Transitions 全站接入（ClientRouter + CSS + `transition:persist`） | 阶段 3 |
+| P4-2 | 滚动显现（data-reveal + IO）+ Hero 逐字显现（构建期拆字） | P4-1 |
+| P4-3 | 微交互统一验收 + `prefers-reduced-motion` 降级核对 | P4-2 |
 | P4-1 | `GlassPanel` + 玻璃性能降级 | P3-* |
 | P4-2 | View Transitions 全站接入 | P4-1 |
 | P4-3 | GSAP 滚动叙事（进度条 / Hero / 章节数字） | P4-2 |
@@ -806,7 +775,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | Q5 | **首页分区** | Hero + KPI + 非对称精选 + Lab 实验区 + 最新 + 标签云 | ① 去掉 Lab ② 去掉 KPI | §7.1、P3-4/P3-6 |
 | Q6 | **个性符号清单** | 终端彩蛋 + 像素徽章 + 等宽标注 | ① 加 mascot（需定形象，如鲸鱼 SVG） ② 全部去掉，走纯编辑风 | §2.4、P3-3/P4-* |
 | Q7 | **字体策略** | 阶段 2–5 用系统栈，阶段 6 决定是否自托管子集化 | ① 立即可用第三方 CDN ② 恒用系统栈 | §9.4、§10.6 性能预算 |
-| Q8 | **动效强度** | View Transitions + GSAP 滚动叙事 + CSS 微交互（克制） | ① 只保留 CSS 微交互（最轻） ② 加强（含噪点/视差） | §8、P4-* |
+| Q8 | **动效强度** | v2.0 生效：三类克制动效 + Hero 逐字显现（原生实现，不引 gsap，§8） | ① 只保留 CSS 微交互（最轻） ② 评审后需要更复杂滚动叙事再按 §8.3 引入 gsap | §8、P4-* |
 | Q9 | **站点身份信息** | `title` / `author` / `description` / `url` / 社交链接 → 需人类提供 | 先用占位符 `TODO_SITE_*` | `src/config/site.ts`、SEO、RSS |
 | Q10 | **Giscus 仓库** | 需人类提供 public 仓库 + 开启 Discussions + 安装 App | 阶段 6 前完成即可 | §9.2、P6-* |
 | Q11 | **分析服务** | Umami 自托管 | ① Plausible 云 ② 暂不接 | §9.3、P6-* |
@@ -836,8 +805,9 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 - 技术设计文档（架构、选型、七阶段路线图）：`用dsh搭建个人博客 · 技术设计文档.html`
 - 技术栈选型数据（框架/样式/动效/内容/部署/增强）：`个人博客技术栈选型调研报告（补充）.html`
 - dsh 可行性（插件清单、工作流、风险）：`dsh建站可行性调研报告（补充）.html`
+- **设计系统（权威输入，v2.0 依据）**：`博客设计系统与配色主题参考.md（可直接喂给dsh）.md`
 - 上游官方：Astro / Tailwind CSS / Pagefind / Giscus / Umami / Cloudflare Pages 官方文档（链接见上述 HTML §9 / §sources）
 
 ---
 
-**当前进度**：阶段 1–2 完成（tag `spec-v1`，2026-09-10）→ **阶段 3 已完成核心组件，v1.1 设计加码已落地**（punch 强调色、环境光球、玻璃升级、Hero 放大、章节描边数字、社交区 `SocialGrid`）→ 待人类评审首页后进入阶段 4（样式与动效）。
+**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ **阶段 3 完成 + 设计系统 v2.0 重构落地**（四套配色主题、顶部玻璃导航、Bento 网格、噪点层、`astro check` 0/0/0、build 零错误）→ **阶段 4 动效已就绪**（ClientRouter 页面过渡、data-reveal 滚动显现、Hero 构建期逐字显现、reduced-motion 降级）→ 待人类评审首页后进入阶段 5（内容系统全量路由）。

@@ -1,143 +1,175 @@
 /* ============================================================================
    设计 Token · CSS 落地层
-   唯一来源：docs/design-tokens.json（修改流程见 docs/SPEC.md §3）
-   规则：变量名与 JSON 键 1:1；本文件只做「声明」，不做计算与派生。
-   默认 = 暗色（主）。亮色由 [data-theme="light"] 覆盖（见 §2.3 主题策略）。
+   ────────────────────────────────────────────────────────────────────────────
+   依据：工作区《博客设计系统与配色主题参考.md（可直接喂给dsh）》（权威设计系统输入）
+   机器可读镜像：docs/design-tokens.json ｜ 说明：docs/SPEC.md §3
+   规则：
+     1) §三「结构 Token」四套主题共用，禁止修改（本文件原样落地）。
+     2) §四「四套配色主题」只覆盖颜色类变量，绝不改动结构。
+     3) 组件内只允许使用 var(--*)，禁止硬编码颜色（验收铁律 7）。
    ============================================================================ */
 
-:root,
-:root[data-theme='dark'] {
-  /* —— 色板 · 暗色 —— */
-  --bg0: #0a0f16;
-  --bg1: #0f1720;
-  --bg2: #141e2a;
-  --bg3: #1a2634;
-
-  --line: rgba(154, 174, 199, 0.14);
-  --line2: rgba(154, 174, 199, 0.28);
-
-  --ink: #e8edf3;
-  --ink2: #a5b2c1;
-  --ink3: #6f7f92;
-
-  --amber: #e8b54b;
-  --amber2: #ffd585;
-  --amber-dim: rgba(232, 181, 75, 0.14);
-
-  --cyan: #5ec8c8;
-  --cyan2: #8adfdf;
-  --cyan-dim: rgba(94, 200, 200, 0.1);
-
-  /* 第三强调：玫红（渐变、orbs、纪念性高亮；SPEC §3.1 v1.1 加码） */
-  --punch: #ff4d8f;
-  --punch2: #ff8ab5;
-  --punch-dim: rgba(255, 77, 143, 0.14);
-
-  --danger: #e08a6a;
-
-  --shadow-card: 0 22px 60px -26px rgba(0, 0, 0, 0.8);
-  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02));
-  --glass-panel: rgba(15, 23, 32, 0.52);
-  --glass-blur: blur(18px) saturate(1.4);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --orb-1: rgba(94, 200, 200, 0.5);
-  --orb-2: rgba(255, 77, 143, 0.42);
-  --orb-3: rgba(232, 181, 75, 0.32);
-}
-
-:root[data-theme='light'] {
-  /* —— 色板 · 亮色（备） —— */
-  --bg0: #f6f2ea;
-  --bg1: #fffdf8;
-  --bg2: #f1ece1;
-  --bg3: #e9e2d4;
-
-  --line: rgba(33, 29, 21, 0.12);
-  --line2: rgba(33, 29, 21, 0.26);
-
-  --ink: #1c1a16;
-  --ink2: #4c463a;
-  --ink3: #8b8371;
-
-  --amber: #b1791a;
-  --amber2: #8f6113;
-  --amber-dim: rgba(177, 121, 26, 0.12);
-
-  --cyan: #0f6f6f;
-  --cyan2: #0b5555;
-  --cyan-dim: rgba(15, 111, 111, 0.09);
-
-  --punch: #d61f6b;
-  --punch2: #a81754;
-  --punch-dim: rgba(214, 31, 107, 0.12);
-
-  --danger: #b4451f;
-
-  --shadow-card: 0 16px 40px -22px rgba(33, 29, 21, 0.4);
-  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.3));
-  --glass-panel: rgba(255, 253, 248, 0.58);
-  --glass-blur: blur(16px) saturate(1.25);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --orb-1: rgba(15, 111, 111, 0.28);
-  --orb-2: rgba(214, 31, 107, 0.24);
-  --orb-3: rgba(177, 121, 26, 0.22);
-}
-
-/* 与主题无关的 token（两套主题共用） */
+/* ===========================================================================
+   §三 结构 Token（四套主题共用 · 禁止修改）
+   =========================================================================== */
 :root {
-  /* —— 字体栈 —— */
-  --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, 'SimSun', serif;
-  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Noto Sans Mono CJK SC', monospace;
+  /* ---- 字体 ---- */
+  --font-serif: 'Fraunces', 'Noto Serif SC', 'Songti SC', serif;
+  --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
-  /* —— 间距 —— */
+  /* ---- 字号阶梯 ---- */
+  --fs-display: clamp(2.75rem, 7vw, 5.5rem); /* 首页 hero 标题 */
+  --fs-h1: clamp(2rem, 4vw, 2.75rem);
+  --fs-h2: 1.75rem;
+  --fs-h3: 1.375rem;
+  --fs-body: 1.0625rem; /* 正文，行高 1.75 */
+  --fs-body-lg: 1.1875rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.75rem;
+  --fs-code: 0.9rem;
+
+  /* ---- 间距 ---- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 32px;
-  --space-8: 40px;
-  --space-9: 48px;
-  --space-10: 54px;
-  --space-11: 64px;
-  --space-12: 80px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
 
-  /* —— 圆角 / 边框 —— */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-  --border-width: 1px;
+  /* ---- 圆角（唯一三级） ---- */
+  --radius-lg: 16px; /* 大卡片、弹层 */
+  --radius-md: 12px; /* 常规卡片、输入框 */
+  --radius-sm: 8px; /* 按钮、标签、小元素 */
 
-  /* —— 布局 —— */
-  --wrap-max: 1280px;
-  --wrap-pad-x: 28px;
-  --content-max: 920px;
-  --prose-max: 680px;
-  --rail-w: 236px;
-  --rail-gap: 52px;
-  --sticky-top: 26px;
-  --scroll-pad-top: 84px;
+  /* ---- 动效（三种，统一时长与缓动） ---- */
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slow: 600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* 出场 / 显现 */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* 页面过渡 */
+
+  /* ---- 排版参数 ---- */
+  --leading-body: 1.75;
+  --leading-heading: 1.15;
+  --tracking-tight: -0.02em; /* 仅大标题使用 */
+  --reading-width: 68ch; /* 文章阅读栏最大宽 */
+
+  /* ---- 质感 ---- */
+  --noise-opacity: 0.03; /* 全站统一噪点强度，SVG feTurbulence 实现 */
+
+  /* ---- 布局常量（本实现追加；四套主题共用，非配色变量） ---- */
+  --wrap-max: 1180px;
+  --wrap-pad-x: 24px;
+  --content-max: 1120px;
+  --nav-h: 62px;
   --hit-min: 44px;
+  --scroll-pad-top: 80px;
+  --glass-blur-card: 8px; /* 卡片「背景微模糊」强度（导航/弹层用 --glass-blur） */
+  --border-width: 1px;
+}
 
-  /* —— 动效 —— */
-  --dur-instant: 90ms;
-  --dur-fast: 160ms;
-  --dur-base: 220ms;
-  --dur-slow: 420ms;
-  --dur-page: 550ms;
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --reveal-y: 14px;
-  --lift-hover: -2px;
-  --press-scale: 0.98;
+/* ===========================================================================
+   §四 四套配色主题（切换只换颜色 token，不改结构）
+   机制：html[data-theme="<key>"]；localStorage 记忆；首访跟随系统
+   =========================================================================== */
 
-  /* —— 渐变（v1.1 加码：强调词 / 品牌字 / 头像） —— */
-  --grad-accent: linear-gradient(115deg, var(--amber) 0%, var(--punch) 78%, var(--punch2) 100%);
-  --grad-cool: linear-gradient(115deg, var(--cyan) 0%, var(--punch) 100%);
-  --grad-panel: linear-gradient(160deg, color-mix(in oklab, var(--amber) 24%, transparent), transparent 55%),
-    linear-gradient(300deg, color-mix(in oklab, var(--cyan) 20%, transparent), transparent 60%);
+/* 主题 1 · 琥珀暮色 Amber Dusk（默认 · 暗 · 温暖编辑感） */
+:root,
+:root[data-theme='amber-dusk'] {
+  --bg: #0b1220;
+  --bg-deep: #070c16;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-raised: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(229, 182, 92, 0.35);
+  --text: #e9eef7;
+  --text-secondary: #93a6c4;
+  --text-muted: #5e6f8f;
+  --accent: #e5b65c;
+  --accent-strong: #f0c87e;
+  --accent-soft: rgba(229, 182, 92, 0.12);
+  --accent-2: #2dd4bf;
+  --success: #34d399;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: 16px;
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* 主题 2 · 玄青 Jade Ink（暗 · 冷静玉石青） */
+:root[data-theme='jade-ink'] {
+  --bg: #0b1210;
+  --bg-deep: #070d0b;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-raised: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(53, 208, 166, 0.35);
+  --text: #e7efeb;
+  --text-secondary: #8fa89e;
+  --text-muted: #5c736a;
+  --accent: #35d0a6;
+  --accent-strong: #6be3c0;
+  --accent-soft: rgba(53, 208, 166, 0.12);
+  --accent-2: #c9a86a;
+  --success: #34d399;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: 16px;
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* 主题 3 · 月白纸感 Paper Moon（亮 · 宣纸 + 墨 + 朱砂） */
+:root[data-theme='paper-moon'] {
+  --bg: #f7f4ec;
+  --bg-deep: #efeae0;
+  --surface: rgba(255, 255, 255, 0.65);
+  --surface-raised: rgba(255, 255, 255, 0.92);
+  --border: rgba(20, 30, 40, 0.1);
+  --border-strong: rgba(194, 59, 46, 0.35);
+  --text: #1f2429;
+  --text-secondary: #5a636c;
+  --text-muted: #9aa1a8;
+  --accent: #c23b2e;
+  --accent-strong: #a93024;
+  --accent-soft: rgba(194, 59, 46, 0.08);
+  --accent-2: #3a5a78;
+  --success: #3d9a6d;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-blur: 12px;
+  --shadow-glass: 0 8px 24px rgba(30, 40, 60, 0.1); /* 亮色投影必须减淡 */
+}
+
+/* 主题 4 · 午夜霓虹 Midnight Neon（暗 · 实验位 · 电光紫，仅用于首页 hero / 关于页展示） */
+:root[data-theme='midnight-neon'] {
+  --bg: #0a0a12;
+  --bg-deep: #06060b;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-raised: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(124, 92, 255, 0.4);
+  --text: #ededf5;
+  --text-secondary: #9a9ab0;
+  --text-muted: #5e5e78;
+  --accent: #6c5ce7;
+  --accent-strong: #8b7bff;
+  --accent-soft: rgba(108, 92, 231, 0.14);
+  --accent-2: #f472b6;
+  --success: #34d399;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: 16px;
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.3);
 }

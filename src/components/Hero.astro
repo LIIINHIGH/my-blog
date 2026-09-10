@@ -6,7 +6,6 @@ import TerminalCard from './TerminalCard.astro';
 interface Props {
   kicker: string;
   title: string;
-  /** 标题中需要琥珀金强调的词 */
   titleAccent?: string;
   lead: string;
   metrics: KpiItem[];
@@ -15,91 +14,88 @@ interface Props {
 }
 
 const { kicker, title, titleAccent, lead, metrics, terminal, terminalTitle } = Astro.props;
+
+// 逐字拆分（构建期完成）：零 JS、不阻塞 LCP；强调段字符标 accent
+const chars: { ch: string; accent: boolean }[] = [];
+{
+  const acc = titleAccent && title.includes(titleAccent) ? titleAccent : '';
+  const start = acc ? title.indexOf(acc) : -1;
+  const end = start >= 0 ? start + acc.length : 0;
+  Array.from(title).forEach((ch, i) => {
+    chars.push({ ch: ch === ' ' ? '\u00A0' : ch, accent: start >= 0 && i >= start && i < end });
+  });
+}
+const CHAR_STEP = 45;
+const CHAR_CAP = 540;
 ---
 
-<section class="hero">
-  <p class="kicker mono">{kicker}</p>
-  <h1 class="h1">
-    {titleAccent ? (
-      <>
-        {title.replace(titleAccent, '')}
-        <span class="amp">{titleAccent}</span>
-      </>
-    ) : (
-      title
-    )}
+<section class="hero card card-lg">
+  <span class="pill hero-kicker">{kicker}</span>
+  <h1 class="hero-title">
+    {chars.map((c, i) => (
+      <span
+        class:list={['char', { 'char-accent': c.accent }]}
+        style={`--char-delay:${Math.min(i * CHAR_STEP, CHAR_CAP)}ms`}
+      >{c.ch}</span>
+    ))}
   </h1>
-  <p class="lead">{lead}</p>
-
+  <p class="hero-lead">{lead}</p>
   <div class="hero-grid">
-    <Kpi items={metrics} />
-    <TerminalCard title={terminalTitle} lines={terminal} />
+    <div class="hg-main">
+      <Kpi items={metrics} />
+    </div>
+    <div class="hg-side">
+      <TerminalCard title={terminalTitle} lines={terminal} />
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
-    padding-block: var(--space-9) var(--space-7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
   }
-  .kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--cyan2);
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    margin: 0 0 var(--space-4);
+  .hero-kicker {
+    align-self: flex-start;
   }
-  .kicker::before {
-    content: '';
-    width: 30px;
-    height: 2px;
-    background: var(--grad-accent);
-  }
-  .kicker::after {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--punch);
-    box-shadow: 0 0 10px var(--punch);
-  }
-  .h1 {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(2.8rem, 6vw, 4.3rem);
-    line-height: 1.1;
-    letter-spacing: 0.01em;
-    color: var(--ink);
+  .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-display);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+    max-width: 16ch;
     text-wrap: balance;
+  }
+  .char-accent {
+    color: var(--accent);
+  }
+  .hero-lead {
     margin: 0;
-  }
-  .h1 .amp {
-    background-image: var(--grad-accent);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    filter: drop-shadow(0 0 26px color-mix(in oklab, var(--punch) 42%, transparent));
-  }
-  .lead {
-    margin: var(--space-4) 0 0;
-    max-width: 62ch;
-    font-size: 16.5px;
-    line-height: 1.9;
-    color: var(--ink2);
+    max-width: 52ch;
+    font-size: var(--fs-body-lg);
+    color: var(--text-secondary);
   }
   .hero-grid {
-    margin-top: var(--space-7);
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: var(--space-4);
-    align-items: start;
+  }
+  .hg-main {
+    grid-column: span 4;
+  }
+  .hg-side {
+    grid-column: span 2;
   }
   @media (max-width: 860px) {
     .hero-grid {
       grid-template-columns: 1fr;
+    }
+    .hg-main,
+    .hg-side {
+      grid-column: span 1;
     }
   }
 </style>

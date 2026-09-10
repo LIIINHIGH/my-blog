@@ -7,21 +7,22 @@ interface Props {
 
 const { items } = Astro.props;
 const fallbackGradients = [
-  'linear-gradient(135deg, #e8b54b, #ff4d8f)',
-  'linear-gradient(135deg, #5ec8c8, #1da1f2)',
-  'linear-gradient(135deg, #8b7bff, #ff4d8f)',
-  'linear-gradient(135deg, #ff8a3c, #e8b54b)',
+  'linear-gradient(135deg, var(--accent), var(--accent-2))',
+  'linear-gradient(135deg, var(--accent-2), var(--accent))',
+  'linear-gradient(135deg, var(--accent-strong), var(--accent-2))',
+  'linear-gradient(135deg, var(--accent-2), var(--accent-strong))',
 ];
 ---
 
 <div class="socials">
   {items.map((s, i) => (
     <a
-      class="s-card glass"
+      class="card social-card"
       href={s.url}
       target="_blank"
       rel="noopener noreferrer"
       title={s.note ?? `${s.id} · ${s.site}`}
+      data-reveal
     >
       <span class="s-ava" style={`background:${s.avatarGradient ?? fallbackGradients[i % fallbackGradients.length]}`}>
         {s.avatarUrl ? (
@@ -30,8 +31,10 @@ const fallbackGradients = [
           <span class="s-letter" aria-hidden="true">{s.site.slice(0, 1)}</span>
         )}
       </span>
-      <span class="s-id mono">{s.id}</span>
-      <span class="s-site">{s.site}</span>
+      <span class="s-body">
+        <span class="s-id mono">{s.id}</span>
+        <span class="s-site">{s.site}</span>
+      </span>
       <span class="s-arrow" aria-hidden="true">↗</span>
     </a>
   ))}
@@ -40,37 +43,27 @@ const fallbackGradients = [
 <style>
   .socials {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--space-3);
   }
-  .s-card {
+  .social-card {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 14px;
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    color: var(--ink);
+    gap: var(--space-3);
+    padding: var(--space-4);
+    color: var(--text);
     position: relative;
-    transition: transform var(--dur-base) var(--ease-standard), border-color var(--dur-base),
-      box-shadow var(--dur-base);
-  }
-  .s-card:hover {
-    transform: translateY(var(--lift-hover)) scale(1.01);
-    border-color: color-mix(in oklab, var(--punch) 55%, var(--line2));
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--punch) 35%, transparent), var(--shadow-card);
   }
   .s-ava {
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 2px solid color-mix(in oklab, var(--ink) 22%, transparent);
-    box-shadow: 0 0 14px color-mix(in oklab, var(--punch) 30%, transparent);
+    border: 1px solid var(--border);
   }
   .s-img {
     width: 100%;
@@ -79,40 +72,39 @@ const fallbackGradients = [
     display: block;
   }
   .s-letter {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 19px;
-    color: rgba(255, 255, 255, 0.92);
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--bg-deep);
+  }
+  .s-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
   .s-id {
-    font-size: 12.5px;
-    color: var(--ink2);
+    font-size: var(--fs-small);
+    color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .s-site {
-    position: absolute;
-    right: 14px;
-    bottom: 8px;
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    color: var(--ink3);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
   }
   .s-arrow {
     position: absolute;
-    top: 8px;
-    right: 10px;
-    font-size: 12px;
-    color: var(--ink3);
+    top: var(--space-3);
+    right: var(--space-3);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
     opacity: 0;
-    transition: opacity var(--dur-fast), transform var(--dur-fast);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
   }
-  .s-card:hover .s-arrow {
+  .social-card:hover .s-arrow {
     opacity: 1;
     transform: translate(1px, -1px);
-  }
-  .s-card:hover .s-id {
-    color: var(--punch2);
+    color: var(--accent);
   }
 </style>

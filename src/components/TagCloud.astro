@@ -3,25 +3,26 @@ import type { TagWeight } from '../types/content';
 
 interface Props {
   tags: TagWeight[];
-  /** 最多显示数量 */
   max?: number;
 }
 
 const { tags, max = 24 } = Astro.props;
 const shown = tags.slice(0, max);
-const sizeMap: Record<number, number> = { 1: 12, 2: 13.5, 3: 15, 4: 17, 5: 20 };
+
+const sizeMap: Record<number, string> = {
+  1: 'var(--fs-caption)',
+  2: 'var(--fs-small)',
+  3: 'var(--fs-body)',
+  4: 'var(--fs-body-lg)',
+  5: 'var(--fs-h3)',
+};
 ---
 
-<div class="cloud" role="list" aria-label="标签云">
+<div class="cloud" data-reveal>
   {shown.map((t) => (
-    <a
-      role="listitem"
-      class="tag mono"
-      href={`/tags/${encodeURIComponent(t.name)}/`}
-      style={`font-size:${sizeMap[t.weight]}px`}
-      title={`${t.name} · ${t.count} 篇`}
-    >
+    <a class="pill cloud-item" href={`/tags/${encodeURIComponent(t.name)}/`} style={`font-size:${sizeMap[t.weight]}`}>
       {t.name}
+      <span class="cloud-count mono">{t.count}</span>
     </a>
   ))}
 </div>
@@ -31,18 +32,13 @@ const sizeMap: Record<number, number> = { 1: 12, 2: 13.5, 3: 15, 4: 17, 5: 20 };
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px 14px;
-    line-height: 1.4;
+    gap: var(--space-2) var(--space-3);
   }
-  .tag {
-    color: var(--ink2);
-    border-bottom: none;
-    padding: 2px 4px;
-    border-radius: 6px;
-    transition: color var(--dur-fast), background var(--dur-fast);
+  .cloud-item {
+    line-height: 1.6;
   }
-  .tag:hover {
-    color: var(--amber2);
-    background: var(--amber-dim);
+  .cloud-count {
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
   }
 </style>

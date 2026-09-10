@@ -3,181 +3,132 @@ import type { PostSummary } from '../types/content';
 
 interface Props {
   post: PostSummary;
-  /** feature=精选大卡（跨行）；standard=标准卡；compact=列表行 */
   variant?: 'feature' | 'standard' | 'compact';
 }
 
 const { post, variant = 'standard' } = Astro.props;
-const { slug, title, description, pubDate, category, tags, minutes } = post;
-const date = pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
-const href = `/posts/${slug}/`;
+const href = `/posts/${post.slug}/`;
+const glyph = post.category.slice(0, 1);
 ---
 
 {
   variant === 'compact' ? (
-    <a class="pcard compact" href={href}>
-      <span class="c-date mono">{date}</span>
-      <span class="c-title">{title}</span>
-      <span class="c-cat mono">{category}</span>
+    <a class="pc-compact" href={href} data-reveal>
+      <time class="pc-date mono" datetime={post.pubDate.toISOString()}>{post.pubDate.toLocaleDateString('zh-CN')}</time>
+      <span class="pc-title">{post.title}</span>
+      <span class="pill pill-muted pc-cat">{post.category}</span>
     </a>
   ) : (
-    <article class:list={['pcard', variant]} data-href={href}>
-      <div class="cover" aria-hidden="true">
-        <span class="cov-cat mono">{category}</span>
-        <span class="cov-glyph mono">{category.slice(0, 1)}</span>
+    <a class:list={['card', 'pc', `pc-${variant}`]} href={href} data-reveal>
+      <div class="pc-cover" aria-hidden="true">
+        <span class="pc-glyph">{glyph}</span>
       </div>
-      <div class="c-body">
-        <div class="c-meta mono">
-          <time datetime={pubDate.toISOString()}>{date}</time>
-          <span>·</span>
-          <span>{minutes} min</span>
-        </div>
-        <h3 class="c-title">
-          <a href={href} class="c-link">{title}</a>
-        </h3>
-        {variant === 'feature' && <p class="c-desc">{description}</p>}
-        <div class="c-tags">
-          {tags.map((t) => <span class="c-tag mono">{t}</span>)}
-        </div>
+      <div class="pc-meta mono">
+        <time datetime={post.pubDate.toISOString()}>{post.pubDate.toLocaleDateString('zh-CN')}</time>
+        <span class="pill pc-cat">{post.category}</span>
       </div>
-    </article>
+      <h3 class="pc-title">{post.title}</h3>
+      {variant === 'feature' && <p class="pc-desc">{post.description}</p>}
+      {post.tags.length > 0 && (
+        <div class="pc-tags">
+          {post.tags.slice(0, 3).map((t) => (
+            <span class="pill pill-muted">{t}</span>
+          ))}
+        </div>
+      )}
+    </a>
   )
 }
 
 <style>
-  .pcard {
+  .pc {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--bg1);
-    transition: transform var(--dur-base) var(--ease-standard), border-color var(--dur-base), box-shadow var(--dur-base);
+    gap: var(--space-3);
+    color: var(--text);
   }
-  .pcard:hover {
-    transform: translateY(var(--lift-hover));
-    border-color: var(--line2);
-    box-shadow: var(--shadow-card);
-  }
-
-  .cover {
-    position: relative;
-    min-height: 96px;
+  .pc-cover {
+    height: 0;
+    padding-top: 42%;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--accent-soft), transparent 70%),
+      var(--surface-raised);
+    border: 1px solid var(--border);
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    justify-content: center;
+  }
+  .pc-glyph {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h2);
+    color: var(--accent);
+  }
+  .pc-meta {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    padding: 12px 14px;
-    background:
-      radial-gradient(120px 90px at 85% 0%, color-mix(in oklab, var(--amber) 16%, transparent), transparent 70%),
-      linear-gradient(135deg, color-mix(in oklab, var(--bg3) 72%, transparent), var(--bg2));
-    border-bottom: 1px solid var(--line);
+    gap: var(--space-2);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
   }
-  .cov-cat {
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    color: var(--cyan2);
+  .pc-title {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h3);
+    line-height: 1.3;
+    color: var(--text);
   }
-  .cov-glyph {
-    font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 900;
-    color: color-mix(in oklab, var(--amber) 55%, transparent);
-    line-height: 1;
-  }
-
-  .c-body {
-    padding: 14px 16px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
-  }
-  .c-meta {
-    display: flex;
-    gap: 8px;
-    font-size: 11px;
-    color: var(--ink3);
-  }
-  .c-title {
+  .pc-desc {
     margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.06rem;
-    line-height: 1.4;
-    text-wrap: balance;
+    font-size: var(--fs-small);
+    color: var(--text-secondary);
   }
-  .c-link {
-    color: var(--ink);
-    border-bottom: none;
-  }
-  .c-link:hover {
-    color: var(--amber2);
-  }
-  .c-desc {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--ink2);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .c-tags {
-    margin-top: auto;
+  .pc-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
+    margin-top: auto;
   }
-  .c-tag {
-    font-size: 10.5px;
-    padding: 1px 7px;
-    border-radius: 6px;
-    border: 1px solid var(--line2);
-    color: var(--ink2);
-  }
-
-  /* feature：封面更高，标题更大 */
-  .pcard.feature .cover {
-    min-height: 150px;
-  }
-  .pcard.feature .c-title {
-    font-size: 1.32rem;
-  }
-
-  /* compact：单行列表 */
-  .pcard.compact {
-    flex-direction: row;
-    align-items: baseline;
+  /* compact：列表单行 */
+  .pc-compact {
+    display: flex;
+    align-items: center;
     gap: var(--space-4);
-    padding: 11px 14px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+    background: var(--surface);
+    transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
   }
-  .pcard.compact:hover {
-    transform: none;
+  .pc-compact:hover {
+    background: var(--surface-raised);
+    border-color: var(--border-strong);
   }
-  .c-date {
+  .pc-date {
     flex-shrink: 0;
-    font-size: 11px;
-    color: var(--ink3);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+    min-width: 5.2em;
   }
-  .pcard.compact .c-title {
-    flex: 1;
-    font-size: 14px;
-    font-family: var(--font-sans);
-    font-weight: 500;
+  .pc-compact .pc-title {
+    font-size: var(--fs-body);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .pcard.compact .c-cat {
+  .pc-cat {
     flex-shrink: 0;
-    font-size: 10.5px;
-    color: var(--cyan2);
   }
   @media (max-width: 520px) {
-    .pcard.compact {
+    .pc-compact {
       flex-wrap: wrap;
-      gap: 4px 12px;
+      row-gap: var(--space-1);
     }
-    .pcard.compact .c-date {
+    .pc-compact .pc-title {
+      white-space: normal;
+      order: 3;
       width: 100%;
     }
   }
