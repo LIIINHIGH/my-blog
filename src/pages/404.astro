@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404 · 这一页不存在" description="页面不存在。" noindex>
+<BaseLayout title="404 · 这一页不存在" description="页面不存在。" noindex variant="bare">
   <div class="wrap notfound">
     <p class="code mono">HTTP 404</p>
     <h1>这一页，被 <span>dsh</span> 重构掉了</h1>
@@ -18,7 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <style>
   .notfound {
-    padding-block: var(--space-12);
+    padding-block: var(--space-11);
     max-width: 640px;
   }
   .code {
