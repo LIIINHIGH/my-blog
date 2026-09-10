@@ -39,14 +39,15 @@ export const SITE: SiteConfig = {
 export const CATEGORIES = ['随笔', '工程', '设计', '读书'] as const;
 
 /**
- * 四套配色主题（设计系统规范 §四；顺序即主题切换器展示顺序）
+ * 四套配色主题（v2.2 换色；顺序即主题切换器展示顺序）
  * key 与 tokens.css / design-tokens.json 的 data-theme 值一一对应。
+ * 设计原则：低彩度暖/冷中性底 + 单一高彩度焦点 + 相邻色相渐变。
  */
 export const THEMES: ThemeOption[] = [
-  { key: 'amber-dusk', label: '琥珀暮色', mode: 'dark', dot: '#e5b65c' },
-  { key: 'jade-ink', label: '玄青', mode: 'dark', dot: '#35d0a6' },
-  { key: 'paper-moon', label: '月白纸感', mode: 'light', dot: '#c23b2e' },
-  { key: 'midnight-neon', label: '午夜霓虹', mode: 'dark', dot: '#6c5ce7' },
+  { key: 'noir-brass', label: '墨金', mode: 'dark', dot: '#c8a45c' },
+  { key: 'indigo-sumi', label: '蓝染', mode: 'dark', dot: '#5b7fa6' },
+  { key: 'paper-vermilion', label: '纸与朱', mode: 'light', dot: '#a63a2b' },
+  { key: 'violet-acid', label: '酸柠电紫', mode: 'dark', dot: '#7a5cff' },
 ];
 
 /** 分页大小（SPEC §4.1） */

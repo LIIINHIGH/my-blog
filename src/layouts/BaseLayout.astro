@@ -28,7 +28,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
 ---
 
 <!doctype html>
-<html lang={SITE.lang} data-theme="amber-dusk">
+<html lang={SITE.lang} data-theme="noir-brass">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,21 +40,21 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→琥珀暮色，亮→月白纸感） -->
+    <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→墨金，亮→纸与朱） -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
         var key = '';
         try { key = localStorage.getItem('theme') || ''; } catch (err) {}
-        var valid = ['amber-dusk', 'jade-ink', 'paper-moon', 'midnight-neon'];
+        var valid = ['noir-brass', 'indigo-sumi', 'paper-vermilion', 'violet-acid'];
         if (valid.indexOf(key) === -1) {
           key = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
-            ? 'paper-moon'
-            : 'amber-dusk';
+            ? 'paper-vermilion'
+            : 'noir-brass';
         }
         d.setAttribute('data-theme', key);
-        d.setAttribute('data-theme-mode', key === 'paper-moon' ? 'light' : 'dark');
+        d.setAttribute('data-theme-mode', key === 'paper-vermilion' ? 'light' : 'dark');
       })();
     </script>
     <ClientRouter />
@@ -80,7 +80,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
         window.__dshUI = true;
 
         function syncThemePressed() {
-          var cur = doc.getAttribute('data-theme') || 'amber-dusk';
+          var cur = doc.getAttribute('data-theme') || 'noir-brass';
           document.querySelectorAll('[data-theme-set]').forEach(function (b) {
             b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === cur));
           });
@@ -93,7 +93,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           var key = btn.getAttribute('data-theme-set');
           if (!key) return;
           doc.setAttribute('data-theme', key);
-          doc.setAttribute('data-theme-mode', key === 'paper-moon' ? 'light' : 'dark');
+          doc.setAttribute('data-theme-mode', key === 'paper-vermilion' ? 'light' : 'dark');
           try { localStorage.setItem('theme', key); } catch (err) {}
           syncThemePressed();
         });
@@ -135,7 +135,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
   :root {
     color-scheme: dark;
   }
-  :root[data-theme='paper-moon'] {
+  :root[data-theme='paper-vermilion'] {
     color-scheme: light;
   }
   main {
