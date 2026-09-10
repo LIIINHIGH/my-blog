@@ -1,0 +1,136 @@
+{
+  "$meta": {
+    "name": "dsh-blog-design-tokens",
+    "version": "0.1.0",
+    "status": "draft-pending-design-confirmation",
+    "date": "2026-09-10",
+    "source": "docs/SPEC.md §3",
+    "mirror": "src/styles/tokens.css",
+    "rule": "本文件是设计变量的唯一来源；修改后必须同步 tokens.css，且在同一次 commit 内完成。"
+  },
+
+  "color": {
+    "dark": {
+      "bg0": "#0a0f16",
+      "bg1": "#0f1720",
+      "bg2": "#141e2a",
+      "bg3": "#1a2634",
+      "line": "rgba(154,174,199,.14)",
+      "line2": "rgba(154,174,199,.28)",
+      "ink": "#e8edf3",
+      "ink2": "#a5b2c1",
+      "ink3": "#6f7f92",
+      "amber": "#e8b54b",
+      "amber2": "#f2cc7e",
+      "amberDim": "rgba(232,181,75,.12)",
+      "cyan": "#5ec8c8",
+      "cyan2": "#8adfdf",
+      "cyanDim": "rgba(94,200,200,.10)",
+      "danger": "#e08a6a",
+      "shadow": "0 18px 44px -22px rgba(0,0,0,.65)",
+      "glassBg": "linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01))",
+      "glassBlur": "blur(14px) saturate(1.2)"
+    },
+    "light": {
+      "bg0": "#f6f2ea",
+      "bg1": "#fffdf8",
+      "bg2": "#f1ece1",
+      "bg3": "#e9e2d4",
+      "line": "rgba(33,29,21,.12)",
+      "line2": "rgba(33,29,21,.26)",
+      "ink": "#1c1a16",
+      "ink2": "#4c463a",
+      "ink3": "#8b8371",
+      "amber": "#b1791a",
+      "amber2": "#8f6113",
+      "amberDim": "rgba(177,121,26,.10)",
+      "cyan": "#0f6f6f",
+      "cyan2": "#0b5555",
+      "cyanDim": "rgba(15,111,111,.09)",
+      "danger": "#b4451f",
+      "shadow": "0 12px 32px -20px rgba(33,29,21,.35)",
+      "glassBg": "linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.28))",
+      "glassBlur": "blur(12px) saturate(1.15)"
+    },
+    "usage": {
+      "amber": "主强调：章节数字、关键数据、CTA、选中态、焦点轮廓",
+      "cyan": "辅助强调：链接、代码、状态、运行时层标识",
+      "budget": "amber + cyan 面积合计 ≤ 画面 8%"
+    }
+  },
+
+  "font": {
+    "display": "\"Noto Serif SC\",\"Source Han Serif SC\",\"Songti SC\",STSong,\"SimSun\",serif",
+    "sans": "\"Noto Sans SC\",\"PingFang SC\",\"Microsoft YaHei\",system-ui,-apple-system,sans-serif",
+    "mono": "\"JetBrains Mono\",\"SFMono-Regular\",Consolas,\"Noto Sans Mono CJK SC\",monospace",
+    "weights": { "light": 300, "regular": 400, "medium": 500, "bold": 700, "black": 900 }
+  },
+
+  "typography": {
+    "display1": { "family": "display", "weight": 900, "size": "clamp(2.4rem, 5vw, 3.7rem)", "lineHeight": 1.16, "letterSpacing": ".015em", "textWrap": "balance" },
+    "h2":       { "family": "display", "weight": 700, "size": "clamp(1.45rem, 2.6vw, 1.95rem)", "lineHeight": 1.3, "letterSpacing": ".01em" },
+    "h3":       { "family": "sans",    "weight": 700, "size": "1.12rem", "lineHeight": 1.5, "letterSpacing": ".01em" },
+    "h4":       { "family": "sans",    "weight": 700, "size": "0.98rem", "lineHeight": 1.55 },
+    "lead":     { "family": "sans",    "weight": 400, "size": "16.5px", "lineHeight": 1.9 },
+    "body":     { "family": "sans",    "weight": 400, "size": "15.5px", "lineHeight": 1.85, "letterSpacing": ".01em" },
+    "bodySm":   { "family": "sans",    "weight": 400, "size": "14.5px", "lineHeight": 1.85 },
+    "small":    { "family": "sans",    "weight": 400, "size": "13px", "lineHeight": 1.7 },
+    "label":    { "family": "sans",    "weight": 500, "size": "11.5px", "lineHeight": 1.6, "letterSpacing": ".08em" },
+    "mono":     { "family": "mono",    "weight": 400, "size": "12.3px", "lineHeight": 1.7 },
+    "monoSm":   { "family": "mono",    "weight": 400, "size": "11px", "lineHeight": 1.6, "letterSpacing": ".02em" },
+    "measure":  { "proseMaxWidth": "680px", "maxFullWidthCharsPerLine": 40 }
+  },
+
+  "space": {
+    "1": "4px", "2": "8px", "3": "12px", "4": "16px", "5": "20px", "6": "24px",
+    "7": "32px", "8": "40px", "9": "48px", "10": "54px", "11": "64px", "12": "80px"
+  },
+
+  "radius": { "sm": "8px", "md": "12px", "lg": "16px", "pill": "999px" },
+
+  "border": { "width": "1px", "style": "solid" },
+
+  "layout": {
+    "wrapMax": "1280px",
+    "wrapPadX": "28px",
+    "wrapPadXMobile": "18px",
+    "contentMax": "920px",
+    "proseMax": "680px",
+    "railWidth": "236px",
+    "railGap": "52px",
+    "stickyTop": "26px",
+    "scrollPaddingTop": "84px",
+    "hitTargetMin": "44px"
+  },
+
+  "breakpoint": { "sm": "520px", "md": "860px", "lg": "1060px" },
+
+  "motion": {
+    "duration": { "instant": "90ms", "fast": "160ms", "base": "220ms", "slow": "420ms", "page": "550ms" },
+    "easing": {
+      "standard": "cubic-bezier(.2,.8,.2,1)",
+      "entrance": "cubic-bezier(.16,1,.3,1)",
+      "exit": "cubic-bezier(.4,0,1,1)"
+    },
+    "revealY": "14px",
+    "liftHover": "-2px",
+    "pressScale": ".98",
+    "viewTransition": { "fade": true, "slideY": "8px", "progressiveEnhancement": true },
+    "gsap": { "scrollTriggerOnce": true, "mustNotBlockLcp": true, "bundleBudget": "60KB", "load": "on-demand-only" }
+  },
+
+  "effect": {
+    "glass": { "maxBlurLayers": 2, "maxAreaPercentOfViewport": 40, "mobileFallback": "solid-bg1", "willChangeTransform": "translateZ(0)" }
+  },
+
+  "budget": {
+    "homeJsGzip": "20KB",
+    "postJsGzip": "45KB",
+    "firstScreenCss": "30KB",
+    "imagePerPage": "600KB",
+    "lcpDesktop": "1.6s",
+    "lcpMobile": "2.5s",
+    "cls": 0.02,
+    "lighthouse": 95
+  }
+}

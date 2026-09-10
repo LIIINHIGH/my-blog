@@ -1,0 +1,48 @@
+/**
+ * 站点元信息 · 单一来源（docs/SPEC.md §9 / §12 Q9）
+ * TODO(Q9)：以下占位值需人类提供真实信息后替换。
+ */
+export const SITE = {
+  /** 站点品牌名（骨架期固定，正式名由 TODO_SITE_TITLE 决定） */
+  brand: 'dsh × Blog',
+  title: 'TODO_SITE_TITLE',
+  author: 'TODO_SITE_AUTHOR',
+  description: 'TODO_SITE_DESCRIPTION',
+  url: 'https://example.com', // 与 astro.config.mjs 的 site 保持一致
+  lang: 'zh-CN',
+  since: 2026,
+  /** 导航结构（SPEC §4.2） */
+  nav: [
+    { key: 'home', label: '首页', href: '/' },
+    { key: 'posts', label: '文章', href: '/posts/' },
+    { key: 'categories', label: '分类', href: '/categories/' },
+    { key: 'tags', label: '标签', href: '/tags/' },
+    { key: 'archive', label: '归档', href: '/archive/' },
+    { key: 'about', label: '关于', href: '/about/' },
+  ],
+} as const;
+
+export type SiteConfig = typeof SITE;
+
+/** 分类体系（SPEC §12 Q14，待确认） */
+export const CATEGORIES = ['随笔', '工程', '设计', '读书'] as const;
+
+/** 分页大小（SPEC §4.1） */
+export const PAGE_SIZE = 10;
+
+/** Giscus 配置（SPEC §9.2，阶段 6 启用；ID 非密钥，可入库） */
+export const GISCUS = {
+  repo: 'TODO_GISCUS_REPO', // e.g. 'owner/repo'
+  repoId: 'TODO_GISCUS_REPO_ID',
+  category: 'Announcements',
+  categoryId: 'TODO_GISCUS_CATEGORY_ID',
+  mapping: 'pathname',
+  reactionsEnabled: '1',
+  inputPosition: 'top',
+} as const;
+
+/** Umami 分析（SPEC §9.3，阶段 6 启用；仅在 PROD 注入） */
+export const ANALYTICS = {
+  websiteId: 'TODO_UMAMI_WEBSITE_ID',
+  host: 'TODO_UMAMI_HOST',
+} as const;

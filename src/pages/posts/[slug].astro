@@ -1,0 +1,137 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { toSummary } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true,
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const summary = toSummary(post);
+const { Content, headings } = await render(post);
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+---
+
+<BaseLayout title={summary.title} description={summary.description} ogType="article">
+  <div class="wrap post-wrap">
+    <article class="post">
+      <header class="post-head">
+        <p class="crumb mono"><a href="/">首页</a> / <span>{summary.category}</span></p>
+        <div class="post-meta mono">
+          <time datetime={summary.pubDate.toISOString()}>{fmt(summary.pubDate)}</time>
+          {summary.updatedDate && <span>更新于 {fmt(summary.updatedDate)}</span>}
+          <span>{summary.minutes} min read</span>
+        </div>
+        <h1>{summary.title}</h1>
+        <p class="post-lead">{summary.description}</p>
+        <div class="post-tags">
+          {summary.tags.map((t) => <span class="tag mono">{t}</span>)}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <!-- 阶段 5 由 PostNav 组件替换；阶段 5 增加 TOC，阶段 6 增加 Giscus -->
+      <nav class="post-foot mono" aria-label="文章导航">
+        <span class="dim">上一篇 / 下一篇 · 阶段 5 实现</span>
+        <a href="/">← 返回首页</a>
+      </nav>
+
+      {headings.length > 0 && (
+        <details class="toc-debug mono">
+          <summary>本文标题结构（{headings.length}）· 阶段 5 由 TOC 岛屿接管</summary>
+          <ul>
+            {headings.filter((h) => h.depth <= 3).map((h) => (
+              <li>{h.depth} · {h.text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .post-wrap {
+    padding-top: var(--space-10);
+  }
+  .post-head {
+    margin-bottom: var(--space-8);
+  }
+  .crumb {
+    font-size: 11.5px;
+    color: var(--ink3);
+    margin: 0 0 var(--space-3);
+  }
+  .crumb a {
+    border-bottom: none;
+  }
+  .post-meta {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--ink3);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    margin: var(--space-3) 0 0;
+  }
+  .post-lead {
+    margin-top: var(--space-3);
+    color: var(--ink2);
+    font-size: 15.5px;
+    max-width: 62ch;
+  }
+  .post-tags {
+    margin-top: var(--space-4);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--line2);
+    color: var(--ink2);
+  }
+  .post-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-9);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .dim {
+    color: var(--ink3);
+  }
+  .toc-debug {
+    margin-top: var(--space-5);
+    border: 1px dashed var(--line2);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-size: 11.5px;
+    color: var(--ink3);
+  }
+  .toc-debug ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.2em;
+  }
+</style>

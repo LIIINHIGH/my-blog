@@ -1,0 +1,118 @@
+/* ============================================================================
+   设计 Token · CSS 落地层
+   唯一来源：docs/design-tokens.json（修改流程见 docs/SPEC.md §3）
+   规则：变量名与 JSON 键 1:1；本文件只做「声明」，不做计算与派生。
+   默认 = 暗色（主）。亮色由 [data-theme="light"] 覆盖（见 §2.3 主题策略）。
+   ============================================================================ */
+
+:root,
+:root[data-theme='dark'] {
+  /* —— 色板 · 暗色 —— */
+  --bg0: #0a0f16;
+  --bg1: #0f1720;
+  --bg2: #141e2a;
+  --bg3: #1a2634;
+
+  --line: rgba(154, 174, 199, 0.14);
+  --line2: rgba(154, 174, 199, 0.28);
+
+  --ink: #e8edf3;
+  --ink2: #a5b2c1;
+  --ink3: #6f7f92;
+
+  --amber: #e8b54b;
+  --amber2: #f2cc7e;
+  --amber-dim: rgba(232, 181, 75, 0.12);
+
+  --cyan: #5ec8c8;
+  --cyan2: #8adfdf;
+  --cyan-dim: rgba(94, 200, 200, 0.1);
+
+  --danger: #e08a6a;
+
+  --shadow-card: 0 18px 44px -22px rgba(0, 0, 0, 0.65);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  --glass-blur: blur(14px) saturate(1.2);
+}
+
+:root[data-theme='light'] {
+  /* —— 色板 · 亮色（备） —— */
+  --bg0: #f6f2ea;
+  --bg1: #fffdf8;
+  --bg2: #f1ece1;
+  --bg3: #e9e2d4;
+
+  --line: rgba(33, 29, 21, 0.12);
+  --line2: rgba(33, 29, 21, 0.26);
+
+  --ink: #1c1a16;
+  --ink2: #4c463a;
+  --ink3: #8b8371;
+
+  --amber: #b1791a;
+  --amber2: #8f6113;
+  --amber-dim: rgba(177, 121, 26, 0.1);
+
+  --cyan: #0f6f6f;
+  --cyan2: #0b5555;
+  --cyan-dim: rgba(15, 111, 111, 0.09);
+
+  --danger: #b4451f;
+
+  --shadow-card: 0 12px 32px -20px rgba(33, 29, 21, 0.35);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.28));
+  --glass-blur: blur(12px) saturate(1.15);
+}
+
+/* 与主题无关的 token（两套主题共用） */
+:root {
+  /* —— 字体栈 —— */
+  --font-display: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, 'SimSun', serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Noto Sans Mono CJK SC', monospace;
+
+  /* —— 间距 —— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 54px;
+  --space-11: 64px;
+  --space-12: 80px;
+
+  /* —— 圆角 / 边框 —— */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+
+  /* —— 布局 —— */
+  --wrap-max: 1280px;
+  --wrap-pad-x: 28px;
+  --content-max: 920px;
+  --prose-max: 680px;
+  --rail-w: 236px;
+  --rail-gap: 52px;
+  --sticky-top: 26px;
+  --scroll-pad-top: 84px;
+  --hit-min: 44px;
+
+  /* —— 动效 —— */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --dur-page: 550ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --reveal-y: 14px;
+  --lift-hover: -2px;
+  --press-scale: 0.98;
+}

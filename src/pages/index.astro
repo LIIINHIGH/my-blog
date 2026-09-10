@@ -1,0 +1,689 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPostSummaries } from '../lib/posts';
+
+const posts = await getPostSummaries();
+
+const KICKER = 'DESIGN DIRECTION PREVIEW';
+const H1_ACCENT = '非对称杂志';
+const LEAD =
+  '这是阶段 2 产出的「设计方向预览页」：全部元素来自 design-tokens.json（docs/SPEC.md §3），用于确认视觉方向后再进入阶段 3 组件实现。右上角可切换暗/亮主题（Q3/Q4）。';
+const TERMINAL = [
+  { text: '$ npx @deepseek-ai/dsh web --patch', tone: 'cmd' as const },
+  { text: '> Harness ready at 127.0.0.1:3080', tone: 'ok' as const },
+  { text: '> plan: dsh-blog · phase: 2/7 · status: SKELETON', tone: 'accent' as const },
+];
+const KPIS = [
+  { value: '7.3.2', label: 'Astro · Rust 编译链' },
+  { value: '4.3.3', label: 'Tailwind CSS v4' },
+  { value: '2/7', label: 'SDD 阶段进度' },
+  { value: 'Q1–Q14', label: '待确认项' },
+  { value: 'MIT', label: 'dsh 开源协议' },
+];
+const SWATCHES: { name: string; value: string }[] = [
+  { name: 'bg0', value: '#0a0f16' },
+  { name: 'bg1', value: '#0f1720' },
+  { name: 'ink', value: '#e8edf3' },
+  { name: 'ink2', value: '#a5b2c1' },
+  { name: 'ink3', value: '#6f7f92' },
+  { name: 'amber', value: '#e8b54b' },
+  { name: 'cyan', value: '#5ec8c8' },
+  { name: 'danger', value: '#e08a6a' },
+];
+const COMPONENTS = [
+  { name: 'Hero', phase: '阶段 3', desc: '大号衬线宣言 + 终端彩蛋 + KPI 条' },
+  { name: 'PostCard · feature', phase: '阶段 3', desc: '精选大卡（跨 2 行）' },
+  { name: 'PostCard · standard', phase: '阶段 3', desc: '不等宽标准卡' },
+  { name: 'LabSection', phase: '阶段 4', desc: '蓝图网格实验区（签名元素）' },
+  { name: 'TagCloud', phase: '阶段 5', desc: '按文章数加权' },
+  { name: 'TOC', phase: '阶段 5', desc: '文章页悬浮目录' },
+];
+const OPEN_QUESTIONS = [
+  ['Q1', '整体视觉基调', '玻璃拟态 + 非对称杂志 + 艺术家元素（当前预览即此）'],
+  ['Q2', '主色方案', '深蓝灰 #0a0f16 + 琥珀金 #e8b54b + 青色 #5ec8c8'],
+  ['Q3', '亮色模式', '保留暖纸底 #f6f2ea（点击右上角切换预览）'],
+  ['Q4', '默认主题行为', '跟随系统，无偏好时暗色'],
+  ['Q6', '个性符号', '终端彩蛋 + 像素徽章（当前页已含终端卡）'],
+];
+const REMAINING = ['Q5 首页分区', 'Q7 字体策略', 'Q8 动效强度', 'Q9–Q14 身份/集成/语言/分类'];
+---
+
+<BaseLayout title="dsh × Blog · 设计方向预览" description="阶段 2 骨架 · 设计方向预览页，用于确认 docs/SPEC.md §12 后再进入阶段 3。" ogType="website">
+  <!-- ===== 顶栏（骨架期临时；正式 Nav 属阶段 3） ===== -->
+  <header class="topbar wrap">
+    <span class="brand mono">dsh × Blog · SKELETON</span>
+    <nav class="toplinks" aria-label="骨架期快捷导航">
+      <a href="#palette">色板</a>
+      <a href="#type">排印</a>
+      <a href="#glass">玻璃与非对称</a>
+      <a href="#pipeline">内容管线</a>
+      <a href="#qa">待确认</a>
+    </nav>
+    <button id="themeBtn" type="button" class="theme-btn mono" aria-label="切换暗/亮主题">
+      主题
+    </button>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="wrap hero">
+    <p class="kicker mono">{KICKER}</p>
+    <h1 class="h1">
+      玻璃拟态 × <span class="amp">{H1_ACCENT}</span> × 艺术家细节
+    </h1>
+    <p class="lead">{LEAD}</p>
+
+    <div class="term" aria-hidden="true">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="term-title mono">dsh — DeepSeek Harness</span>
+      </div>
+      <div class="term-body mono">
+        {
+          TERMINAL.map((l) => (
+            <div class:list={['tl', l.tone ? `t-${l.tone}` : '']}>{l.text}</div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="kpis">
+      {
+        KPIS.map((k) => (
+          <div class="kpi">
+            <div class="v">{k.value}</div>
+            <div class="k">{k.label}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ===== 待确认横幅 ===== -->
+  <section class="wrap">
+    <div class="banner glass">
+      <div class="banner-title">▣ 设计方向待确认 · docs/SPEC.md §12</div>
+      <ul>
+        {OPEN_QUESTIONS.map(([n, t, d]) => <li><b class="mono">{n}</b> {t} — {d}</li>)}
+        <li class="dim">其余待确认：{REMAINING.join(' · ')}</li>
+      </ul>
+      <p class="dim">回复「全部按推荐」即可冻结设计方向，进入阶段 3。</p>
+    </div>
+  </section>
+
+  <!-- ===== 色板 ===== -->
+  <section class="wrap" id="palette">
+    <div class="sec-head">
+      <span class="sec-n mono">§3.1</span>
+      <h2>色板 · 暗色（主）</h2>
+    </div>
+    <div class="swatches">
+      {SWATCHES.map((s) => (
+        <div class="swatch">
+          <span class="chip" style={`background:${s.value}`}></span>
+          <span class="mono">{s.name}</span>
+          <span class="mono dim">{s.value}</span>
+        </div>
+      ))}
+    </div>
+    <p class="dim note">亮色建议值见 SPEC §3.2 / design-tokens.json → color.light。点击右上角「主题」切换全页预览。</p>
+  </section>
+
+  <!-- ===== 排印 ===== -->
+  <section class="wrap" id="type">
+    <div class="sec-head">
+      <span class="sec-n mono">§3.3</span>
+      <h2>排印层级</h2>
+    </div>
+    <div class="type-samples">
+      <div class="t-sample">
+        <span class="t-label mono">Display / H1 · 衬线 900</span>
+        <span class="t-h1">用 dsh 搭一座不普通的博客</span>
+      </div>
+      <div class="t-sample">
+        <span class="t-label mono">H2 · 衬线 700</span>
+        <span class="t-h2">章节标题 · 排版密度与留白节奏</span>
+      </div>
+      <div class="t-sample">
+        <span class="t-label mono">H3 · 无衬线 700</span>
+        <span class="t-h3">组件级标题</span>
+      </div>
+      <div class="t-sample">
+        <span class="t-label mono">Body · 无衬线 400</span>
+        <p class="t-body">
+          正文是 15.5px、行高 1.85、行长不超过 40 个全角字。设计的目标是「编辑杂志」的密度：克制的留白、
+          克制的强调——琥珀金只给值得被记住的东西，青色只给功能性的东西（如这个链接
+          <a href="#qa">设计方向清单</a>），两者面积合计不超过画面的 8%。
+        </p>
+      </div>
+      <div class="t-sample">
+        <span class="t-label mono">Mono / 代码与数据 · 12.3px</span>
+        <div class="t-mono mono">astro 7.3.2 · tailwindcss 4.3.3 · pagefind 1.5.2 · gsap 3.15.0</div>
+      </div>
+      <div class="t-sample">
+        <span class="t-label mono">Label / 标注 · 11.5px</span>
+        <span class="t-label2">2026-09-10 · 4 MIN READ · CATEGORY: 工程</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 玻璃 + 非对称栅格 ===== -->
+  <section class="wrap" id="glass">
+    <div class="sec-head">
+      <span class="sec-n mono">§2.1 / §7.1</span>
+      <h2>玻璃拟态面板 + 非对称栅格</h2>
+    </div>
+    <div class="os-window glass">
+      <div class="os-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="os-title mono">OS 隐喻窗口 · 侧栏卡片（阶段 3 Nav 区）</span>
+      </div>
+      <div class="os-body">
+        <div class="asym-grid">
+          {
+            COMPONENTS.map((c, i) => (
+              <div class:list={['ph', i === 0 ? 'ph-feature' : '']}>
+                <span class="ph-name">{c.name}</span>
+                <span class="ph-phase mono">{c.phase}</span>
+                <p class="ph-desc">{c.desc}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 内容管线证据 ===== -->
+  <section class="wrap" id="pipeline">
+    <div class="sec-head">
+      <span class="sec-n mono">§5</span>
+      <h2>内容管线已通：schema → loader → 派生函数</h2>
+    </div>
+    {
+      posts.length === 0 ? (
+        <p class="dim">暂无文章（dev 模式下 draft 可见）。</p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((p) => (
+            <li class="post-item">
+              <a href={`/posts/${p.slug}/`} class="post-title">{p.title}</a>
+              <div class="post-meta mono">
+                <time datetime={p.pubDate.toISOString()}>{p.pubDate.toLocaleDateString('zh-CN')}</time>
+                <span>{p.category}</span>
+                <span>{p.minutes} min</span>
+              </div>
+              <p class="post-desc">{p.description}</p>
+              <div class="post-tags">
+                {p.tags.map((t) => <span class="tag mono">{t}</span>)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <!-- ===== 待确认 ===== -->
+  <section class="wrap" id="qa">
+    <div class="sec-head">
+      <span class="sec-n mono">§12</span>
+      <h2>确认设计方向</h2>
+    </div>
+    <p>
+      完整清单（Q1–Q14）见 <code>docs/SPEC.md §12</code>。本页是 Q1/Q2/Q4/Q6 的可视化证据；
+      直接回复「<b>全部按推荐</b>」即可冻结并进入阶段 3（核心组件）。
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* —— 顶栏 —— */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    color: var(--amber);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .toplinks {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .toplinks::-webkit-scrollbar {
+    display: none;
+  }
+  .toplinks a {
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--ink2);
+    border-bottom: none;
+  }
+  .toplinks a:hover {
+    color: var(--amber2);
+  }
+  .theme-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--line2);
+    background: var(--bg2);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 8px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .theme-btn:hover {
+    border-color: var(--amber);
+    color: var(--amber2);
+  }
+
+  /* —— Hero —— */
+  .hero {
+    padding-block: var(--space-10) var(--space-8);
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    margin-bottom: var(--space-5);
+  }
+  .kicker::before {
+    content: '';
+    width: 26px;
+    height: 1px;
+    background: var(--cyan);
+  }
+  .h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.35rem, 5vw, 3.4rem);
+    line-height: 1.16;
+    letter-spacing: 0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .h1 .amp {
+    color: var(--amber);
+  }
+  .lead {
+    margin-top: var(--space-4);
+    font-size: 16.5px;
+    color: var(--ink2);
+    max-width: 62ch;
+    line-height: 1.9;
+  }
+
+  /* —— 终端彩蛋（Q6） —— */
+  .term {
+    margin-top: var(--space-7);
+    max-width: 620px;
+    border: 1px solid var(--line2);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--bg0) 88%, #000), var(--bg0));
+    box-shadow: var(--shadow-card);
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot.r {
+    background: #e06c5a;
+  }
+  .dot.y {
+    background: var(--amber);
+  }
+  .dot.g {
+    background: #5fbf7a;
+  }
+  .term-title {
+    margin-left: 8px;
+    color: var(--ink3);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+  }
+  .term-body {
+    padding: 14px 16px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #b9c7d6;
+    overflow-x: auto;
+  }
+  .tl.t-cmd {
+    color: #eef3f9;
+  }
+  .tl.t-ok {
+    color: var(--cyan2);
+  }
+  .tl.t-accent {
+    color: var(--amber2);
+  }
+
+  /* —— KPI —— */
+  .kpis {
+    margin-top: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    background: var(--bg1);
+  }
+  .kpi .v {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--amber);
+    line-height: 1.25;
+  }
+  .kpi .k {
+    font-size: 11.5px;
+    color: var(--ink3);
+    margin-top: 2px;
+  }
+
+  /* —— 章节头 —— */
+  section.wrap {
+    padding-block: var(--space-9) var(--space-2);
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .sec-n {
+    font-size: 12px;
+    color: var(--amber);
+  }
+  .sec-head h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    margin: 0;
+  }
+
+  /* —— 待确认横幅 —— */
+  .banner {
+    padding: var(--space-5) var(--space-6);
+    margin-top: var(--space-5);
+    border-top: 2px solid var(--amber);
+  }
+  .banner-title {
+    font-weight: 700;
+    margin-bottom: var(--space-3);
+  }
+  .banner ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .banner li {
+    margin: 0.25em 0;
+    font-size: 13.5px;
+  }
+  .banner li.dim,
+  .dim {
+    color: var(--ink3);
+  }
+  .banner b.mono {
+    color: var(--amber2);
+    font-size: 11.5px;
+    margin-right: 6px;
+  }
+
+  /* —— 色板 —— */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    background: var(--bg1);
+  }
+  .chip {
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line2);
+  }
+  .swatch .mono {
+    font-size: 11.5px;
+    color: var(--ink2);
+  }
+  .note {
+    margin-top: var(--space-3);
+    font-size: 12.5px;
+  }
+
+  /* —— 排印 —— */
+  .type-samples {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .t-sample {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .t-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink3);
+  }
+  .t-h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .t-h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: var(--ink);
+  }
+  .t-h3 {
+    font-weight: 700;
+    font-size: 1.12rem;
+    color: var(--ink);
+  }
+  .t-body {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--ink2);
+  }
+  .t-mono {
+    font-size: 12.3px;
+    color: var(--cyan2);
+  }
+  .t-label2 {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink3);
+  }
+
+  /* —— OS 窗口 + 非对称栅格 —— */
+  .os-window {
+    overflow: hidden;
+  }
+  .os-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .os-title {
+    margin-left: 8px;
+    color: var(--ink3);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+  }
+  .os-body {
+    padding: var(--space-5);
+    background:
+      linear-gradient(color-mix(in oklab, var(--bg0) 60%, transparent), color-mix(in oklab, var(--bg0) 60%, transparent)),
+      repeating-linear-gradient(0deg, transparent, transparent 23px, var(--line) 24px),
+      repeating-linear-gradient(90deg, transparent, transparent 23px, var(--line) 24px);
+  }
+  .asym-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-auto-rows: minmax(96px, auto);
+    gap: 10px;
+  }
+  .ph {
+    border: 1px dashed var(--line2);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    background: color-mix(in oklab, var(--bg1) 78%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .ph-feature {
+    grid-row: span 2;
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--amber) 40%, transparent);
+  }
+  .ph-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .ph-phase {
+    font-size: 10.5px;
+    color: var(--amber);
+  }
+  .ph-desc {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink3);
+    line-height: 1.55;
+  }
+
+  /* —— 内容列表 —— */
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .post-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-5);
+    background: var(--bg1);
+  }
+  .post-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--ink);
+    border-bottom: none;
+  }
+  .post-title:hover {
+    color: var(--amber2);
+  }
+  .post-meta {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--ink3);
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .post-desc {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
+  .post-tags {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--line2);
+    color: var(--ink2);
+  }
+
+  /* —— 响应式 —— */
+  @media (max-width: 860px) {
+    .kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .swatches {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .asym-grid {
+      grid-template-columns: 1fr;
+    }
+    .ph-feature {
+      grid-row: auto;
+    }
+  }
+  @media (max-width: 520px) {
+    .toplinks {
+      display: none;
+    }
+    .kpis {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+
+<script>
+  // 骨架期主题切换（正式 ThemeToggle 岛屿属阶段 4；此处仅作方向预览）
+  const btn = document.getElementById('themeBtn');
+  btn?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    root.dataset.themeMode = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* 隐私模式等场景忽略 */
+    }
+  });
+</script>

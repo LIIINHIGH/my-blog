@@ -1,0 +1,35 @@
+name: build-check
+
+# Cloudflare Pages 负责实际部署（见 docs/SPEC.md §10.4）：
+#   Pages 项目 = 连接本仓库 → 构建命令 npm run build → 输出目录 dist
+# 本 workflow 只做「提交级构建校验」，防止不可构建的代码进入 main。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7

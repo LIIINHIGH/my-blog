@@ -1,0 +1,92 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogType = 'website',
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+---
+
+<!doctype html>
+<html lang={SITE.lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <!-- 主题初始化脚本：必须内联于 <head>，防 FOUC（docs/SPEC.md §2.3） -->
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const mode = stored === 'dark' || stored === 'light' ? stored : 'system';
+          const resolved =
+            mode === 'system'
+              ? window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+              : mode;
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themeMode = mode;
+        } catch {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer wrap">
+      <span class="mono">{SITE.brand} · skeleton v0.1</span>
+      <span>规范见 <code>docs/SPEC.md</code> · 设计方向确认后进入阶段 3</span>
+      <span class="mono">MIT License</span>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: center;
+    margin-top: 64px;
+    padding-block: 26px 44px;
+    border-top: 1px solid var(--line);
+    color: var(--ink3);
+    font-size: 12.5px;
+  }
+  .site-footer .mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .site-footer code {
+    background: none;
+    padding: 0;
+    color: var(--cyan2);
+  }
+</style>
