@@ -1,0 +1,104 @@
+---
+import type { NavItem } from '../types/content';
+import { SITE } from '../config/site';
+
+interface Props {
+  items: NavItem[];
+  activeKey?: string;
+}
+
+const { items, activeKey = '' } = Astro.props;
+---
+
+<header class="mbar">
+  <a class="brand mono" href="/" aria-label="返回首页">{SITE.brand}</a>
+  <nav class="caps" aria-label="主导航（移动端）">
+    {items.map((it) => (
+      <a
+        href={it.href}
+        class:list={['pill', activeKey === it.key && 'active']}
+        data-nav-link={it.key}
+      >
+        {it.label}
+      </a>
+    ))}
+  </nav>
+  <button type="button" class="tbtn mono" data-theme-toggle aria-label="切换暗/亮主题">
+    <span data-theme-icon="dark">◐</span>
+  </button>
+</header>
+
+<style>
+  .mbar {
+    display: none;
+  }
+
+  @media (max-width: 1060px) {
+    .mbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 10px var(--wrap-pad-x);
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in oklab, var(--bg0) 86%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .brand {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.02em;
+      border-bottom: none;
+    }
+    .caps {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+    .caps::-webkit-scrollbar {
+      display: none;
+    }
+    .pill {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink2);
+      white-space: nowrap;
+      border-bottom: none;
+      transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
+    }
+    .pill:hover {
+      color: var(--amber2);
+      border-color: var(--line2);
+    }
+    .pill.active {
+      background: var(--amber-dim);
+      border-color: color-mix(in oklab, var(--amber) 45%, transparent);
+      color: var(--amber2);
+    }
+    .tbtn {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line2);
+      background: var(--bg2);
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+  }
+</style>

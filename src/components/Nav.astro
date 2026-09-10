@@ -1,0 +1,141 @@
+---
+import type { NavItem } from '../types/content';
+import { SITE } from '../config/site';
+
+interface Props {
+  items: NavItem[];
+  /** 当前页面的导航高亮 key（如首页传 'home'）；滚动高亮由 BaseLayout 脚本接管 */
+  activeKey?: string;
+}
+
+const { items, activeKey = '' } = Astro.props;
+---
+
+<aside class="rail">
+  <a class="brand" href="/" aria-label="返回首页">
+    <span class="brand-mark mono">{SITE.brand}</span>
+    <span class="brand-sub mono">EST. {SITE.since} · ASTRO 7</span>
+  </a>
+
+  <nav class="nav" aria-label="主导航">
+    {items.map((it, i) => (
+      <a
+        href={it.href}
+        class:list={['nav-link', activeKey === it.key && 'active']}
+        data-nav-link={it.key}
+      >
+        <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+        <span class="t">{it.label}</span>
+      </a>
+    ))}
+  </nav>
+
+  <div class="rail-foot">
+    <button type="button" class="rail-btn mono" data-theme-toggle aria-label="切换暗/亮主题">
+      <span data-theme-icon="dark">◐ 主题</span>
+    </button>
+    <span class="rail-note mono" title="搜索在阶段 6 上线">⌘K 搜索 · 阶段 6</span>
+    <span class="rail-note mono" title="RSS 在阶段 6 上线">RSS · 阶段 6</span>
+  </div>
+</aside>
+
+<style>
+  .rail {
+    position: sticky;
+    top: var(--sticky-top);
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--sticky-top) * 2);
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--bg1) 72%, transparent);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--space-3);
+    border-bottom: none;
+    color: var(--ink);
+  }
+  .brand:hover {
+    color: var(--ink);
+  }
+  .brand-mark {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    color: var(--amber);
+  }
+  .brand-sub {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-link {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--ink2);
+    font-size: 13.5px;
+    border-bottom: none;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast);
+  }
+  .nav-link .n {
+    font-size: 10.5px;
+    color: var(--ink3);
+    letter-spacing: 0.04em;
+  }
+  .nav-link:hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+  .nav-link.active {
+    background: var(--amber-dim);
+    color: var(--amber2);
+  }
+  .nav-link.active .n {
+    color: var(--amber);
+  }
+
+  .rail-foot {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .rail-btn {
+    min-height: var(--hit-min);
+    border: 1px solid var(--line2);
+    background: var(--bg2);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .rail-btn:hover {
+    border-color: var(--amber);
+    color: var(--amber2);
+  }
+  .rail-note {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--ink3);
+    padding: 0 4px;
+  }
+</style>

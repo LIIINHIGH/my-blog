@@ -2,8 +2,22 @@
  * 站点元信息 · 单一来源（docs/SPEC.md §9 / §12 Q9）
  * TODO(Q9)：以下占位值需人类提供真实信息后替换。
  */
-export const SITE = {
-  /** 站点品牌名（骨架期固定，正式名由 TODO_SITE_TITLE 决定） */
+import type { NavItem } from '../types/content';
+
+export interface SiteConfig {
+  /** 站点品牌名（骨架期固定，正式名由 title 决定） */
+  brand: string;
+  title: string;
+  author: string;
+  description: string;
+  url: string;
+  lang: 'zh-CN';
+  since: number;
+  /** 导航结构（SPEC §4.2） */
+  nav: NavItem[];
+}
+
+export const SITE: SiteConfig = {
   brand: 'dsh × Blog',
   title: 'TODO_SITE_TITLE',
   author: 'TODO_SITE_AUTHOR',
@@ -11,7 +25,6 @@ export const SITE = {
   url: 'https://example.com', // 与 astro.config.mjs 的 site 保持一致
   lang: 'zh-CN',
   since: 2026,
-  /** 导航结构（SPEC §4.2） */
   nav: [
     { key: 'home', label: '首页', href: '/' },
     { key: 'posts', label: '文章', href: '/posts/' },
@@ -20,9 +33,7 @@ export const SITE = {
     { key: 'archive', label: '归档', href: '/archive/' },
     { key: 'about', label: '关于', href: '/about/' },
   ],
-} as const;
-
-export type SiteConfig = typeof SITE;
+};
 
 /** 分类体系（SPEC §12 Q14，待确认） */
 export const CATEGORIES = ['随笔', '工程', '设计', '读书'] as const;

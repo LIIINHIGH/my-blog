@@ -1,0 +1,54 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  since?: number;
+  icp?: string;
+}
+
+const { since = SITE.since, icp } = Astro.props;
+---
+
+<footer class="site-footer wrap">
+  <span class="mono brand">{SITE.brand}</span>
+  <span class="copy">© {since} {SITE.brand}</span>
+  <span class="gap"></span>
+  <span class="soon mono" title="RSS 阶段 6 上线">RSS · 阶段 6</span>
+  <span class="soon mono" title="GitHub 仓库地址待提供（SPEC §12 Q9）">GitHub · 待提供</span>
+  {icp && <span class="mono icp">{icp}</span>}
+  <span class="slogan mono">一切皆插件 · 构建于 dsh</span>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    align-items: baseline;
+    margin-top: var(--space-11);
+    padding-block: var(--space-5) var(--space-9);
+    border-top: 1px solid var(--line);
+    color: var(--ink3);
+    font-size: 12px;
+  }
+  .brand {
+    color: var(--amber);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .gap {
+    flex: 1;
+  }
+  .soon {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+  }
+  .slogan {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--ink3);
+    opacity: 0.8;
+  }
+</style>

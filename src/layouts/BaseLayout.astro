@@ -1,12 +1,19 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../config/site';
+import Nav from '../components/Nav.astro';
+import MobileBar from '../components/MobileBar.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
   description?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  /** site=左侧栏导航布局（默认）；bare=无侧栏（404 等独立页） */
+  variant?: 'site' | 'bare';
+  /** 导航当前页高亮 key（如 'home'） */
+  navKey?: string;
 }
 
 const {
@@ -14,6 +21,8 @@ const {
   description = SITE.description,
   ogType = 'website',
   noindex = false,
+  variant = 'site',
+  navKey = '',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -35,7 +44,7 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
-    <!-- 主题初始化脚本：必须内联于 <head>，防 FOUC（docs/SPEC.md §2.3） -->
+    <!-- 主题初始化：必须内联于 <head>，防 FOUC（docs/SPEC.md §2.3） -->
     <script is:inline>
       (() => {
         try {
@@ -57,36 +66,95 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
   </head>
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
-    <main id="main">
-      <slot />
-    </main>
-    <footer class="site-footer wrap">
-      <span class="mono">{SITE.brand} · skeleton v0.1</span>
-      <span>规范见 <code>docs/SPEC.md</code> · 设计方向确认后进入阶段 3</span>
-      <span class="mono">MIT License</span>
-    </footer>
+
+    <div class:list={['layout', variant === 'bare' && 'bare']}>
+      {variant === 'site' && <Nav items={SITE.nav} activeKey={navKey} />}
+
+      <div class="main-col">
+        {variant === 'site' && <MobileBar items={SITE.nav} activeKey={navKey} />}
+        <main id="main" class="main">
+          <slot />
+        </main>
+        <Footer since={SITE.since} />
+      </div>
+    </div>
+
+    <!-- 主题切换（事件委托，阶段 4 迁移为 ThemeToggle 岛屿）+ 滚动高亮（SPEC §6.2） -->
+    <script is:inline>
+      (() => {
+        document.addEventListener('click', (e) => {
+          const target = e.target;
+          if (!target || typeof target.closest !== 'function') return;
+          const btn = target.closest('[data-theme-toggle]');
+          if (!btn) return;
+          const root = document.documentElement;
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          root.dataset.themeMode = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {
+            /* 隐私模式等场景忽略 */
+          }
+        });
+
+        // 滚动高亮：页面存在 [data-nav-section] 时，把对应 nav link 置为 active
+        const sections = document.querySelectorAll('[data-nav-section]');
+        if (sections.length) {
+          const links = document.querySelectorAll('[data-nav-link]');
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((en) => {
+                if (!en.isIntersecting) return;
+                const key = en.target.getAttribute('data-nav-section');
+                links.forEach((l) => {
+                  l.classList.toggle('active', l.getAttribute('data-nav-link') === key);
+                });
+              });
+            },
+            { rootMargin: '-30% 0px -60% 0px' },
+          );
+          sections.forEach((s) => io.observe(s));
+        }
+      })();
+    </script>
   </body>
 </html>
 
 <style>
-  .site-footer {
+  .layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 52px;
+    align-items: start;
+    width: 100%;
+    max-width: var(--wrap-max);
+    margin-inline: auto;
+    padding: 34px var(--wrap-pad-x) 0;
+  }
+  .layout.bare {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: 0;
+  }
+  .main-col {
+    min-width: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    align-items: center;
-    margin-top: 64px;
-    padding-block: 26px 44px;
-    border-top: 1px solid var(--line);
-    color: var(--ink3);
-    font-size: 12.5px;
+    flex-direction: column;
   }
-  .site-footer .mono {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
+  .main {
+    min-width: 0;
+    max-width: var(--content-max);
   }
-  .site-footer code {
-    background: none;
-    padding: 0;
-    color: var(--cyan2);
+
+  @media (max-width: 1060px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding-top: 0;
+    }
+    .layout > :global(.rail) {
+      display: none;
+    }
   }
 </style>
