@@ -1,0 +1,72 @@
+---
+import type { PostSummary } from '../types/content';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: PostSummary[];
+  /** asymmetric=非对称杂志栅格（首卡 feature 跨 2 行）；list=单列 compact 行 */
+  layout?: 'asymmetric' | 'list';
+}
+
+const { posts, layout = 'asymmetric' } = Astro.props;
+---
+
+{
+  layout === 'asymmetric' ? (
+    <div class="asym">
+      {posts.map((p, i) => (
+        <div class:list={['cell', i === 0 && 'cell-feature']}>
+          <PostCard post={p} variant={i === 0 ? 'feature' : 'standard'} />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="list">
+      {posts.map((p) => <PostCard post={p} variant="compact" />)}
+    </div>
+  )
+}
+
+<style>
+  .asym {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-auto-rows: minmax(110px, auto);
+    gap: var(--space-4);
+    align-items: stretch;
+  }
+  .cell {
+    min-width: 0;
+    display: flex;
+  }
+  .cell > :global(*) {
+    flex: 1;
+  }
+  .cell-feature {
+    grid-row: span 2;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (max-width: 1060px) {
+    .asym {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cell-feature {
+      grid-row: auto;
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 640px) {
+    .asym {
+      grid-template-columns: 1fr;
+    }
+    .cell-feature {
+      grid-column: auto;
+    }
+  }
+</style>

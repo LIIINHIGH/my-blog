@@ -1,0 +1,184 @@
+---
+import type { PostSummary } from '../types/content';
+
+interface Props {
+  post: PostSummary;
+  /** feature=精选大卡（跨行）；standard=标准卡；compact=列表行 */
+  variant?: 'feature' | 'standard' | 'compact';
+}
+
+const { post, variant = 'standard' } = Astro.props;
+const { slug, title, description, pubDate, category, tags, minutes } = post;
+const date = pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+const href = `/posts/${slug}/`;
+---
+
+{
+  variant === 'compact' ? (
+    <a class="pcard compact" href={href}>
+      <span class="c-date mono">{date}</span>
+      <span class="c-title">{title}</span>
+      <span class="c-cat mono">{category}</span>
+    </a>
+  ) : (
+    <article class:list={['pcard', variant]} data-href={href}>
+      <div class="cover" aria-hidden="true">
+        <span class="cov-cat mono">{category}</span>
+        <span class="cov-glyph mono">{category.slice(0, 1)}</span>
+      </div>
+      <div class="c-body">
+        <div class="c-meta mono">
+          <time datetime={pubDate.toISOString()}>{date}</time>
+          <span>·</span>
+          <span>{minutes} min</span>
+        </div>
+        <h3 class="c-title">
+          <a href={href} class="c-link">{title}</a>
+        </h3>
+        {variant === 'feature' && <p class="c-desc">{description}</p>}
+        <div class="c-tags">
+          {tags.map((t) => <span class="c-tag mono">{t}</span>)}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+<style>
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg1);
+    transition: transform var(--dur-base) var(--ease-standard), border-color var(--dur-base), box-shadow var(--dur-base);
+  }
+  .pcard:hover {
+    transform: translateY(var(--lift-hover));
+    border-color: var(--line2);
+    box-shadow: var(--shadow-card);
+  }
+
+  .cover {
+    position: relative;
+    min-height: 96px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background:
+      radial-gradient(120px 90px at 85% 0%, color-mix(in oklab, var(--amber) 16%, transparent), transparent 70%),
+      linear-gradient(135deg, color-mix(in oklab, var(--bg3) 72%, transparent), var(--bg2));
+    border-bottom: 1px solid var(--line);
+  }
+  .cov-cat {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--cyan2);
+  }
+  .cov-glyph {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 900;
+    color: color-mix(in oklab, var(--amber) 55%, transparent);
+    line-height: 1;
+  }
+
+  .c-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .c-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink3);
+  }
+  .c-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.06rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .c-link {
+    color: var(--ink);
+    border-bottom: none;
+  }
+  .c-link:hover {
+    color: var(--amber2);
+  }
+  .c-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .c-tags {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .c-tag {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--line2);
+    color: var(--ink2);
+  }
+
+  /* feature：封面更高，标题更大 */
+  .pcard.feature .cover {
+    min-height: 150px;
+  }
+  .pcard.feature .c-title {
+    font-size: 1.32rem;
+  }
+
+  /* compact：单行列表 */
+  .pcard.compact {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+  }
+  .pcard.compact:hover {
+    transform: none;
+  }
+  .c-date {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--ink3);
+  }
+  .pcard.compact .c-title {
+    flex: 1;
+    font-size: 14px;
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+  .pcard.compact .c-cat {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    color: var(--cyan2);
+  }
+  @media (max-width: 520px) {
+    .pcard.compact {
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+    .pcard.compact .c-date {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+interface Props {
+  text: string;
+  tone?: 'amber' | 'cyan';
+}
+
+const { text, tone = 'amber' } = Astro.props;
+---
+
+<span class:list={['badge mono', `tone-${tone}`]} aria-hidden="true">{text}</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border: 2px solid;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    transform: rotate(-2deg);
+  }
+  .tone-amber {
+    border-color: color-mix(in oklab, var(--amber) 55%, transparent);
+    background: var(--amber-dim);
+    color: var(--amber2);
+  }
+  .tone-cyan {
+    border-color: color-mix(in oklab, var(--cyan) 55%, transparent);
+    background: var(--cyan-dim);
+    color: var(--cyan2);
+  }
+</style>

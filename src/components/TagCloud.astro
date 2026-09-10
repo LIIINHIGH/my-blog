@@ -1,0 +1,48 @@
+---
+import type { TagWeight } from '../types/content';
+
+interface Props {
+  tags: TagWeight[];
+  /** 最多显示数量 */
+  max?: number;
+}
+
+const { tags, max = 24 } = Astro.props;
+const shown = tags.slice(0, max);
+const sizeMap: Record<number, number> = { 1: 12, 2: 13.5, 3: 15, 4: 17, 5: 20 };
+---
+
+<div class="cloud" role="list" aria-label="标签云">
+  {shown.map((t) => (
+    <a
+      role="listitem"
+      class="tag mono"
+      href={`/tags/${encodeURIComponent(t.name)}/`}
+      style={`font-size:${sizeMap[t.weight]}px`}
+      title={`${t.name} · ${t.count} 篇`}
+    >
+      {t.name}
+    </a>
+  ))}
+</div>
+
+<style>
+  .cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    line-height: 1.4;
+  }
+  .tag {
+    color: var(--ink2);
+    border-bottom: none;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: color var(--dur-fast), background var(--dur-fast);
+  }
+  .tag:hover {
+    color: var(--amber2);
+    background: var(--amber-dim);
+  }
+</style>

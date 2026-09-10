@@ -1,0 +1,91 @@
+---
+import type { KpiItem, TerminalLine } from '../types/content';
+import Kpi from './Kpi.astro';
+import TerminalCard from './TerminalCard.astro';
+
+interface Props {
+  kicker: string;
+  title: string;
+  /** 标题中需要琥珀金强调的词 */
+  titleAccent?: string;
+  lead: string;
+  metrics: KpiItem[];
+  terminal: TerminalLine[];
+  terminalTitle?: string;
+}
+
+const { kicker, title, titleAccent, lead, metrics, terminal, terminalTitle } = Astro.props;
+---
+
+<section class="hero">
+  <p class="kicker mono">{kicker}</p>
+  <h1 class="h1">
+    {titleAccent ? (
+      <>
+        {title.replace(titleAccent, '')}
+        <span class="amp">{titleAccent}</span>
+      </>
+    ) : (
+      title
+    )}
+  </h1>
+  <p class="lead">{lead}</p>
+
+  <div class="hero-grid">
+    <Kpi items={metrics} />
+    <TerminalCard title={terminalTitle} lines={terminal} />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-9) var(--space-7);
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    margin: 0 0 var(--space-4);
+  }
+  .kicker::before {
+    content: '';
+    width: 26px;
+    height: 1px;
+    background: var(--cyan);
+  }
+  .h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.35rem, 5vw, 3.4rem);
+    line-height: 1.16;
+    letter-spacing: 0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .h1 .amp {
+    color: var(--amber);
+  }
+  .lead {
+    margin: var(--space-4) 0 0;
+    max-width: 62ch;
+    font-size: 16.5px;
+    line-height: 1.9;
+    color: var(--ink2);
+  }
+  .hero-grid {
+    margin-top: var(--space-7);
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

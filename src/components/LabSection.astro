@@ -1,0 +1,67 @@
+---
+import type { ComponentProps } from 'astro/types';
+import PixelBadge from './PixelBadge.astro';
+
+interface Props {
+  title: string;
+  /** 蓝图网格角标（左上） */
+  badge?: string;
+  badgeTone?: ComponentProps<typeof PixelBadge>['tone'];
+  /** 角标右下说明 */
+  caption?: string;
+}
+
+const { title, badge, badgeTone = 'cyan', caption } = Astro.props;
+---
+
+<section class="lab">
+  <div class="lab-head">
+    <h3 class="lab-title">{title}</h3>
+    {badge && <PixelBadge text={badge} tone={badgeTone} />}
+  </div>
+  <div class="lab-body">
+    <slot />
+  </div>
+  {caption && <p class="lab-caption mono">{caption}</p>}
+</section>
+
+<style>
+  .lab {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background:
+      linear-gradient(color-mix(in oklab, var(--bg0) 68%, transparent), color-mix(in oklab, var(--bg0) 68%, transparent)),
+      repeating-linear-gradient(0deg, transparent, transparent 23px, var(--line) 24px),
+      repeating-linear-gradient(90deg, transparent, transparent 23px, var(--line) 24px);
+  }
+  .lab-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lab-title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cyan2);
+  }
+  .lab-body {
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+  .lab-caption {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    margin: 0;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+  }
+</style>
