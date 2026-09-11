@@ -1,0 +1,6 @@
+# Cloudflare Pages 配置（SPEC §10.4 / docs/DEPLOY.md）
+# 用途：① Git 集成构建时 Cloudflare 自动读取 pages_build_output_dir；
+#       ② 本地/CI 用 `npx wrangler pages deploy dist` 直接上传时也读这里。
+name = "dsh-blog"
+compatibility_date = "2026-09-01"
+pages_build_output_dir = "dist"

@@ -51,6 +51,7 @@
 | v2.4 | 2026-09-10 | **阶段 6 集成首轮（元信息 + 字体 + RSS + 评论框架）**：① Q9 站点身份落地——站点名「这人谁啊」、作者「谷天骁」、域名 Cloudflare Pages 占位（`xxx.pages.dev`）；② **字体人类裁决**——得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**全部自托管并子集化**（构建期 content-based 子集化，`scripts/subset-fonts.mjs`，禁 Google Fonts 外链；四文件 ≈340KB）；③ RSS 2.0 `/rss.xml` + canonical/OG/Twitter Card/JSON-LD（WebSite+Person）；④ Giscus 框架落地（`LIIINHIGH/my-blog`，滚动懒加载，`GISCUS_READY` 门控，**repoId/categoryId 待补齐**）；⑤ Umami 占位确认（后补）。`astro check` 0/0/0、build 19 页零错误 |
 | v2.4.1 | 2026-09-10 | **人类评审修复**：① **切页主题回退**——根因：Astro ClientRouter 的 `swapRootAttributes()` 每次导航把新页面 `<html>` 属性整份覆盖，SSG 写死的 `data-theme` 被重置；修复：`<html>` 不再写死主题（由 head 脚本首屏应用，tokens.css `:root, [data-theme='noir-brass']` 兜底默认色），导航后在 `astro:page-load` 上重新应用 localStorage 主题；② **巨型数字（01–05）边缘裁切**——`background-clip: text` 的绘制区=border-box，紧行高（0.8/0.9）时字形溢出盒子导致顶部/底部渐变丢失；修复：`.sec-n` / `.tl-y` 加 padding 撑大绘制区（负 margin 抵消排版位移）；③ **首页 Hero 改为幽默冷知识库**——`src/config/trivia.ts` 24 条冷知识，标题 = 「你知道吗，」渐变字标 + 事实逐字显现，点击标题或「换一条」按钮随机切换（aria-live 播报，字体子集自动收字） |
 | v2.4.2 | 2026-09-10 | **字体回退（人类裁决）**：「字体还是换回一开始那套，以前那版比较好」→ 恢复 v1 字体对：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**，弃用得意黑/MiSans。自托管范围收敛为 **Latin 三款**（`scripts/prepare-fonts.mjs` 复制 @fontsource latin 子集 → `public/fonts/`，合计 **152 KB**，较 v2.4 的 ≈470 KB 减重约 2/3）；**中文不设 webfont**，回到 v1 系统栈（Noto Serif SC/Songti SC → 系统衬线；Noto Sans SC/PingFang SC/微软雅黑），零额外下载、零外链。Fraunces 采用 standard 轴（wght+opsz），大字号自动光学尺寸 = v1 标题观感；`--font-display` 命名保留（25 处引用不动）。卸载 `misans` / `@fontpkg/mi-sans` / `@fontpkg/smiley-sans` / `subset-font` |
+| v2.5 | 2026-09-10 | **阶段 6 收尾 + 阶段 7 部署准备（无人值守可执行项）**：① **Umami 注入实现**（§9.3）——`ANALYTICS_READY` 门控（ID/Host 未填完全不注入、控制台零报错），仅 `import.meta.env.PROD` 注入；② **robots.txt 端点化**（`src/pages/robots.txt.ts`，随 `site` 配置自动同步 sitemap 地址，含 `/pagefind/` 屏蔽）；③ **Cloudflare Pages 部署准备**——`wrangler.toml`（`pages_build_output_dir = "dist"`）、`.nvmrc`（Node 22）、`docs/DEPLOY.md`（Git 集成步骤 + 域名替换 + Giscus/Umami 补齐 + 自检清单 + 回滚）；④ **`docs/CONTENT.md`** 内容写作指南（frontmatter schema、分类、预览发布）；⑤ 清理 21 个 Windows 写盘抖动残留的 `docs/*~RF*.TMP`。`astro check` 0/0/0、build 19 页零错误 |
 
 ---
 
@@ -646,7 +647,7 @@ Giscus 评论（client:visible）
 - 脚本：`<script defer data-website-id="..." src="https://<umami-host>/script.js">`。
 - 隐私：无 Cookie、不采集个人数据 → **不需要 Cookie 弹窗**。
 - 加载：`defer`，且仅在 `import.meta.env.PROD` 注入，开发环境不上报。
-- 状态（Q11 已裁决）：**占位符已就位，统计脚本后补**——`ANALYTICS.websiteId/host` 填好后按 §9.3 注入。
+- **落地（v2.5）**：BaseLayout 中 `{import.meta.env.PROD && ANALYTICS_READY && <script is:inline defer src=... data-website-id=...>}`；`ANALYTICS_READY`（`src/config/site.ts`）在 websiteId/host 未填时**完全不注入**，控制台零报错；填入即上线（步骤见 docs/DEPLOY.md §4）。
 
 ### 9.4 字体加载策略（v2.4.2 裁决：v1 字体对 + 自托管 Latin 子集）
 
@@ -724,12 +725,14 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 | 项 | 值 |
 | --- | --- |
-| 构建命令 | `npm run build` —— **目标态**：`astro build` + `pagefind --site dist`；pagefind 串联自阶段 5 生效，阶段 2 骨架仅执行 `astro build` |
-| 输出目录 | `dist` |
-| Node 版本 | 22+（生产建议 24 LTS；本机 26.4.0） |
+| 构建命令 | `npm run build` = `prepare-fonts`（自托管字体装配）→ `astro build` → `pagefind --site dist`（中文搜索索引） |
+| 输出目录 | `dist`（`wrangler.toml` 已声明 `pages_build_output_dir`） |
+| Node 版本 | 22+（`.nvmrc` = 22；Cloudflare Pages 读 `.nvmrc` 或 `NODE_VERSION` 环境变量） |
 | 触发 | `main` 推送 → 生产；PR → 预览部署 |
-| 环境变量 | `PUBLIC_SITE_URL`、`PUBLIC_UMAMI_ID`（`PUBLIC_` 前缀才会进客户端） |
+| 环境变量 | 无需密钥；`NODE_VERSION` = `22`（可选） |
+| 域名 | Q9 占位 `xxx.pages.dev` —— 部署后把 `astro.config.mjs` 的 `site` 与 `src/config/site.ts` 的 `SITE.url` 一并替换（sitemap/RSS/canonical/robots 全部自动跟随） |
 | 回滚 | Cloudflare Pages 的 deployment 回滚 + Git revert 双保险 |
+| 操作手册 | **docs/DEPLOY.md**（Git 集成步骤、Giscus/Umami 补齐、部署后自检清单） |
 
 ### 10.5 本机环境事实（实测，2026-09-10）
 

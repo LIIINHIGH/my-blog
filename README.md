@@ -32,15 +32,25 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 - 阶段 4 动效：ClientRouter 页面过渡、强显现滚动、无限循环装置（扫光/漂移/跑马灯）、reduced-motion 全降级（无 gsap，JS 预算优先）
 - CI：`.github/workflows/deploy.yml` 构建校验 + Cloudflare Pages 部署钩子说明
 
+## 文档索引
+
+| 文档 | 内容 |
+| --- | --- |
+| `docs/SPEC.md` | 设计系统规范（铁律/装置/token/主题）+ 阶段进度 + 变更记录 |
+| `docs/design-tokens.json` | token 权威清单（镜像 `src/styles/tokens.css`） |
+| `docs/DEPLOY.md` | Cloudflare Pages 部署手册（构建/域名/Giscus/Umami/自检/回滚） |
+| `docs/CONTENT.md` | 写作指南（frontmatter schema、分类、预览发布） |
+| `docs/design-system-reference.md` | 人类提供的设计系统原稿（只读） |
+
 ## 当前状态与下一步
 
-- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；阶段 5 内容系统全量路由完成；**阶段 6 首轮完成（v2.4）**：`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引
+- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；阶段 5 内容系统全量路由完成；**阶段 6 完成 + 阶段 7 部署准备就绪（v2.5）**：`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引
 - **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = Cloudflare Pages 占位（部署后替换 `astro.config.mjs` 的 `site` 与 `src/config/site.ts` 的 `SITE.url`）
 - **字体（v2.4.2 裁决）**：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**（回到 v1 字体对）；Latin 三款自托管 latin 子集（`npm run build` 首步自动执行 `scripts/prepare-fonts.mjs`，合计 ≈152KB），中文走 v1 系统栈，不引 Google Fonts
-- **RSS**：`/rss.xml` 已上线；canonical / OG / Twitter Card / JSON-LD（WebSite+Person）全站注入
-- **Giscus（Q10）**：仓库 `LIIINHIGH/my-blog` 已接入框架（滚动懒加载），**仅剩 repoId/categoryId** 待补齐（打开 giscus.app 或见 `src/config/site.ts` 注释里的 curl 命令）
-- **Umami（Q11）**：占位符已就位，统计脚本后补（上线后提供 Tracking ID 即注入）
-- 待人类：Giscus 双 ID、社交真实账号（`SOCIALS`）、域名替换 → 收尾阶段 6，进入阶段 7（部署 + Lighthouse）
+- **RSS/SEO**：`/rss.xml`、`/sitemap-index.xml`、`/robots.txt`、canonical/OG/Twitter Card/JSON-LD 全站注入
+- **Giscus（Q10）**：仓库 `LIIINHIGH/my-blog` 已接入（滚动懒加载），**仅剩 repoId/categoryId**（giscus.app 或 site.ts 注释里的 curl 命令）
+- **Umami（Q11）**：注入逻辑就绪（`ANALYTICS_READY` 门控、仅 PROD），填入 `site.ts` 的 `ANALYTICS` 即生效
+- **下一步（需人类）**：`git remote add origin` + push（DEPLOY.md §0）→ Cloudflare 连接仓库 → 替换域名 → 补 Giscus 双 ID → 上线；社交真实账号（`SOCIALS`）可随时提供
 
 ## 本机环境事实（实测）
 

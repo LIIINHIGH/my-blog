@@ -115,6 +115,10 @@ export const ANALYTICS = {
   host: 'TODO_UMAMI_HOST',
 } as const;
 
+/** Umami 是否已配置（未配置则完全不注入脚本，控制台零报错） */
+export const ANALYTICS_READY =
+  !ANALYTICS.websiteId.startsWith('TODO') && !ANALYTICS.host.startsWith('TODO');
+
 /**
  * 社交链接（SPEC §7.1 社交区；点击外跳）
  * TODO(Q9)：以下为占位条目——把 id/url/avatarUrl 换成你的真实账号即可。
