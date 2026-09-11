@@ -93,13 +93,14 @@ export const PAGE_SIZE = 10;
  */
 export const GISCUS = {
   repo: 'LIIINHIGH/my-blog',
-  repoId: 'TODO_GISCUS_REPO_ID', // GraphQL node_id，形如 R_kgDOxxxxxxx
-  category: 'Announcements', // 建议在仓库 Discussions 里建一个 Announcements 类型分类
-  categoryId: 'TODO_GISCUS_CATEGORY_ID', // 形如 DIC_kwDOxxxxxxxx
+  repoId: 'R_kgDOUV6iuA', // 替换好的仓库ID
+  category: 'General', // 改成General，和你giscus页面保持一致
+  categoryId: 'DIC_kwDOUV6iuM4DFWEZ', // 替换好的分类ID
   mapping: 'pathname',
   reactionsEnabled: '1',
-  inputPosition: 'top',
+  inputPosition: 'bottom', // 你之前giscus选的评论框在底部，这里从top改成bottom
 } as const;
+
 
 /** Giscus 是否已配置完整（缺 ID 时不渲染评论区，避免控制台报错） */
 export const GISCUS_READY =

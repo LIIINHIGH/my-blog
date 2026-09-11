@@ -48,7 +48,7 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 - **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = Cloudflare Pages 占位（部署后替换 `astro.config.mjs` 的 `site` 与 `src/config/site.ts` 的 `SITE.url`）
 - **字体（v2.4.2 裁决）**：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**（回到 v1 字体对）；Latin 三款自托管 latin 子集（`npm run build` 首步自动执行 `scripts/prepare-fonts.mjs`，合计 ≈152KB），中文走 v1 系统栈，不引 Google Fonts
 - **RSS/SEO**：`/rss.xml`、`/sitemap-index.xml`、`/robots.txt`、canonical/OG/Twitter Card/JSON-LD 全站注入
-- **Giscus（Q10）**：仓库 `LIIINHIGH/my-blog` 已接入（滚动懒加载），**仅剩 repoId/categoryId**（giscus.app 或 site.ts 注释里的 curl 命令）
+- **Giscus（Q10）**：✅ **已上线** —— 仓库 `LIIINHIGH/my-blog` 接入（滚动懒加载），人类已补齐双 ID（分类 `General`、输入框 `bottom`），评论区从构建产物开始渲染
 - **Umami（Q11）**：注入逻辑就绪（`ANALYTICS_READY` 门控、仅 PROD），填入 `site.ts` 的 `ANALYTICS` 即生效
 - **下一步（需人类）**：`git remote add origin` + push（DEPLOY.md §0）→ Cloudflare 连接仓库 → 替换域名 → 补 Giscus 双 ID → 上线；社交真实账号（`SOCIALS`）可随时提供
 
