@@ -50,6 +50,7 @@
 | v2.3 | 2026-09-10 | **阶段 5 内容系统全量路由完成**：`/posts/`（列表·分页）+ `/posts/page/[n]`、文章页升级（PostMeta + TOC 岛屿滚动高亮 + PostNav 上下篇 + 双栏阅读布局）、`/categories/`（含计数索引）+ `/categories/[name]`、`/tags/`（加权云）+ `/tags/[name]`、`/archive/`（年→月时间线）、`/about/`（OS 窗口卡片）、**Pagefind 站内搜索**（Ctrl/Cmd+K，自绘 UI）。**裁决**：弃用 `@pagefind/default-ui`（第三方 CSS 违反铁律 10 与 token-only 纪律），改为自绘 UI 调 Pagefind JS API；build 脚本 = `astro build && pagefind --site dist`。19 页零错误，pagefind 索引 589 词（含中文片段） |
 | v2.4 | 2026-09-10 | **阶段 6 集成首轮（元信息 + 字体 + RSS + 评论框架）**：① Q9 站点身份落地——站点名「这人谁啊」、作者「谷天骁」、域名 Cloudflare Pages 占位（`xxx.pages.dev`）；② **字体人类裁决**——得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**全部自托管并子集化**（构建期 content-based 子集化，`scripts/subset-fonts.mjs`，禁 Google Fonts 外链；四文件 ≈340KB）；③ RSS 2.0 `/rss.xml` + canonical/OG/Twitter Card/JSON-LD（WebSite+Person）；④ Giscus 框架落地（`LIIINHIGH/my-blog`，滚动懒加载，`GISCUS_READY` 门控，**repoId/categoryId 待补齐**）；⑤ Umami 占位确认（后补）。`astro check` 0/0/0、build 19 页零错误 |
 | v2.4.1 | 2026-09-10 | **人类评审修复**：① **切页主题回退**——根因：Astro ClientRouter 的 `swapRootAttributes()` 每次导航把新页面 `<html>` 属性整份覆盖，SSG 写死的 `data-theme` 被重置；修复：`<html>` 不再写死主题（由 head 脚本首屏应用，tokens.css `:root, [data-theme='noir-brass']` 兜底默认色），导航后在 `astro:page-load` 上重新应用 localStorage 主题；② **巨型数字（01–05）边缘裁切**——`background-clip: text` 的绘制区=border-box，紧行高（0.8/0.9）时字形溢出盒子导致顶部/底部渐变丢失；修复：`.sec-n` / `.tl-y` 加 padding 撑大绘制区（负 margin 抵消排版位移）；③ **首页 Hero 改为幽默冷知识库**——`src/config/trivia.ts` 24 条冷知识，标题 = 「你知道吗，」渐变字标 + 事实逐字显现，点击标题或「换一条」按钮随机切换（aria-live 播报，字体子集自动收字） |
+| v2.4.2 | 2026-09-10 | **字体回退（人类裁决）**：「字体还是换回一开始那套，以前那版比较好」→ 恢复 v1 字体对：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**，弃用得意黑/MiSans。自托管范围收敛为 **Latin 三款**（`scripts/prepare-fonts.mjs` 复制 @fontsource latin 子集 → `public/fonts/`，合计 **152 KB**，较 v2.4 的 ≈470 KB 减重约 2/3）；**中文不设 webfont**，回到 v1 系统栈（Noto Serif SC/Songti SC → 系统衬线；Noto Sans SC/PingFang SC/微软雅黑），零额外下载、零外链。Fraunces 采用 standard 轴（wght+opsz），大字号自动光学尺寸 = v1 标题观感；`--font-display` 命名保留（25 处引用不动）。卸载 `misans` / `@fontpkg/mi-sans` / `@fontpkg/smiley-sans` / `subset-font` |
 
 ---
 
@@ -123,7 +124,7 @@
 | # | 铁律 | 禁止事项 | v2.1 状态 |
 | --- | --- | --- | --- |
 | 1 | 唯一设计语言：玻璃拟态 + 编辑排版 | 混入拟物、粗野主义、纯扁平、新拟态 | ✅ 保持 |
-| 2 | 字体对唯一：标题（得意黑）+ 正文（MiSans）+ 等宽代码（JetBrains Mono）；标题字重只允许 600 / 800 | 第三种正文/标题字体 | ⚠️ **v2.4 人类裁决**：铁律保持（一组字体对），但**成员更换**——衬线 → 得意黑（现代明星字体，标题出彩），正文 → MiSans，代码 → JetBrains Mono；全部**自托管并子集化**，禁 Google Fonts 外链（§9.4） |
+| 2 | 字体对唯一：衬线标题（Fraunces）+ 无衬线正文（Inter）+ 等宽代码（JetBrains Mono）；标题字重只允许 600 / 800 | 第三种正文/标题字体 | ✅ **v2.4.2 人类裁决：回到 v1 字体对**（得意黑/MiSans 方案经评审后弃用）；一组字体对不变，Latin 三款自托管 latin 子集，中文沿用 v1 系统栈（§9.4） |
 | 3 | 布局唯一：Bento 不对称网格 | 第二套卡片布局体系 | ✅ 保持 |
 | 4 | 圆角唯一：16 / 12 / 8 三级 | 其他圆角值（0 圆角、20px、999 胶囊） | ✅ 保持 |
 | 5 | 阴影唯一：玻璃弱投影 + 1px 半透明描边 | 硬投影、多层投影、彩色投影 | ⚠️ **解除**：允许彩色光晕（`--glow-*`）与多层投影（装置 3） |
@@ -184,7 +185,7 @@
 
 | 组 | Token 与值 |
 | --- | --- |
-| 字体 | `--font-display`: Smiley Sans（得意黑）→ MiSans → PingFang SC / Microsoft YaHei<br>`--font-sans`: MiSans → PingFang SC / Microsoft YaHei / Noto Sans SC<br>`--font-mono`: JetBrains Mono / SFMono-Regular / Consolas |
+| 字体 | `--font-display`: Fraunces（衬线显示体，自托管）→ Noto Serif SC → Songti SC → serif<br>`--font-sans`: Inter（自托管）→ Noto Sans SC → PingFang SC → Microsoft YaHei<br>`--font-mono`: JetBrains Mono（自托管）/ SFMono-Regular / Consolas |
 | 字号阶梯 | `--fs-display` `clamp(2.75rem,7vw,5.5rem)`（首页 hero）· `--fs-h1` `clamp(2rem,4vw,2.75rem)` · `--fs-h2` `1.75rem` · `--fs-h3` `1.375rem` · `--fs-body` `1.0625rem` · `--fs-body-lg` `1.1875rem` · `--fs-small` `0.875rem` · `--fs-caption` `0.75rem` · `--fs-code` `0.9rem` |
 | 字重 | 标题只允许 600 / 800（铁律 2） |
 | 间距 | `space-1..9` = 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 px |
@@ -647,17 +648,17 @@ Giscus 评论（client:visible）
 - 加载：`defer`，且仅在 `import.meta.env.PROD` 注入，开发环境不上报。
 - 状态（Q11 已裁决）：**占位符已就位，统计脚本后补**——`ANALYTICS.websiteId/host` 填好后按 §9.3 注入。
 
-### 9.4 字体加载策略（v2.4 已裁决：B · 自托管子集化，Never C）
+### 9.4 字体加载策略（v2.4.2 裁决：v1 字体对 + 自托管 Latin 子集）
 
-**v2.4 人类裁决（2026-09-10）**：「得意黑是现代字体里的明星，标题很出彩，配 MiSans，代码 JetBrains Mono，全部自托管并子集化，不引 Google Fonts 外链。」
+**v2.4 曾按「得意黑 + MiSans + JetBrains Mono 全部自托管子集化」落地；v2.4.2 人类评审结论：「字体换回一开始那套，以前那版比较好」→ 恢复 v1 字体对。**
 
-**落地**：
-- 字族：标题 `Smiley Sans`（得意黑，单字重字体，@font-face 声明 `font-weight: 400 800` 区间防合成粗体）· 正文 `MiSans`（Regular 400 + Semibold 500–700 两个子集文件）· 代码 `JetBrains Mono`（latin 变量子集，fontsource 官方产出）。
-- 子集化：`scripts/subset-fonts.mjs`（subset-font / harfbuzz wasm）在**构建期**扫描 `src/` 全部文本（含文章 MDX）提取站点实际用字（+ ASCII 可打印 + 中文标点 + UI 符号安全集），产出 `public/fonts/*.woff2`；`npm run build` 首步自动执行——**新文章自动重新子集化，零人工**（满足 DoD-5）。
-- 源字体（node_modules 依赖，全部自托管，零外链）：`@fontpkg/smiley-sans`（得意黑 ttf）、`@fontpkg/mi-sans`（MiSans 全量 otf）、`@fontsource-variable/jetbrains-mono`。
-- 声明：`src/styles/fonts.css`（`font-display: swap`，url 全部指向本站 `/fonts/`）。
-- 预算（当前 2 篇样章）：四文件合计 ≈ 340 KB（得意黑 97K / MiSans 107+110K / Mono 40K），随内容增长自动增长但始终只有「用到的字」。
-- 禁则：**任何 @import / <link> 不得指向 fonts.googleapis.com / fonts.gstatic.com / 任何第三方字体 CDN**；新字体须走同样「npm 源字体 + 构建期子集化」管线。
+**当前方案（v2.4.2）**：
+- 字体对：标题 `Fraunces`（衬线显示体，可变 standard 轴 = wght + opsz，大字号自动光学尺寸）· 正文 `Inter`（可变 wght）· 代码 `JetBrains Mono`（可变 wght）。
+- 自托管范围：**Latin 三款**走 `scripts/prepare-fonts.mjs` 从 `@fontsource-variable/*` 官方包复制 latin 子集到 `public/fonts/`，`src/styles/fonts.css` 声明 `@font-face`（`font-display: swap`，`font-weight: 100 900` 覆盖区间 → 600/800 用真字重不做合成加粗）。**合计 ≈152 KB**。
+- 中文：**不设 webfont**，回到 v1 系统栈 —— 标题 `Noto Serif SC → Songti SC → serif`（中文自动落到系统衬线，即 v1 观感），正文 `Noto Sans SC → PingFang SC → Microsoft YaHei`。零额外下载，跨平台观感随系统（与 v1 一致）。
+- 构建钩子：`npm run build` 首步执行 `node scripts/prepare-fonts.mjs`（幂等复制）。
+- 禁则：**任何 @import / `<link>` 不得指向 fonts.googleapis.com / fonts.gstatic.com / 任何第三方字体 CDN**。
+- **可选升级（未采纳，留档）**：若希望中文也跨设备一致，可加自托管中文 webfont —— 装 `subset-font`（devDep）+ 完整中文字体源（如 `@fontpkg/mi-sans` 全量 otf），在 `prepare-fonts.mjs` 的 JOBS 里加一条 subset 任务（构建期按站点实际用字产出 woff2，历史实现见 commit `6b09f6d`）；代价是每个中文 webfont ≈100–250 KB。
 
 ---
 

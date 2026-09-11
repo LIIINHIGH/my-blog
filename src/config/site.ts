@@ -46,7 +46,7 @@ export const ABOUT = {
   /** 一句话身份 */
   role: '写代码的 · 写字的 · 玩插件的',
   /** 简介正文（支持 \n 换行） */
-  bio: '你好，我是谷天骁。「这人谁啊」是我的个人博客：记录工程实践、设计思考、随笔与读书笔记。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，得意黑/MiSans 自托管字体，四套配色主题可切换。',
+  bio: '你好，我是谷天骁。「这人谁啊」是我的个人博客：记录工程实践、设计思考、随笔与读书笔记。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，Fraunces / Inter 自托管字体，四套配色主题可切换。',
   /** 技术栈签名 */
   stack: [
     'Astro 7',

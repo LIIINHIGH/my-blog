@@ -10,28 +10,26 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node scripts/subset-fonts.mjs && astro build && pagefind --site dist",
+    "build": "node scripts/prepare-fonts.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
     "build:only": "astro build",
-    "fonts": "node scripts/subset-fonts.mjs"
+    "fonts": "node scripts/prepare-fonts.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.0.1",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.4",
-    "@fontpkg/mi-sans": "^4.3.0",
-    "@fontpkg/smiley-sans": "^2.0.4",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@tailwindcss/vite": "4.3.3",
     "astro": "7.3.2",
-    "misans": "^4.1.0",
     "tailwindcss": "4.3.3"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
     "pagefind": "^1.5.2",
-    "subset-font": "^2.7.0",
     "typescript": "6.0.3"
   }
 }

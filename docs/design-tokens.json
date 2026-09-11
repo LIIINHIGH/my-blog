@@ -11,10 +11,10 @@
 
   "structural": {
     "font": {
-      "display": "\"Smiley Sans\", \"MiSans\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
-      "sans": "\"MiSans\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans SC\", sans-serif",
+      "display": "\"Fraunces\", \"Noto Serif SC\", \"Songti SC\", serif",
+      "sans": "\"Inter\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
       "mono": "\"JetBrains Mono\", \"SFMono-Regular\", Consolas, monospace",
-      "note": "v2.4 人类裁决：得意黑标题 + MiSans 正文 + JetBrains Mono 代码；全部自托管并子集化（scripts/subset-fonts.mjs 构建期按站点实际用字生成 public/fonts/*.woff2），禁 Google Fonts 外链（SPEC §9.4）。旧 serif/sans 键（Fraunces/Inter）已废弃。"
+      "note": "v2.4.2 人类裁决：回到 v1 字体对（Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码）。Latin 三款自托管 latin 子集（@fontsource-variable/*，scripts/prepare-fonts.mjs 复制到 public/fonts/，合计 ≈152KB）；中文不设 webfont，走 v1 系统栈；禁 Google Fonts 外链（SPEC §9.4）。v2.4 的得意黑/MiSans 方案已弃用。"
     },
     "fontSize": {
       "display": "clamp(2.75rem, 7vw, 5.5rem)",

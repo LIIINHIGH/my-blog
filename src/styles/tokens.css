@@ -11,9 +11,10 @@
    §三 结构 Token（四套主题共用）
    =========================================================================== */
 :root {
-  /* ---- 字体（v2.4：得意黑 + MiSans + JetBrains Mono，全部自托管子集化，禁 Google Fonts 外链） ---- */
-  --font-display: 'Smiley Sans', 'MiSans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-sans: 'MiSans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  /* ---- 字体（v2.4.2 人类裁决：回到 v1 字体对 —— Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码）
+     Latin 三款自托管（public/fonts/*.woff2，latin 子集）；中文沿用 v1 系统栈，禁 Google Fonts 外链 ---- */
+  --font-display: 'Fraunces', 'Noto Serif SC', 'Songti SC', serif;
+  --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
   /* ---- 字号阶梯 ---- */
