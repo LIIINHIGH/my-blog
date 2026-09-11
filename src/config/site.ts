@@ -35,6 +35,32 @@ export const SITE: SiteConfig = {
   ],
 };
 
+/**
+ * 关于页内容（SPEC §7.4；TODO(Q9)：占位信息需人类提供真实值）
+ */
+export const ABOUT = {
+  /** 显示名（头像首字） */
+  name: 'TODO_SITE_AUTHOR',
+  /** 一句话身份 */
+  role: 'TODO：写点什么，比如「写代码的 / 写字的 / 玩插件的」',
+  /** 简介正文（支持 \n 换行） */
+  bio: 'TODO(Q9)：这里写你的自我介绍。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，四套配色主题可切换。',
+  /** 技术栈签名 */
+  stack: [
+    'Astro 7',
+    'Tailwind CSS v4',
+    'TypeScript',
+    'MDX',
+    'dsh · DeepSeek Harness',
+    'Pagefind',
+    'Cloudflare Pages',
+  ],
+  /** 头像渐变（缺省用主题色派生） */
+  avatarGradient: 'linear-gradient(135deg, var(--accent), var(--accent-3))',
+  /** 终端彩蛋 */
+  motd: '$ dsh whoami → TODO_SITE_AUTHOR',
+} as const;
+
 /** 分类体系（SPEC §12 Q14，待确认） */
 export const CATEGORIES = ['随笔', '工程', '设计', '读书'] as const;
 

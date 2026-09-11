@@ -1,0 +1,60 @@
+---
+import type { PostSummary } from '../types/content';
+
+interface Props {
+  post: PostSummary;
+  /** 是否显示分类（默认显示） */
+  showCategory?: boolean;
+}
+
+const { post, showCategory = true } = Astro.props;
+const fmt = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+---
+
+<div class="pmeta mono">
+  <time datetime={post.pubDate.toISOString()}>{fmt(post.pubDate)}</time>
+  {post.updatedDate && <span class="pm-upd">更新于 {fmt(post.updatedDate)}</span>}
+  <span>{post.minutes} min read</span>
+  {showCategory && (
+    <a class="pmeta-cat" href={`/categories/${encodeURIComponent(post.category)}/`}>{post.category}</a>
+  )}
+  {
+    post.tags.length > 0 && (
+      <span class="pm-tags">
+        {post.tags.map((t) => (
+          <a class="pill pill-muted" href={`/tags/${encodeURIComponent(t)}/`}>#{t}</a>
+        ))}
+      </span>
+    )
+  }
+</div>
+
+<style>
+  .pmeta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .pm-upd {
+    color: var(--text-secondary);
+  }
+  .pmeta-cat {
+    color: var(--accent);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .pmeta-cat:hover {
+    color: var(--accent-strong);
+  }
+  .pm-tags {
+    display: inline-flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .pm-tags .pill {
+    font-size: var(--fs-caption);
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import PostList from '../../components/PostList.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getByCategory, getCategoryCounts } from '../../lib/posts';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const counts = await getCategoryCounts();
+  return counts.map((c) => ({ params: { category: c.name }, props: { name: c.name } }));
+}
+
+const { name } = Astro.props;
+const posts = await getByCategory(name);
+---
+
+<BaseLayout
+  title={`分类 · ${name}`}
+  description={`${SITE.brand} 分类「${name}」下的全部文章（${posts.length} 篇）。`}
+  navKey="categories"
+>
+  <div class="wrap">
+    <p class="crumb mono"><a href="/categories/">分类</a> / <span>{name}</span></p>
+    <SectionHeading
+      index="02"
+      title={name}
+      en="Category Archive"
+      lead={`该分类下共 ${posts.length} 篇文章。`}
+    />
+    {
+      posts.length > 0 ? (
+        <PostList posts={posts} layout="list" />
+      ) : (
+        <EmptyState
+          title={`「${name}」还没有文章`}
+          body="这个分类已建好，等第一篇文章落位。"
+          backHref="/categories/"
+          backLabel="← 返回分类索引"
+        />
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .crumb {
+    margin: 0 0 var(--space-4);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .crumb a {
+    color: var(--accent);
+  }
+</style>

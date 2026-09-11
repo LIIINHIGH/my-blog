@@ -1,0 +1,103 @@
+---
+import type { TocHeading } from '../types/content';
+
+interface Props {
+  headings: TocHeading[];
+  minDepth?: number;
+  maxDepth?: number;
+}
+
+const { headings, minDepth = 2, maxDepth = 3 } = Astro.props;
+const list = headings.filter((h) => h.depth >= minDepth && h.depth <= maxDepth);
+---
+
+{
+  list.length > 0 && (
+    <nav class="toc" aria-label="目录">
+      <p class="toc-title mono">ON THIS PAGE</p>
+      <ul class="toc-list">
+        {list.map((h) => (
+          <li class="toc-li" style={`--tl:${h.depth - minDepth}`}>
+            <a href={`#${h.slug}`} data-toc-link class:list={['toc-a', `toc-d${h.depth}`]}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  // 滚动高亮：IntersectionObserver 取最靠上的可见标题
+  (() => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const ids = links.map((a) => a.getAttribute('href')?.slice(1)).filter(Boolean) as string[];
+    const heads = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const set = (el: HTMLAnchorElement, on: boolean) => {
+      el.classList.toggle('is-cur', on);
+      if (on) el.setAttribute('aria-current', 'location');
+      else el.removeAttribute('aria-current');
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .map((e) => e.target as HTMLElement);
+        if (!visible.length) return;
+        visible.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        const id = visible[0].id;
+        links.forEach((l) => set(l, l.getAttribute('href') === `#${id}`));
+      },
+      { rootMargin: '-18% 0px -72% 0px', threshold: 0 },
+    );
+    heads.forEach((h) => io.observe(h));
+  })();
+</script>
+
+<style>
+  .toc {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-5));
+    max-height: calc(100dvh - var(--nav-h) - var(--space-9));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .toc-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-caption);
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-left: var(--border-w) solid var(--border);
+  }
+  .toc-li {
+    margin: 0;
+  }
+  .toc-a {
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    border-left: var(--border-w-strong) solid transparent;
+    margin-left: calc(-1 * var(--border-w) - 1px);
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .toc-a:hover {
+    color: var(--text);
+  }
+  .toc-a.is-cur {
+    color: var(--accent-strong);
+    border-left-color: var(--accent);
+  }
+  .toc-d3 {
+    padding-left: calc(var(--space-3) + var(--space-3));
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getCategoryCounts, getPostSummaries } from '../../lib/posts';
+import { SITE } from '../../config/site';
+
+const counts = await getCategoryCounts();
+const all = await getPostSummaries();
+const max = Math.max(1, ...counts.map((c) => c.count));
+---
+
+<BaseLayout
+  title="分类"
+  description={`${SITE.brand} 的全部内容分类（共 ${counts.length} 个），点击进入分类归档。`}
+  navKey="categories"
+>
+  <div class="wrap">
+    <SectionHeading
+      index="02"
+      title="分类"
+      en="Categories"
+      lead={`共 ${counts.length} 个分类 · ${all.length} 篇文章。分类是「写什么」，标签是「写到哪」。`}
+    />
+
+    {counts.length > 0 ? (
+      <div class="cat-grid">
+        {counts.map((c) => (
+          <a
+            class:list={['card cat-card', { 'is-zero': c.count === 0 }]}
+            href={`/categories/${encodeURIComponent(c.name)}/`}
+            data-reveal
+          >
+            <span class="cat-name">{c.name}</span>
+            <span class="cat-count mono txt-grad">{String(c.count).padStart(2, '0')}</span>
+            <span class="cat-bar" aria-hidden="true" style={`--w:${Math.round((c.count / max) * 100)}%`}></span>
+            <span class="cat-go mono">{c.count > 0 ? '查看归档 →' : '暂无文章'}</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <EmptyState title="还没有分类" body="添加第一篇文章后，分类会自动出现。" />
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-3);
+  }
+  .cat-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--text);
+    position: relative;
+  }
+  .cat-card.is-zero {
+    opacity: 0.6;
+  }
+  .cat-name {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h2);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+  }
+  .cat-count {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: var(--fs-h3);
+  }
+  .cat-bar {
+    display: block;
+    height: 4px;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    overflow: hidden;
+    position: relative;
+  }
+  .cat-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w, 0%);
+    background-image: var(--grad-accent);
+    background-size: 220% 100%;
+  }
+  .cat-go {
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+</style>

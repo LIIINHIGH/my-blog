@@ -25,6 +25,11 @@ const { items, activeKey } = Astro.props;
           {it.label}
         </a>
       ))}
+      <button class="rail-link search-trigger" type="button" data-search-open aria-label="打开搜索（Ctrl / ⌘ + K）">
+        <span aria-hidden="true">⌕</span>
+        <span class="st-label">搜索</span>
+        <kbd class="st-kbd mono">⌘K</kbd>
+      </button>
     </nav>
     <ThemeSwitcher />
   </div>
@@ -100,6 +105,21 @@ const { items, activeKey } = Astro.props;
     color: var(--accent);
     background: var(--accent-soft);
     text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .search-trigger {
+    margin-left: var(--space-2);
+    gap: var(--space-2);
+    cursor: pointer;
+    border: 0;
+    font-family: var(--font-sans);
+  }
+  .st-kbd {
+    font-size: 10px;
+    color: var(--text-muted);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px 5px;
+    line-height: 1.4;
   }
   @media (max-width: 860px) {
     .links {

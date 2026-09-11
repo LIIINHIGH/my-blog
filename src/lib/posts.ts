@@ -4,6 +4,7 @@
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ArchiveGroup, PostSummary, TagWeight } from '../types/content';
+import { CATEGORIES, PAGE_SIZE } from '../config/site';
 
 type PostEntry = CollectionEntry<'posts'>;
 
@@ -94,4 +95,49 @@ export function estimateMinutes(body: string): number {
   const zhChars = (body.match(/[\u4e00-\u9fff]/g) ?? []).length;
   const words = (body.match(/[a-zA-Z0-9]+/g) ?? []).length;
   return Math.max(1, Math.ceil((zhChars + words) / 400));
+}
+
+/* ===========================================================================
+   阶段 5：列表 / 分类 / 标签 / 归档派生
+   =========================================================================== */
+
+export interface Page<T> {
+  items: T[];
+  /** 当前页（1 基） */
+  current: number;
+  totalPages: number;
+  totalItems: number;
+}
+
+/** 分页切片（纯函数；越界页返回空 items，由页面渲染空态） */
+export function paginate<T>(items: T[], page: number, size = PAGE_SIZE): Page<T> {
+  const totalPages = Math.max(1, Math.ceil(items.length / size));
+  const current = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
+  const start = (current - 1) * size;
+  return { items: items.slice(start, start + size), current, totalPages, totalItems: items.length };
+}
+
+/** 相邻文章：prev = 更早一篇，next = 更新一篇（列表为时间倒序） */
+export async function getAdjacentPosts(
+  slug: string,
+): Promise<{ prev?: PostSummary; next?: PostSummary }> {
+  const all = await getPostSummaries();
+  const i = all.findIndex((p) => p.slug === slug);
+  if (i === -1) return {};
+  return { prev: all[i + 1], next: all[i - 1] };
+}
+
+/** 分类计数：并集 = 预置分类 ∪ 实际出现的分类（预置的 0 篇分类也保留，用于空态页） */
+export async function getCategoryCounts(): Promise<{ name: string; count: number }[]> {
+  const all = await getPostSummaries();
+  const counts = new Map<string, number>(CATEGORIES.map((c) => [c, 0]));
+  for (const p of all) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
+}
+
+/** 标签加权（全站，供标签索引页与标签云使用） */
+export async function getTagWeights(): Promise<TagWeight[]> {
+  return weightTags(await getPostSummaries());
 }

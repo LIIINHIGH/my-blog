@@ -1,0 +1,365 @@
+---
+interface Props {
+  placeholder?: string;
+  /** 触发热键（默认 Ctrl / ⌘ + K） */
+  hotkey?: string;
+}
+
+const { placeholder = '搜索文章、标签、分类…', hotkey = 'K' } = Astro.props;
+---
+
+<div class="sm" id="search-modal" data-search-root hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel card card-lg" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-head">
+      <span class="sm-icon mono" aria-hidden="true">⌕</span>
+      <input
+        id="search-input"
+        class="sm-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={placeholder}
+        aria-label="搜索关键词"
+        aria-controls="search-results"
+      />
+      <button class="sm-esc mono" type="button" data-search-close aria-label="关闭搜索">ESC</button>
+    </div>
+
+    <div class="sm-body">
+      <p class="sm-hint mono" data-search-hint>
+        输入关键词开始搜索 · 索引由 Pagefind 构建期生成
+      </p>
+      <ul class="sm-list" id="search-results" role="listbox" aria-label="搜索结果" data-search-results></ul>
+    </div>
+
+    <div class="sm-foot mono">
+      <span>↑↓ 选择</span>
+      <span>Enter 打开</span>
+      <span>Ctrl / ⌘ + {hotkey} 唤出</span>
+      <span class="sm-brand">Pagefind · 中文分词</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Pagefind 站内搜索（自绘 UI，遵循设计系统 token；索引进 dist/pagefind 由 postbuild 生成）
+  (() => {
+    const w = window as unknown as {
+      __dshSearchBoundRoot?: Element | null;
+      __dshSearch?: { open: () => void };
+    };
+
+    function boot() {
+      const root = document.getElementById('search-modal');
+      if (!root) return;
+      // ClientRouter 导航后 DOM 会换成新根节点：同一根只绑一次，新根重新绑定
+      if (w.__dshSearchBoundRoot === root) return;
+      w.__dshSearchBoundRoot = root;
+      const input = document.getElementById('search-input') as HTMLInputElement | null;
+      const list = root.querySelector('[data-search-results]') as HTMLElement | null;
+      const hint = root.querySelector('[data-search-hint]') as HTMLElement | null;
+
+    type Hit = { url: string; title: string; excerpt: string; meta?: Record<string, string> };
+    type PF = {
+      init: () => Promise<void>;
+      search: (q: string) => Promise<{ results: { data: () => Promise<Hit> }[] }>;
+    };
+    let pf: PF | null = null;
+    let loading = false;
+    let hits: Hit[] = [];
+    let active = -1;
+    let seq = 0;
+
+    const setHint = (text: string, tone: 'muted' | 'warn' = 'muted') => {
+      if (!hint) return;
+      hint.textContent = text;
+      hint.dataset.tone = tone;
+      hint.hidden = false;
+    };
+
+    async function ensureIndex(): Promise<boolean> {
+      if (pf) return true;
+      if (loading) return false;
+      loading = true;
+      try {
+        const pfUrl = '/pagefind/pagefind.js';
+        const mod = (await import(/* @vite-ignore */ pfUrl)) as unknown as PF;
+        await mod.init();
+        pf = mod;
+        return true;
+      } catch {
+        setHint('开发模式无搜索索引：执行 npm run build（含 pagefind 索引）后于 preview/正式环境可用。', 'warn');
+        return false;
+      } finally {
+        loading = false;
+      }
+    }
+
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function render() {
+      if (!list) return;
+      if (!hits.length) {
+        list.innerHTML = '';
+        return;
+      }
+      list.innerHTML = hits
+        .map(
+          (h, i) =>
+            `<li class="sm-item${i === active ? ' is-active' : ''}" role="option" aria-selected="${i === active}">` +
+            `<a class="sm-link" href="${h.url}">` +
+            `<span class="sm-title">${escapeHtml(h.title)}</span>` +
+            `<span class="sm-excerpt">${h.excerpt}</span>` +
+            (h.meta?.date ? `<span class="sm-meta mono">${escapeHtml(h.meta.date)}</span>` : '') +
+            `</a></li>`,
+        )
+        .join('');
+      const cur = list.querySelector('.sm-item.is-active');
+      if (cur) cur.scrollIntoView({ block: 'nearest' });
+    }
+
+    async function run(q: string) {
+      const query = q.trim();
+      if (!query) {
+        hits = [];
+        active = -1;
+        render();
+        setHint('输入关键词开始搜索 · 索引由 Pagefind 构建期生成');
+        return;
+      }
+      if (!(await ensureIndex()) || !pf) return;
+      const my = ++seq;
+      setHint('搜索中…');
+      const found = await pf.search(query);
+      if (my !== seq) return;
+      const data = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+      hits = data.map((d) => ({
+        url: d.url,
+        title: d.meta?.title || d.url,
+        excerpt: d.excerpt ?? '',
+        meta: d.meta,
+      }));
+      active = hits.length ? 0 : -1;
+      render();
+      setHint(hits.length ? `命中 ${found.results.length} 条` : `没有找到「${query}」相关文章`, hits.length ? 'muted' : 'warn');
+    }
+
+    function open() {
+      root!.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      window.setTimeout(() => input?.focus(), 20);
+      if (!input?.value) setHint('输入关键词开始搜索 · 索引由 Pagefind 构建期生成');
+    }
+    function close() {
+      root!.hidden = true;
+      document.documentElement.style.overflow = '';
+    }
+    w.__dshSearch = { open };
+
+    document.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement | null;
+      if (!t || !t.closest) return;
+      if (t.closest('[data-search-open]')) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (t.closest('[data-search-close]')) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isHotkey = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+      if (isHotkey) {
+        e.preventDefault();
+        root!.hidden ? open() : close();
+        return;
+      }
+      if (root!.hidden) return;
+      if (e.key === 'Escape') {
+        close();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!hits.length) return;
+        e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+        render();
+        return;
+      }
+      if (e.key === 'Enter' && active >= 0 && hits[active]) {
+        e.preventDefault();
+        window.location.href = hits[active].url;
+      }
+    });
+
+    let debounce = 0;
+    input?.addEventListener('input', () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => run(input.value), 160);
+    });
+    }
+
+    // 首次装载 + ClientRouter 导航后重新绑定（新根节点）
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+    document.addEventListener('astro:page-load', boot);
+  })();
+</script>
+
+<style>
+  .sm[hidden] {
+    display: none;
+  }
+  .sm {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(var(--space-5), 12vh, 140px) var(--space-4) var(--space-5);
+  }
+  .sm-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg-deep) 78%, transparent);
+    backdrop-filter: blur(6px);
+    animation: sm-fade var(--dur-base) var(--ease-out);
+  }
+  .sm-panel {
+    position: relative;
+    width: min(680px, 100%);
+    max-height: min(72dvh, 620px);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    box-shadow: var(--shadow-glass), var(--glow-strong);
+    animation: sm-in var(--dur-base) var(--ease-out);
+  }
+  .sm-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: var(--border-w-strong) solid transparent;
+    background-image: linear-gradient(transparent, transparent) padding-box,
+      var(--grad-card) border-box;
+  }
+  .sm-icon {
+    color: var(--accent);
+    font-size: var(--fs-body-lg);
+  }
+  .sm-input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body-lg);
+  }
+  .sm-input::placeholder {
+    color: var(--text-muted);
+  }
+  .sm-esc {
+    flex-shrink: 0;
+    background: var(--surface-raised);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .sm-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-4) var(--space-3);
+  }
+  .sm-hint {
+    margin: 0 var(--space-3) var(--space-3);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .sm-hint[data-tone='warn'] {
+    color: var(--warning);
+  }
+  .sm-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .sm-item {
+    border-radius: var(--radius-sm);
+  }
+  .sm-item.is-active {
+    background: var(--accent-soft);
+  }
+  .sm-link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3);
+  }
+  .sm-title {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-body);
+    color: var(--text);
+  }
+  .sm-excerpt {
+    grid-column: 1 / -1;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .sm-excerpt :global(mark) {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .sm-meta {
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .sm-foot {
+    display: flex;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    border-top: var(--border-w) solid var(--border);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .sm-brand {
+    margin-left: auto;
+    color: var(--accent);
+  }
+  @keyframes sm-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sm-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.985);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sm-backdrop,
+    .sm-panel {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import PostList from '../../components/PostList.astro';
+import Pagination from '../../components/Pagination.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getPostSummaries, paginate } from '../../lib/posts';
+import { PAGE_SIZE, SITE } from '../../config/site';
+
+const all = await getPostSummaries();
+const page = paginate(all, 1, PAGE_SIZE);
+---
+
+<BaseLayout
+  title="全部文章"
+  description={`${SITE.brand} 的全部文章（共 ${page.totalItems} 篇），按发布时间倒序。`}
+  navKey="posts"
+>
+  <div class="wrap">
+    <SectionHeading index="01" title="全部文章" en="All Posts" lead={`共 ${page.totalItems} 篇 · 每页 ${PAGE_SIZE} 篇，时间倒序`} />
+    {page.items.length > 0 ? (
+      <>
+        <PostList posts={page.items} layout="list" />
+        <Pagination current={1} total={page.totalPages} basePath="/posts/" />
+      </>
+    ) : (
+      <EmptyState title="还没有文章" body="第一篇文章写好后会出现在这里。" />
+    )}
+  </div>
+</BaseLayout>

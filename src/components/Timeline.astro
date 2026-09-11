@@ -1,0 +1,154 @@
+---
+import type { ArchiveGroup } from '../types/content';
+
+interface Props {
+  groups: ArchiveGroup[];
+}
+
+const { groups } = Astro.props;
+const MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = groups.reduce((s, g) => s + g.months.reduce((t, m) => t + m.posts.length, 0), 0);
+---
+
+<div class="tl-wrap" data-reveal>
+  <p class="tl-total mono">共 {total} 篇 · {groups.length} 个年份</p>
+
+  {groups.map((g) => (
+    <section class="tl-year" id={`y${g.year}`}>
+      <h2 class="tl-y txt-grad">{g.year}</h2>
+      <div class="tl-body">
+        {g.months.map((m) => (
+          <div class="tl-month">
+            <p class="tl-m mono" id={`y${g.year}m${pad(m.month)}`}>
+              {MONTHS[m.month - 1]}
+              <span class="tl-c">{m.posts.length}</span>
+            </p>
+            <ul class="tl-list">
+              {m.posts.map((p) => (
+                <li class="tl-item">
+                  <time class="tl-d mono" datetime={p.pubDate.toISOString()}>
+                    {pad(p.pubDate.getMonth() + 1)}-{pad(p.pubDate.getDate())}
+                  </time>
+                  <a class="tl-t" href={`/posts/${p.slug}/`}>{p.title}</a>
+                  <a class="tl-cat mono" href={`/categories/${encodeURIComponent(p.category)}/`}>{p.category}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .tl-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .tl-total {
+    margin: 0;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .tl-year {
+    display: grid;
+    grid-template-columns: 148px 1fr;
+    gap: var(--space-5);
+    align-items: start;
+    padding-top: var(--space-4);
+    border-top: var(--border-w-strong) solid transparent;
+    background-image: var(--grad-accent);
+    background-size: 220% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+  }
+  .tl-y {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-numeral);
+    line-height: 0.9;
+    letter-spacing: var(--tracking-mega);
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-5));
+  }
+  .tl-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .tl-m {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-caption);
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+  }
+  .tl-c {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .tl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tl-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: var(--border-w) solid var(--border);
+  }
+  .tl-d {
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .tl-t {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: var(--fs-body);
+    color: var(--text);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .tl-t:hover {
+    color: var(--accent-strong);
+  }
+  .tl-cat {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .tl-cat:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 720px) {
+    .tl-year {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+    .tl-y {
+      position: static;
+    }
+    .tl-cat {
+      display: none;
+    }
+  }
+</style>

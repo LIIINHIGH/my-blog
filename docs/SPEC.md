@@ -47,6 +47,7 @@
 | v2.0 | 2026-09-10 | **按《博客设计系统与配色主题参考.md》重构设计系统（人类提供新规范输入）**：唯一风格「暗色编辑风 Editorial Glass」+ 10 条风格铁律（§2）；结构 token + **四套配色主题**（琥珀暮色默认 / 玄青 / 月白纸感 / 午夜霓虹，§3）；导航改**顶部玻璃栏**（替代左侧栏，单一来源）；卡片布局统一为 **Bento 不对称网格**；新增全站统一**噪点层**（SVG feTurbulence，3%）；动效收敛为三类（滚动显现 / 页面过渡 / hover 微交互）+ Hero 逐字显现。**冲突裁决**：v1.1 的 punch 强调色、环境光球（漂浮动画）、彩色投影违反新铁律 5/6/7，全部移除；「更大胆」由 `--fs-display`（clamp 2.75–5.5rem）超大标题与四套主题承担。期间交付：`astro check` 0/0/0、build 零错误 |
 | v2.1 | 2026-09-10 | **大胆加码（人类裁决，推翻 v2.0 克制铁律 5/6/7）**：用户明示「最大胆，不要听克制铁律，但保证风格统一不杂糅」。新增 §2.5 大胆装置清单（渐变扫光 / 环境光球 / 渐变描边+光晕 / 超大排印 / 跑马灯 / 色块封面 / 强玻璃 / 强显现）；四套主题逐项实现同一装置；`--fs-mega` `clamp(3.4rem,11vw,8.5rem)`、每主题派生第三强调色 `--accent-3` 与渐变/光晕/环境光 token。统一性铁律（1/2/3/4/8/9/10）不因加码而破。`astro check` 0/0/0、build 零错误 |
 | v2.2 | 2026-09-10 | **四套主题换色（人类评审：原配色「土」，要求高级配色，可有激进可安静）**：调研后按「低彩度带温度中性底 + 单一高彩度焦点 + 相邻色相渐变」重做四套——墨金 Noir Brass（安静·暖·默认）、蓝染 Indigo Sumi（安静·冷）、纸与朱 Paper Vermilion（安静·亮）、酸柠电紫 Violet Acid（激进·冷）；废弃全光谱互补（琥珀+青+品红 / 紫+粉+青）与高饱和三连发。key 同步重命名（旧 key 由首屏脚本自动回退默认）。`astro check` 0/0/0、build 零错误 |
+| v2.3 | 2026-09-10 | **阶段 5 内容系统全量路由完成**：`/posts/`（列表·分页）+ `/posts/page/[n]`、文章页升级（PostMeta + TOC 岛屿滚动高亮 + PostNav 上下篇 + 双栏阅读布局）、`/categories/`（含计数索引）+ `/categories/[name]`、`/tags/`（加权云）+ `/tags/[name]`、`/archive/`（年→月时间线）、`/about/`（OS 窗口卡片）、**Pagefind 站内搜索**（Ctrl/Cmd+K，自绘 UI）。**裁决**：弃用 `@pagefind/default-ui`（第三方 CSS 违反铁律 10 与 token-only 纪律），改为自绘 UI 调 Pagefind JS API；build 脚本 = `astro build && pagefind --site dist`。19 页零错误，pagefind 索引 589 词（含中文片段） |
 
 ---
 
@@ -400,8 +401,10 @@ BaseLayout
 | `CopyButton` | 4 | 岛屿：`client:visible`，代码块复制 |
 | `PostMeta` | 5 | 日期 / 更新日 / 阅读时长 / 分类 / 标签 |
 | `Pagination` | 5 | 上一页 / 页码 / 下一页 |
+| `PostNav` | 5 | 文章页上/下篇导航卡片 |
 | `Timeline` | 5 | 归档时间线（年 → 月） |
-| `SearchModal` | 6 | 岛屿：`client:idle`，Pagefind UI，Ctrl/Cmd+K |
+| `EmptyState` | 5 | 空态：文案 + 返回入口（分类/标签/列表/归档共用） |
+| `SearchModal` | 5 | 自绘 UI 调 Pagefind JS API（弃 `@pagefind/default-ui`，token-only；Ctrl/Cmd+K） |
 | `Giscus` | 6 | 岛屿：`client:visible`，滚动到评论区才加载 |
 | `Analytics` | 6 | Umami 脚本（`defer`，非阻塞） |
 | `Footer` | 3 | RSS 入口 + 版权 + 签名（`--bg-deep`） |
@@ -607,9 +610,9 @@ Giscus 评论（client:visible）
 ### 9.1 Pagefind 搜索
 
 - 构建钩子：`astro build` 后执行 `pagefind --site dist`（`package.json` 的 `build` 脚本串联）。
-- UI：`@pagefind/default-ui` 的 `PagefindUI`，包在 `SearchModal` 岛屿内；弹层挂载时才 `import()`。
+- UI（v2.3 裁决）：**自绘 UI**（`SearchModal` 组件，token-only），动态 `import('/pagefind/pagefind.js')` 调 Pagefind JS API；**弃用 `@pagefind/default-ui`**——第三方 CSS 违反铁律 10（组件单一来源）与 token-only 纪律。触发：导航「⌕ 搜索」按钮 + `Ctrl/Cmd+K`；↑↓ 选择、Enter 打开、Esc 关闭。
 - 索引：仅索引正文与标题；`data-pagefind-ignore` 标记导航/页脚/评论区。
-- 中文：`pagefind` 自带 WASM 分词，需在构建后验证中文命中（DoD 项）。
+- 中文：`pagefind` 自带 WASM 分词（zh-cn 无词干化，命中不受影响），构建后验证中文片段入索引（DoD 项，已验证）。
 
 ### 9.2 Giscus 评论（鉴权说明）
 
@@ -837,4 +840,4 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 ---
 
-**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ **阶段 3 完成 + 设计系统 v2.0 重构 + v2.1 大胆加码 + v2.2 四主题换色落地**（装置清单 8 项；四主题同构：墨金/蓝染/纸与朱/酸柠电紫；`astro check` 0/0/0、build 零错误）→ **阶段 4 动效就绪**（ClientRouter 页面过渡、data-reveal 强显现、Hero 逐字显现、无限循环装置、reduced-motion 降级）→ 待人类评审首页后进入阶段 5（内容系统全量路由）。
+**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ 阶段 3 完成 + 设计系统 v2.0/v2.1/v2.2 落地（8 项装置 + 四主题：墨金/蓝染/纸与朱/酸柠电紫）→ 阶段 4 动效就绪（ClientRouter、强显现、逐字显现、无限循环装置、reduced-motion 降级）→ **阶段 5 内容系统全量路由完成**（列表/分页/文章详情 TOC+PostNav/分类/标签/归档/关于 + Pagefind 搜索；19 页零错误，`astro check` 0/0/0，pagefind 589 词含中文）→ 待人类评审后进入阶段 6（集成：RSS→SEO→评论→分析→字体→搜索打磨）。

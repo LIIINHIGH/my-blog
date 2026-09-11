@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import TagCloud from '../../components/TagCloud.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getTagWeights } from '../../lib/posts';
+import { SITE } from '../../config/site';
+
+const tags = await getTagWeights();
+const total = tags.reduce((s, t) => s + t.count, 0);
+---
+
+<BaseLayout
+  title="标签"
+  description={`${SITE.brand} 的全部标签（${tags.length} 个），字号越大表示文章越多。`}
+  navKey="tags"
+>
+  <div class="wrap">
+    <SectionHeading
+      index="03"
+      title="标签"
+      en="Tags"
+      lead={`共 ${tags.length} 个标签 · 累计 ${total} 次标注。字号随文章数加权（1–5 级）。`}
+    />
+    {
+      tags.length > 0 ? (
+        <TagCloud tags={tags} />
+      ) : (
+        <EmptyState title="还没有标签" body="给文章打上标签后，这里会长出云朵。" />
+      )
+    }
+  </div>
+</BaseLayout>

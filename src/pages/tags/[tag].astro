@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import PostList from '../../components/PostList.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getByTag, getTagWeights } from '../../lib/posts';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const tags = await getTagWeights();
+  return tags.map((t) => ({ params: { tag: t.name }, props: { name: t.name } }));
+}
+
+const { name } = Astro.props;
+const posts = await getByTag(name);
+---
+
+<BaseLayout
+  title={`标签 · ${name}`}
+  description={`${SITE.brand} 打上标签「${name}」的全部文章（${posts.length} 篇）。`}
+  navKey="tags"
+>
+  <div class="wrap">
+    <p class="crumb mono"><a href="/tags/">标签</a> / <span>#{name}</span></p>
+    <SectionHeading
+      index="03"
+      title={`#${name}`}
+      en="Tag Archive"
+      lead={`打上这个标签的文章共 ${posts.length} 篇。`}
+    />
+    {
+      posts.length > 0 ? (
+        <PostList posts={posts} layout="list" />
+      ) : (
+        <EmptyState
+          title={`「${name}」还没有文章`}
+          body="这个标签先挂着，等文章落位。"
+          backHref="/tags/"
+          backLabel="← 返回标签云"
+        />
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .crumb {
+    margin: 0 0 var(--space-4);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .crumb a {
+    color: var(--accent);
+  }
+</style>

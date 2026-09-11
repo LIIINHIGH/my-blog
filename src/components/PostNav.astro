@@ -1,0 +1,94 @@
+---
+import type { PostSummary } from '../types/content';
+
+interface Props {
+  prev?: PostSummary;
+  next?: PostSummary;
+}
+
+const { prev, next } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN');
+---
+
+<nav class="postnav" aria-label="上一篇 / 下一篇">
+  {prev ? (
+    <a class="pn-card" href={`/posts/${prev.slug}/`} data-reveal>
+      <span class="pn-dir mono">← 上一篇</span>
+      <span class="pn-title">{prev.title}</span>
+      <time class="pn-date mono" datetime={prev.pubDate.toISOString()}>{fmt(prev.pubDate)}</time>
+    </a>
+  ) : (
+    <span class="pn-card is-empty" aria-hidden="true">
+      <span class="pn-dir mono">← 没有更早的了</span>
+    </span>
+  )}
+
+  {next ? (
+    <a class="pn-card pn-next" href={`/posts/${next.slug}/`} data-reveal>
+      <span class="pn-dir mono">下一篇 →</span>
+      <span class="pn-title">{next.title}</span>
+      <time class="pn-date mono" datetime={next.pubDate.toISOString()}>{fmt(next.pubDate)}</time>
+    </a>
+  ) : (
+    <span class="pn-card pn-next is-empty" aria-hidden="true">
+      <span class="pn-dir mono">已经是最后一篇 →</span>
+    </span>
+  )}
+</nav>
+
+<style>
+  .postnav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+  .pn-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-w) solid transparent;
+    border-radius: var(--radius-md);
+    background: linear-gradient(var(--surface), var(--surface)) padding-box,
+      var(--grad-card) border-box;
+    box-shadow: var(--shadow-glass), var(--glow-soft);
+    transition: box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  }
+  .pn-card:hover {
+    box-shadow: var(--shadow-glass), var(--glow-strong);
+    transform: translateY(-2px);
+  }
+  .pn-next {
+    text-align: right;
+  }
+  .pn-dir {
+    font-size: var(--fs-caption);
+    color: var(--accent);
+  }
+  .pn-title {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h3);
+    line-height: 1.3;
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+  }
+  .pn-date {
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .pn-card.is-empty {
+    opacity: 0.35;
+    pointer-events: none;
+    justify-content: flex-start;
+  }
+  @media (max-width: 640px) {
+    .postnav {
+      grid-template-columns: 1fr;
+    }
+    .pn-next {
+      text-align: left;
+    }
+  }
+</style>

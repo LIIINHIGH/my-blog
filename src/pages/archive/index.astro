@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import Timeline from '../../components/Timeline.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getPostSummaries, groupByYearMonth } from '../../lib/posts';
+import { SITE } from '../../config/site';
+
+const all = await getPostSummaries();
+const groups = groupByYearMonth(all);
+---
+
+<BaseLayout
+  title="归档"
+  description={`${SITE.brand} 全部文章的时间线归档（${all.length} 篇）。`}
+  navKey="archive"
+>
+  <div class="wrap">
+    <SectionHeading
+      index="04"
+      title="归档"
+      en="Archive"
+      lead="按年 → 月的时间线归档，年份为锚点。"
+    />
+    {
+      groups.length > 0 ? (
+        <Timeline groups={groups} />
+      ) : (
+        <EmptyState title="归档还是空的" body="文章写起来，时间线会自己长出来。" />
+      )
+    }
+  </div>
+</BaseLayout>

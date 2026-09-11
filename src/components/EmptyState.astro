@@ -1,0 +1,48 @@
+---
+interface Props {
+  title: string;
+  body?: string;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const { title, body, backHref = '/', backLabel = '返回首页' } = Astro.props;
+---
+
+<div class="empty card" data-reveal>
+  <span class="empty-glyph mono" aria-hidden="true">∅</span>
+  <h2 class="empty-title">{title}</h2>
+  {body && <p class="empty-body">{body}</p>}
+  <a class="btn btn-secondary" href={backHref}>{backLabel}</a>
+</div>
+
+<style>
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    text-align: center;
+    padding-block: var(--space-8);
+  }
+  .empty-glyph {
+    font-size: var(--fs-numeral);
+    line-height: 1;
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+  .empty-title {
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: var(--fs-h2);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+    margin: 0;
+  }
+  .empty-body {
+    margin: 0;
+    max-width: 42ch;
+    color: var(--text-secondary);
+    font-size: var(--fs-small);
+  }
+</style>

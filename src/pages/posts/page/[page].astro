@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import PostList from '../../../components/PostList.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { getPostSummaries, paginate } from '../../../lib/posts';
+import { PAGE_SIZE, SITE } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const all = await getPostSummaries();
+  const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const n = i + 2; // 第 1 页由 /posts/ 承担
+    return {
+      params: { page: String(n) },
+      props: { page: paginate(all, n, PAGE_SIZE) },
+    };
+  });
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout
+  title={`全部文章 · 第 ${page.current} 页`}
+  description={`${SITE.brand} 文章列表第 ${page.current} 页，共 ${page.totalPages} 页。`}
+  navKey="posts"
+>
+  <div class="wrap">
+    <SectionHeading
+      index="01"
+      title="全部文章"
+      en={`All Posts · Page ${page.current}/${page.totalPages}`}
+      lead={`共 ${page.totalItems} 篇 · 每页 ${PAGE_SIZE} 篇，时间倒序`}
+    />
+    <PostList posts={page.items} layout="list" />
+    <Pagination current={page.current} total={page.totalPages} basePath="/posts/" />
+  </div>
+</BaseLayout>

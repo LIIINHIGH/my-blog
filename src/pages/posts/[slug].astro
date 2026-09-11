@@ -1,7 +1,10 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { toSummary } from '../../lib/posts';
+import PostMeta from '../../components/PostMeta.astro';
+import TOC from '../../components/TOC.astro';
+import PostNav from '../../components/PostNav.astro';
+import { toSummary, getAdjacentPosts } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) =>
@@ -16,47 +19,40 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const summary = toSummary(post);
 const { Content, headings } = await render(post);
-const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+const tocHeadings = headings
+  .filter((h) => h.depth >= 2 && h.depth <= 3)
+  .map((h) => ({ depth: h.depth, slug: h.slug, text: h.text }));
+const { prev, next } = await getAdjacentPosts(summary.slug);
 ---
 
 <BaseLayout title={summary.title} description={summary.description} ogType="article">
   <div class="wrap post-wrap">
     <article class="post">
       <header class="post-head">
-        <p class="crumb mono"><a href="/">首页</a> / <span>{summary.category}</span></p>
-        <div class="post-meta mono">
-          <time datetime={summary.pubDate.toISOString()}>{fmt(summary.pubDate)}</time>
-          {summary.updatedDate && <span>更新于 {fmt(summary.updatedDate)}</span>}
-          <span>{summary.minutes} min read</span>
-        </div>
+        <p class="crumb mono">
+          <a href="/">首页</a> / <a href="/categories/">分类</a> /{' '}
+          <a href={`/categories/${encodeURIComponent(summary.category)}/`}>{summary.category}</a>
+        </p>
         <h1>{summary.title}</h1>
         <hr class="rule-grad post-rule" />
         <p class="post-lead">{summary.description}</p>
-        <div class="post-tags">
-          {summary.tags.map((t) => <span class="pill pill-muted mono">{t}</span>)}
-        </div>
+        <PostMeta post={summary} />
       </header>
 
-      <div class="prose">
-        <Content />
+      <div class="post-layout">
+        <div class="post-main">
+          <div class="prose">
+            <Content />
+          </div>
+        </div>
+        <aside class="post-side" aria-label="目录">
+          <TOC headings={tocHeadings} client:idle />
+        </aside>
       </div>
 
-      <!-- 阶段 5 由 PostNav 组件替换；阶段 5 增加 TOC，阶段 6 增加 Giscus -->
-      <nav class="post-foot mono" aria-label="文章导航">
-        <span class="dim">上一篇 / 下一篇 · 阶段 5 实现</span>
-        <a href="/">← 返回首页</a>
-      </nav>
+      <PostNav prev={prev} next={next} />
 
-      {headings.length > 0 && (
-        <details class="toc-debug mono">
-          <summary>本文标题结构（{headings.length}）· 阶段 5 由 TOC 岛屿接管</summary>
-          <ul>
-            {headings.filter((h) => h.depth <= 3).map((h) => (
-              <li>{h.depth} · {h.text}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <!-- 阶段 6 在此插入 Giscus（client:visible） -->
     </article>
   </div>
 </BaseLayout>
@@ -74,14 +70,11 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
     margin: 0 0 var(--space-3);
   }
   .crumb a {
-    border-bottom: none;
+    color: var(--accent);
+    transition: color var(--dur-fast) var(--ease-out);
   }
-  .post-meta {
-    display: flex;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-    font-size: var(--fs-caption);
-    color: var(--text-muted);
+  .crumb a:hover {
+    color: var(--accent-strong);
   }
   h1 {
     font-family: var(--font-serif);
@@ -90,7 +83,7 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-tight);
     text-wrap: balance;
-    margin: var(--space-3) 0 0;
+    margin: 0;
   }
   .post-rule {
     width: min(240px, 40%);
@@ -102,34 +95,32 @@ const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month:
     font-size: var(--fs-body-lg);
     max-width: 60ch;
   }
-  .post-tags {
-    margin-top: var(--space-4);
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
+  /* 双栏：正文（68ch 阅读栏）+ 悬浮 TOC */
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    gap: var(--space-7);
+    align-items: start;
   }
-  .post-foot {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-top: var(--space-8);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border);
-    font-size: var(--fs-small);
+  .post-main {
+    min-width: 0;
   }
-  .dim {
-    color: var(--text-muted);
+  .post-side {
+    min-width: 0;
   }
-  .toc-debug {
-    margin-top: var(--space-5);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--fs-caption);
-    color: var(--text-muted);
-  }
-  .toc-debug ul {
-    margin: var(--space-2) 0 0;
-    padding-left: 1.2em;
+  @media (max-width: 980px) {
+    .post-layout {
+      grid-template-columns: 1fr;
+    }
+    .post-side {
+      order: 2;
+    }
+    .post-side :global(.toc) {
+      position: static;
+      max-height: none;
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+    }
   }
 </style>

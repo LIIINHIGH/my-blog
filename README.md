@@ -34,9 +34,10 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 
 ## 当前状态与下一步
 
-- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.1 大胆加码落地；阶段 4 动效就绪（`astro check` 0/0/0、build 零错误）
-- 评审首页（四套主题都可切换看看）→ 阶段 5（内容系统全量路由：文章列表/分页/分类/标签/归档/关于 + TOC + Pagefind）
-- 待人类提供（阶段 6 前）：站点名/作者/域名、社交真实账号（`src/config/site.ts`）、Giscus 仓库
+- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；**阶段 5 内容系统全量路由完成**（`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引 589 词）
+- 内容路由：`/posts/`（分页列表）· `/posts/[slug]`（TOC 滚动高亮 + 上/下篇 + 双栏阅读）· `/categories/` · `/tags/` · `/archive/`（年→月时间线）· `/about/`（OS 窗口卡片）· **搜索**（导航 ⌕ 按钮或 `Ctrl/Cmd+K`；索引在构建产物中，`npm run build` 后 `npm run preview` 可用）
+- 评审阶段 5 全站 → 阶段 6（RSS → SEO → Giscus 评论 → Umami 分析 → 字体）
+- 待人类提供（阶段 6 前）：站点名/作者/域名（`src/config/site.ts`）、社交真实账号、Giscus 仓库、Umami ID
 
 ## 本机环境事实（实测）
 
