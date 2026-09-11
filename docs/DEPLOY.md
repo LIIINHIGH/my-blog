@@ -3,16 +3,35 @@
 > 目标：**写文件 → push → 上线** 全自动，零人工步骤（DoD-5）。
 > 构建产物：`dist/`（含 `pagefind/` 站内搜索索引、`sitemap-index.xml`、`rss.xml`、`robots.txt`）。
 
-## 0. 一次性准备
+## 0. 一次性准备（仓库侧已由 dsh 完成，只剩 push）
+
+**已完成（本地）**：
 
 ```powershell
-# 在项目根目录（blog/）初始化并关联你已建好的仓库
-git remote add origin https://github.com/LIIINHIGH/my-blog.git
-git branch -M main
+origin  →  https://github.com/LIIINHIGH/my-blog.git    # 已配置
+分支    →  main                                        # 已由 master 改名
+提交    →  15 个（阶段 1–7 全部工作），67 个跟踪文件，约 600 KB
+工作区  →  干净（git fsck 无异常）
+```
+
+**你只需要执行这一条**（在**你自己的终端**里跑，不是在 dsh 会话内 —— dsh 所在沙箱访问不到 github.com）：
+
+```powershell
+cd D:\DSH\mission3web\blog
 git push -u origin main
 ```
 
+- 首次 push 会弹出 **Git for Windows 凭证窗口**（或浏览器授权），登录你的 GitHub 账号即可；凭据会存进 Windows 凭据管理器，之后 push 无需再登录。
+- 若仓库创建时带了 `README.md` / `LICENSE`，push 会被拒（non-fast-forward），按提示二选一：
+  ```powershell
+  git pull --rebase origin main   # 先合并远端初始提交，再 git push -u origin main
+  # 或者：删掉 GitHub 上那个初始化 README（Settings 里不禁用，直接在网页删除文件即可）后再 push
+  ```
+
+**不想用命令行**：安装 [GitHub Desktop](https://desktop.github.com) → `File → Add local repository` → 选 `D:\DSH\mission3web\blog` → 点 **Publish branch**（选 Public）。
+
 > 仓库需为 **Public** 且已开启 **Discussions**（Giscus 依赖，Q10 已完成）。
+> push 成功后从第 1 节继续（Cloudflare Pages 连接仓库）。
 
 ## 1. 连接 Cloudflare Pages（推荐：Git 集成）
 
