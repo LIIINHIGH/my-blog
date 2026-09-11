@@ -1,6 +1,7 @@
 ---
 import type { NavItem } from '../types/content';
 import ThemeSwitcher from './ThemeSwitcher.astro';
+import { SITE } from '../config/site';
 
 interface Props {
   items: NavItem[];
@@ -13,7 +14,7 @@ const { items, activeKey } = Astro.props;
 <header class="glass-bar site-nav" transition:persist="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="/" aria-label="回到首页">
-      <span class="brand-mark">dsh × Blog</span>
+      <span class="brand-mark">{SITE.brand}</span>
     </a>
     <nav class="links" aria-label="主导航">
       {items.map((it) => (
@@ -52,7 +53,7 @@ const { items, activeKey } = Astro.props;
   .brand {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-weight: 800;
     font-size: 1.05rem;
     letter-spacing: var(--tracking-tight);

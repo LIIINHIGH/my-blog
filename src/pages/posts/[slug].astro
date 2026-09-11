@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostMeta from '../../components/PostMeta.astro';
 import TOC from '../../components/TOC.astro';
 import PostNav from '../../components/PostNav.astro';
+import Giscus from '../../components/Giscus.astro';
 import { toSummary, getAdjacentPosts } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -52,7 +53,7 @@ const { prev, next } = await getAdjacentPosts(summary.slug);
 
       <PostNav prev={prev} next={next} />
 
-      <!-- 阶段 6 在此插入 Giscus（client:visible） -->
+      <Giscus />
     </article>
   </div>
 </BaseLayout>
@@ -77,7 +78,7 @@ const { prev, next } = await getAdjacentPosts(summary.slug);
     color: var(--accent-strong);
   }
   h1 {
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-weight: 800;
     font-size: var(--fs-h1);
     line-height: var(--leading-heading);

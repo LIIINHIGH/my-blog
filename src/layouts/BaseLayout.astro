@@ -37,10 +37,38 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     <title>{pageTitle}</title>
+    <link rel="canonical" href={`${SITE.url}${Astro.url.pathname}`} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE.url}${Astro.url.pathname}`} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content={SITE.lang} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: SITE.title,
+            url: SITE.url,
+            description: SITE.description,
+            inLanguage: SITE.lang,
+          },
+          {
+            '@type': 'Person',
+            name: SITE.author,
+            url: `${SITE.url}/about/`,
+          },
+        ],
+      })}
+    ></script>
     <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→墨金，亮→纸与朱） -->
     <script is:inline>
       (function () {

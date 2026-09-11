@@ -1,4 +1,6 @@
 ---
+import { SITE } from '../config/site';
+
 interface Props {
   since: number;
   icp?: string;
@@ -11,15 +13,15 @@ const year = new Date().getFullYear();
 <footer class="site-foot">
   <div class="wrap foot-inner">
     <div class="foot-brand">
-      <span class="fb-mark">dsh × Blog</span>
+      <span class="fb-mark">{SITE.brand}</span>
       <p class="fb-slogan">一切皆插件 · 构建于 dsh</p>
     </div>
     <nav class="foot-links" aria-label="页脚链接">
-      <span class="fl-note">RSS · 阶段 6</span>
-      <span class="fl-note">GitHub · 待提供</span>
+      <a class="fl-note" href="/rss.xml">RSS</a>
+      <a class="fl-note" href="https://github.com/LIIINHIGH/my-blog" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <p class="foot-copy mono">
-      © {since}{year > since ? `–${year}` : ''} · {icp ? `${icp} · ` : ''}DeepSeek Harness
+      © {since}{year > since ? `–${year}` : ''} · {icp ? `${icp} · ` : ''}{SITE.author} · DeepSeek Harness
     </p>
   </div>
 </footer>
@@ -46,7 +48,7 @@ const year = new Date().getFullYear();
     gap: var(--space-1);
   }
   .fb-mark {
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-weight: 800;
     font-size: var(--fs-h2);
     letter-spacing: var(--tracking-mega);

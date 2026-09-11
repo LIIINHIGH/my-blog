@@ -1,11 +1,13 @@
 /**
- * 站点元信息 · 单一来源（docs/SPEC.md §9 / §12 Q9）
- * TODO(Q9)：以下占位值需人类提供真实信息后替换。
+ * 站点元信息 · 单一来源（docs/SPEC.md §9）
+ * Q9 已由人类提供（2026-09-10）：站点名「这人谁啊」、作者「谷天骁」。
+ * 域名：Cloudflare Pages 免费子域名占位 —— 部署时自动生成 xxx.pages.dev，
+ * 届时把 SITE.url 与 astro.config.mjs 的 site 一起替换为真实地址。
  */
 import type { NavItem, SocialItem, ThemeOption } from '../types/content';
 
 export interface SiteConfig {
-  /** 站点品牌名（骨架期固定，正式名由 title 决定） */
+  /** 品牌名（导航/页脚展示） */
   brand: string;
   title: string;
   author: string;
@@ -18,11 +20,11 @@ export interface SiteConfig {
 }
 
 export const SITE: SiteConfig = {
-  brand: 'dsh × Blog',
-  title: 'TODO_SITE_TITLE',
-  author: 'TODO_SITE_AUTHOR',
-  description: 'TODO_SITE_DESCRIPTION',
-  url: 'https://example.com', // 与 astro.config.mjs 的 site 保持一致
+  brand: '这人谁啊',
+  title: '这人谁啊',
+  author: '谷天骁',
+  description: '「这人谁啊」——谷天骁的个人博客：工程、设计、随笔与读书笔记。',
+  url: 'https://xxx.pages.dev', // TODO(Q9·部署)：替换为 Cloudflare Pages 分配的真实子域名/自定义域
   lang: 'zh-CN',
   since: 2026,
   nav: [
@@ -36,15 +38,15 @@ export const SITE: SiteConfig = {
 };
 
 /**
- * 关于页内容（SPEC §7.4；TODO(Q9)：占位信息需人类提供真实值）
+ * 关于页内容（SPEC §7.4；Q9 已提供：作者「谷天骁」）
  */
 export const ABOUT = {
   /** 显示名（头像首字） */
-  name: 'TODO_SITE_AUTHOR',
+  name: '谷天骁',
   /** 一句话身份 */
-  role: 'TODO：写点什么，比如「写代码的 / 写字的 / 玩插件的」',
+  role: '写代码的 · 写字的 · 玩插件的',
   /** 简介正文（支持 \n 换行） */
-  bio: 'TODO(Q9)：这里写你的自我介绍。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，四套配色主题可切换。',
+  bio: '你好，我是谷天骁。「这人谁啊」是我的个人博客：记录工程实践、设计思考、随笔与读书笔记。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，得意黑/MiSans 自托管字体，四套配色主题可切换。',
   /** 技术栈签名 */
   stack: [
     'Astro 7',
@@ -58,7 +60,7 @@ export const ABOUT = {
   /** 头像渐变（缺省用主题色派生） */
   avatarGradient: 'linear-gradient(135deg, var(--accent), var(--accent-3))',
   /** 终端彩蛋 */
-  motd: '$ dsh whoami → TODO_SITE_AUTHOR',
+  motd: '$ dsh whoami → 谷天骁',
 } as const;
 
 /** 分类体系（SPEC §12 Q14，待确认） */
@@ -79,18 +81,35 @@ export const THEMES: ThemeOption[] = [
 /** 分页大小（SPEC §4.1） */
 export const PAGE_SIZE = 10;
 
-/** Giscus 配置（SPEC §9.2，阶段 6 启用；ID 非密钥，可入库） */
+/**
+ * Giscus 评论（SPEC §9.2，阶段 6 启用）
+ * Q10 已提供仓库：https://github.com/LIIINHIGH/my-blog（public + Discussions 已开启）
+ * ⚠️ repoId / categoryId 需由 GitHub API 生成，本环境无法访问 api.github.com；
+ *    两个 ID 均为**非密钥**，任意一种方式补齐即可：
+ *      ① 打开 https://giscus.app → 填 owner/repo → 选分类 → 复制 data-repo-id / data-category-id；
+ *      ② 或在可访问 GitHub 的机器执行：
+ *         curl -s https://api.github.com/repos/LIIINHIGH/my-blog | grep node_id
+ *    （giscus GitHub App 授权在首次有人访问评论框时由浏览器引导完成，无需手动安装。）
+ */
 export const GISCUS = {
-  repo: 'TODO_GISCUS_REPO', // e.g. 'owner/repo'
-  repoId: 'TODO_GISCUS_REPO_ID',
-  category: 'Announcements',
-  categoryId: 'TODO_GISCUS_CATEGORY_ID',
+  repo: 'LIIINHIGH/my-blog',
+  repoId: 'TODO_GISCUS_REPO_ID', // GraphQL node_id，形如 R_kgDOxxxxxxx
+  category: 'Announcements', // 建议在仓库 Discussions 里建一个 Announcements 类型分类
+  categoryId: 'TODO_GISCUS_CATEGORY_ID', // 形如 DIC_kwDOxxxxxxxx
   mapping: 'pathname',
   reactionsEnabled: '1',
   inputPosition: 'top',
 } as const;
 
-/** Umami 分析（SPEC §9.3，阶段 6 启用；仅在 PROD 注入） */
+/** Giscus 是否已配置完整（缺 ID 时不渲染评论区，避免控制台报错） */
+export const GISCUS_READY =
+  !GISCUS.repoId.startsWith('TODO') && !GISCUS.categoryId.startsWith('TODO');
+
+/**
+ * Umami 分析（SPEC §9.3）
+ * Q11 裁决（人类，2026-09-10）：**先放占位符，统计脚本后补**；上线后注册 umami.is →
+ * 添加网站 → 把 Tracking ID 填到 websiteId 即生效（仅在 PROD 注入，dev 不上报）。
+ */
 export const ANALYTICS = {
   websiteId: 'TODO_UMAMI_WEBSITE_ID',
   host: 'TODO_UMAMI_HOST',

@@ -1,0 +1,91 @@
+---
+import { GISCUS, GISCUS_READY } from '../config/site';
+
+// repoId/categoryId 未补齐前不渲染评论区（见 site.ts GISCUS 注释）
+// 配置经 data 属性传入内联脚本（避免在 is:inline 脚本里写模板表达式）
+const giscusData = JSON.stringify({
+  repo: GISCUS.repo,
+  repoId: GISCUS.repoId,
+  category: GISCUS.category,
+  categoryId: GISCUS.categoryId,
+  mapping: GISCUS.mapping,
+  reactionsEnabled: GISCUS.reactionsEnabled,
+  inputPosition: GISCUS.inputPosition,
+});
+---
+
+{
+  GISCUS_READY && (
+    <section class="giscus-sec" data-reveal>
+      <h2 class="giscus-title">评论</h2>
+      <p class="giscus-note mono">由 GitHub Discussions 驱动 · giscus</p>
+      <div class="giscus" id="giscus" data-giscus={giscusData}></div>
+      <script is:inline>
+        (function () {
+          var el = document.getElementById('giscus');
+          if (!el || !el.dataset.giscus) return;
+          var cfg = JSON.parse(el.dataset.giscus);
+          function load() {
+            if (window.__giscusLoaded) return;
+            window.__giscusLoaded = true;
+            var s = document.createElement('script');
+            s.src = 'https://giscus.app/client.js';
+            s.setAttribute('data-repo', cfg.repo);
+            s.setAttribute('data-repo-id', cfg.repoId);
+            s.setAttribute('data-category', cfg.category);
+            s.setAttribute('data-category-id', cfg.categoryId);
+            s.setAttribute('data-mapping', cfg.mapping);
+            s.setAttribute('data-strict', '0');
+            s.setAttribute('data-reactions-enabled', cfg.reactionsEnabled);
+            s.setAttribute('data-emit-metadata', '0');
+            s.setAttribute('data-input-position', cfg.inputPosition);
+            s.setAttribute('data-theme', 'preferred_color_scheme');
+            s.setAttribute('data-lang', 'zh-CN');
+            s.async = true;
+            s.crossOrigin = 'anonymous';
+            el.appendChild(s);
+          }
+          if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (en) {
+              if (en[0] && en[0].isIntersecting) { load(); io.disconnect(); }
+            }, { rootMargin: '400px 0px' });
+            io.observe(el);
+          } else {
+            load();
+          }
+        })();
+      </script>
+    </section>
+  )
+}
+
+<style>
+  .giscus-sec {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: var(--border-w-strong) solid transparent;
+    background-image: var(--grad-accent);
+    background-size: 220% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+  }
+  .giscus-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--fs-h2);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+  }
+  .giscus-note {
+    margin: var(--space-1) 0 var(--space-4);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .giscus {
+    min-height: 220px;
+  }
+  .giscus :global(.giscus),
+  .giscus :global(.giscus-frame) {
+    width: 100%;
+  }
+</style>

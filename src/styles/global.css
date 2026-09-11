@@ -1,3 +1,4 @@
+@import './fonts.css';
 @import 'tailwindcss';
 @import './tokens.css';
 
@@ -89,7 +90,7 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     line-height: var(--leading-heading);
     margin: 0;
   }
@@ -341,7 +342,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-6);
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-weight: 800;
     font-size: var(--fs-h3);
     letter-spacing: var(--tracking-tight);
