@@ -34,10 +34,13 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 
 ## 当前状态与下一步
 
-- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；**阶段 5 内容系统全量路由完成**（`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引 589 词）
-- 内容路由：`/posts/`（分页列表）· `/posts/[slug]`（TOC 滚动高亮 + 上/下篇 + 双栏阅读）· `/categories/` · `/tags/` · `/archive/`（年→月时间线）· `/about/`（OS 窗口卡片）· **搜索**（导航 ⌕ 按钮或 `Ctrl/Cmd+K`；索引在构建产物中，`npm run build` 后 `npm run preview` 可用）
-- 评审阶段 5 全站 → 阶段 6（RSS → SEO → Giscus 评论 → Umami 分析 → 字体）
-- 待人类提供（阶段 6 前）：站点名/作者/域名（`src/config/site.ts`）、社交真实账号、Giscus 仓库、Umami ID
+- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；阶段 5 内容系统全量路由完成；**阶段 6 首轮完成（v2.4）**：`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引
+- **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = Cloudflare Pages 占位（部署后替换 `astro.config.mjs` 的 `site` 与 `src/config/site.ts` 的 `SITE.url`）
+- **字体（v2.4 裁决）**：得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**全部自托管并子集化**（`npm run build` 首步自动执行 `scripts/subset-fonts.mjs`，当前约 340KB/4 文件），不引 Google Fonts
+- **RSS**：`/rss.xml` 已上线；canonical / OG / Twitter Card / JSON-LD（WebSite+Person）全站注入
+- **Giscus（Q10）**：仓库 `LIIINHIGH/my-blog` 已接入框架（滚动懒加载），**仅剩 repoId/categoryId** 待补齐（打开 giscus.app 或见 `src/config/site.ts` 注释里的 curl 命令）
+- **Umami（Q11）**：占位符已就位，统计脚本后补（上线后提供 Tracking ID 即注入）
+- 待人类：Giscus 双 ID、社交真实账号（`SOCIALS`）、域名替换 → 收尾阶段 6，进入阶段 7（部署 + Lighthouse）
 
 ## 本机环境事实（实测）
 

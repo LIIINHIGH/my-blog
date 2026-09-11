@@ -1,8 +1,8 @@
 {
   "$meta": {
     "name": "dsh-blog-design-tokens",
-    "version": "2.2.0",
-    "status": "authoritative (per workspace design-system spec + v2.1 bold override + v2.2 recolor)",
+    "version": "2.4.0",
+    "status": "authoritative (per workspace design-system spec + v2.1 bold + v2.2 recolor + v2.4 fonts/identity)",
     "date": "2026-09-10",
     "source": "《博客设计系统与配色主题参考.md（可直接喂给dsh）》§三/§四 → docs/SPEC.md §3；v2.2 换色（低彩度中性底 + 单一高彩度焦点 + 相邻色相渐变）",
     "mirror": "src/styles/tokens.css",
@@ -11,9 +11,10 @@
 
   "structural": {
     "font": {
-      "serif": "\"Fraunces\", \"Noto Serif SC\", \"Songti SC\", serif",
-      "sans": "\"Inter\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
-      "mono": "\"JetBrains Mono\", \"SFMono-Regular\", Consolas, monospace"
+      "display": "\"Smiley Sans\", \"MiSans\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "sans": "\"MiSans\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans SC\", sans-serif",
+      "mono": "\"JetBrains Mono\", \"SFMono-Regular\", Consolas, monospace",
+      "note": "v2.4 人类裁决：得意黑标题 + MiSans 正文 + JetBrains Mono 代码；全部自托管并子集化（scripts/subset-fonts.mjs 构建期按站点实际用字生成 public/fonts/*.woff2），禁 Google Fonts 外链（SPEC §9.4）。旧 serif/sans 键（Fraunces/Inter）已废弃。"
     },
     "fontSize": {
       "display": "clamp(2.75rem, 7vw, 5.5rem)",

@@ -48,6 +48,7 @@
 | v2.1 | 2026-09-10 | **大胆加码（人类裁决，推翻 v2.0 克制铁律 5/6/7）**：用户明示「最大胆，不要听克制铁律，但保证风格统一不杂糅」。新增 §2.5 大胆装置清单（渐变扫光 / 环境光球 / 渐变描边+光晕 / 超大排印 / 跑马灯 / 色块封面 / 强玻璃 / 强显现）；四套主题逐项实现同一装置；`--fs-mega` `clamp(3.4rem,11vw,8.5rem)`、每主题派生第三强调色 `--accent-3` 与渐变/光晕/环境光 token。统一性铁律（1/2/3/4/8/9/10）不因加码而破。`astro check` 0/0/0、build 零错误 |
 | v2.2 | 2026-09-10 | **四套主题换色（人类评审：原配色「土」，要求高级配色，可有激进可安静）**：调研后按「低彩度带温度中性底 + 单一高彩度焦点 + 相邻色相渐变」重做四套——墨金 Noir Brass（安静·暖·默认）、蓝染 Indigo Sumi（安静·冷）、纸与朱 Paper Vermilion（安静·亮）、酸柠电紫 Violet Acid（激进·冷）；废弃全光谱互补（琥珀+青+品红 / 紫+粉+青）与高饱和三连发。key 同步重命名（旧 key 由首屏脚本自动回退默认）。`astro check` 0/0/0、build 零错误 |
 | v2.3 | 2026-09-10 | **阶段 5 内容系统全量路由完成**：`/posts/`（列表·分页）+ `/posts/page/[n]`、文章页升级（PostMeta + TOC 岛屿滚动高亮 + PostNav 上下篇 + 双栏阅读布局）、`/categories/`（含计数索引）+ `/categories/[name]`、`/tags/`（加权云）+ `/tags/[name]`、`/archive/`（年→月时间线）、`/about/`（OS 窗口卡片）、**Pagefind 站内搜索**（Ctrl/Cmd+K，自绘 UI）。**裁决**：弃用 `@pagefind/default-ui`（第三方 CSS 违反铁律 10 与 token-only 纪律），改为自绘 UI 调 Pagefind JS API；build 脚本 = `astro build && pagefind --site dist`。19 页零错误，pagefind 索引 589 词（含中文片段） |
+| v2.4 | 2026-09-10 | **阶段 6 集成首轮（元信息 + 字体 + RSS + 评论框架）**：① Q9 站点身份落地——站点名「这人谁啊」、作者「谷天骁」、域名 Cloudflare Pages 占位（`xxx.pages.dev`）；② **字体人类裁决**——得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**全部自托管并子集化**（构建期 content-based 子集化，`scripts/subset-fonts.mjs`，禁 Google Fonts 外链；四文件 ≈340KB）；③ RSS 2.0 `/rss.xml` + canonical/OG/Twitter Card/JSON-LD（WebSite+Person）；④ Giscus 框架落地（`LIIINHIGH/my-blog`，滚动懒加载，`GISCUS_READY` 门控，**repoId/categoryId 待补齐**）；⑤ Umami 占位确认（后补）。`astro check` 0/0/0、build 19 页零错误 |
 
 ---
 
@@ -121,7 +122,7 @@
 | # | 铁律 | 禁止事项 | v2.1 状态 |
 | --- | --- | --- | --- |
 | 1 | 唯一设计语言：玻璃拟态 + 编辑排版 | 混入拟物、粗野主义、纯扁平、新拟态 | ✅ 保持 |
-| 2 | 字体对唯一：衬线标题 + 无衬线正文 + 等宽代码；标题字重只允许 600 / 800 | 第三种正文/标题字体 | ✅ 保持 |
+| 2 | 字体对唯一：标题（得意黑）+ 正文（MiSans）+ 等宽代码（JetBrains Mono）；标题字重只允许 600 / 800 | 第三种正文/标题字体 | ⚠️ **v2.4 人类裁决**：铁律保持（一组字体对），但**成员更换**——衬线 → 得意黑（现代明星字体，标题出彩），正文 → MiSans，代码 → JetBrains Mono；全部**自托管并子集化**，禁 Google Fonts 外链（§9.4） |
 | 3 | 布局唯一：Bento 不对称网格 | 第二套卡片布局体系 | ✅ 保持 |
 | 4 | 圆角唯一：16 / 12 / 8 三级 | 其他圆角值（0 圆角、20px、999 胶囊） | ✅ 保持 |
 | 5 | 阴影唯一：玻璃弱投影 + 1px 半透明描边 | 硬投影、多层投影、彩色投影 | ⚠️ **解除**：允许彩色光晕（`--glow-*`）与多层投影（装置 3） |
@@ -182,7 +183,7 @@
 
 | 组 | Token 与值 |
 | --- | --- |
-| 字体 | `--font-serif`: Fraunces → Noto Serif SC / Songti SC<br>`--font-sans`: Inter → Noto Sans SC / PingFang SC / Microsoft YaHei<br>`--font-mono`: JetBrains Mono / SFMono-Regular / Consolas |
+| 字体 | `--font-display`: Smiley Sans（得意黑）→ MiSans → PingFang SC / Microsoft YaHei<br>`--font-sans`: MiSans → PingFang SC / Microsoft YaHei / Noto Sans SC<br>`--font-mono`: JetBrains Mono / SFMono-Regular / Consolas |
 | 字号阶梯 | `--fs-display` `clamp(2.75rem,7vw,5.5rem)`（首页 hero）· `--fs-h1` `clamp(2rem,4vw,2.75rem)` · `--fs-h2` `1.75rem` · `--fs-h3` `1.375rem` · `--fs-body` `1.0625rem` · `--fs-body-lg` `1.1875rem` · `--fs-small` `0.875rem` · `--fs-caption` `0.75rem` · `--fs-code` `0.9rem` |
 | 字重 | 标题只允许 600 / 800（铁律 2） |
 | 间距 | `space-1..9` = 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 px |
@@ -607,6 +608,14 @@ Giscus 评论（client:visible）
 
 ## 9. 第三方集成契约
 
+### 9.0 RSS / SEO（v2.4 已落地）
+
+- **RSS 2.0**：`src/pages/rss.xml.ts`（@astrojs/rss）——`/rss.xml`，含 title/description/language/分类标签/发布时间；`SITE.url` 未替换前 link 指向占位域（部署时随 `SITE.url` 一并修正）。页脚「RSS」入口已接。
+- **Sitemap**：@astrojs/sitemap（`/sitemap-index.xml`），随 `site` 配置生成。
+- **canonical / OG / Twitter Card**：BaseLayout 统一输出（`og:type/article|website`、`og:url`、`og:site_name`、`og:locale`、`twitter:card`）。
+- **JSON-LD**：`WebSite` + `Person`（作者）@graph，全站注入。
+- **robots**：`noindex` 时输出 `noindex, nofollow`（404 页）。
+
 ### 9.1 Pagefind 搜索
 
 - 构建钩子：`astro build` 后执行 `pagefind --site dist`（`package.json` 的 `build` 脚本串联）。
@@ -618,30 +627,36 @@ Giscus 评论（client:visible）
 
 | 项 | 值 |
 | --- | --- |
-| 前置条件 | 仓库 **public** + 开启 **Discussions** + 安装 **giscus GitHub App** |
-| 配置来源 | `src/config/site.ts` 中的 `giscus: { repo, repoId, category, categoryId }`；**ID 非密钥**，可入库 |
+| 仓库（Q10 已提供） | `LIIINHIGH/my-blog`（https://github.com/LIIINHIGH/my-blog · public + Discussions 已开启） |
+| 前置条件 | 仓库 **public** + 开启 **Discussions** + 安装 **giscus GitHub App**（App 授权在首次有人访问评论区时由浏览器引导，无需手动装） |
+| 配置来源 | `src/config/site.ts` 的 `GISCUS`：`repo / repoId / category / categoryId`；**ID 非密钥**，可入库 |
+| ⚠️ 待补齐 | `repoId` / `categoryId` 需 GitHub API 生成（本开发环境无法访问 api.github.com）：打开 giscus.app 填仓库选分类复制即可，或见 site.ts 注释中的 curl 命令 |
+| 渲染 | `Giscus.astro`：`GISCUS_READY`（ID 未补前整块不渲染，避免控制台报错）；滚动接近评论区才注入 client.js（IntersectionObserver，不阻塞首屏） |
 | 映射 | `mapping="pathname"`（文章 URL 即 discussion 标题） |
 | 鉴权 | 读者用 **GitHub 账号**登录后评论；站点不需要任何 token/secret，浏览器端不携带凭据 |
 | 数据归属 | 评论存于仓库 Discussions，可导出、可迁移 |
-| 加载 | `client:visible`，滚动到评论区才请求（避免阻塞首屏与隐私前置） |
+| 加载 | 滚动接近评论区（IntersectionObserver rootMargin 400px）才注入 client.js，避免阻塞首屏 |
 | 主题 | 通过 `postMessage` 跟随站点 `data-theme` 切换（暗 `dark_dimmed` / 亮 `light`） |
-| 待办 | 阶段 6 需人类提供仓库地址并完成 GitHub App 安装 |
+| 待办 | `repoId` / `categoryId` 补齐（giscus.app 或 site.ts 注释中的 curl 命令） |
 
 ### 9.3 Umami 分析
 
 - 脚本：`<script defer data-website-id="..." src="https://<umami-host>/script.js">`。
 - 隐私：无 Cookie、不采集个人数据 → **不需要 Cookie 弹窗**。
 - 加载：`defer`，且仅在 `import.meta.env.PROD` 注入，开发环境不上报。
+- 状态（Q11 已裁决）：**占位符已就位，统计脚本后补**——`ANALYTICS.websiteId/host` 填好后按 §9.3 注入。
 
-### 9.4 字体加载策略（阶段 6 决定）
+### 9.4 字体加载策略（v2.4 已裁决：B · 自托管子集化，Never C）
 
-| 方案 | 取舍 |
-| --- | --- |
-| **A · 系统栈（当前默认）** | 零请求、零 FOUT；代价是跨平台观感不一致 |
-| B · 自托管子集化 | 中文按 `unicode-range` 分片（Fontmin / 手工子集），`font-display: swap`；可控且无第三方请求，代价是构建复杂度 |
-| C · 第三方 CDN | 上手最快，但引入阻塞与隐私依赖，**不推荐** |
+**v2.4 人类裁决（2026-09-10）**：「得意黑是现代字体里的明星，标题很出彩，配 MiSans，代码 JetBrains Mono，全部自托管并子集化，不引 Google Fonts 外链。」
 
-**阶段 2 采用 A**；阶段 6 若追求排版一致性，切 B（Never C）。
+**落地**：
+- 字族：标题 `Smiley Sans`（得意黑，单字重字体，@font-face 声明 `font-weight: 400 800` 区间防合成粗体）· 正文 `MiSans`（Regular 400 + Semibold 500–700 两个子集文件）· 代码 `JetBrains Mono`（latin 变量子集，fontsource 官方产出）。
+- 子集化：`scripts/subset-fonts.mjs`（subset-font / harfbuzz wasm）在**构建期**扫描 `src/` 全部文本（含文章 MDX）提取站点实际用字（+ ASCII 可打印 + 中文标点 + UI 符号安全集），产出 `public/fonts/*.woff2`；`npm run build` 首步自动执行——**新文章自动重新子集化，零人工**（满足 DoD-5）。
+- 源字体（node_modules 依赖，全部自托管，零外链）：`@fontpkg/smiley-sans`（得意黑 ttf）、`@fontpkg/mi-sans`（MiSans 全量 otf）、`@fontsource-variable/jetbrains-mono`。
+- 声明：`src/styles/fonts.css`（`font-display: swap`，url 全部指向本站 `/fonts/`）。
+- 预算（当前 2 篇样章）：四文件合计 ≈ 340 KB（得意黑 97K / MiSans 107+110K / Mono 40K），随内容增长自动增长但始终只有「用到的字」。
+- 禁则：**任何 @import / <link> 不得指向 fonts.googleapis.com / fonts.gstatic.com / 任何第三方字体 CDN**；新字体须走同样「npm 源字体 + 构建期子集化」管线。
 
 ---
 
@@ -804,11 +819,11 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | Q4 | **默认主题行为** | 跟随系统；无偏好时暗色 | ① 默认恒定暗色 ② 默认恒定亮色 | §2.3 首屏脚本 |
 | Q5 | **首页分区** | Hero + KPI + 非对称精选 + Lab 实验区 + 最新 + 标签云 | ① 去掉 Lab ② 去掉 KPI | §7.1、P3-4/P3-6 |
 | Q6 | **个性符号清单** | 终端彩蛋 + 像素徽章 + 等宽标注 | ① 加 mascot（需定形象，如鲸鱼 SVG） ② 全部去掉，走纯编辑风 | §2.4、P3-3/P4-* |
-| Q7 | **字体策略** | 阶段 2–5 用系统栈，阶段 6 决定是否自托管子集化 | ① 立即可用第三方 CDN ② 恒用系统栈 | §9.4、§10.6 性能预算 |
+| Q7 | **字体策略** | ~~阶段 6 决定~~ → **v2.4 已裁决**：得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**自托管并子集化，禁 Google Fonts** | ① 第三方 CDN（否）② 恒用系统栈（否） | §9.4、§10.6 性能预算 |
 | Q8 | **动效强度** | v2.0 生效：三类克制动效 + Hero 逐字显现（原生实现，不引 gsap，§8） | ① 只保留 CSS 微交互（最轻） ② 评审后需要更复杂滚动叙事再按 §8.3 引入 gsap | §8、P4-* |
-| Q9 | **站点身份信息** | `title` / `author` / `description` / `url` / 社交链接 → 需人类提供 | 先用占位符 `TODO_SITE_*` | `src/config/site.ts`、SEO、RSS |
-| Q10 | **Giscus 仓库** | 需人类提供 public 仓库 + 开启 Discussions + 安装 App | 阶段 6 前完成即可 | §9.2、P6-* |
-| Q11 | **分析服务** | Umami 自托管 | ① Plausible 云 ② 暂不接 | §9.3、P6-* |
+| Q9 | **站点身份信息** | ✅ **已提供（2026-09-10）**：站点名「这人谁啊」、作者「谷天骁」、域名 = Cloudflare Pages 免费子域名占位（部署自动生成 `xxx.pages.dev`，届时替换 `astro.config.mjs` 与 `SITE.url`）；社交链接仍未提供（占位） | — | `src/config/site.ts`、SEO、RSS |
+| Q10 | **Giscus 仓库** | ✅ **已提供（2026-09-10）**：`LIIINHIGH/my-blog`（public + Discussions 已开启）；**仅剩 repoId/categoryId 待补齐**（需 GitHub API，见 §9.2 / site.ts 注释） | — | §9.2、P6-* |
+| Q11 | **分析服务** | ✅ **已裁决（2026-09-10）**：Umami，**先放占位符，统计脚本后补**（上线后提供 Tracking ID 即注入） | ① Plausible 云 ② 暂不接 | §9.3、P6-* |
 | Q12 | **部署目标** | Cloudflare Pages | ① GitHub Pages（最省事） ② VPS 自托管 | §10.4、P7-* |
 | Q13 | **内容语言** | 简中单语 | ① 中英双语（+i18n 路由，工作量 +1 人天） | §4、§5.2 |
 | Q14 | **分类体系** | 先用 `随笔 / 工程 / 设计 / 读书` 四类 | 人类自定义 | §5.2 默认值、导航 |
@@ -840,4 +855,4 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 ---
 
-**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ 阶段 3 完成 + 设计系统 v2.0/v2.1/v2.2 落地（8 项装置 + 四主题：墨金/蓝染/纸与朱/酸柠电紫）→ 阶段 4 动效就绪（ClientRouter、强显现、逐字显现、无限循环装置、reduced-motion 降级）→ **阶段 5 内容系统全量路由完成**（列表/分页/文章详情 TOC+PostNav/分类/标签/归档/关于 + Pagefind 搜索；19 页零错误，`astro check` 0/0/0，pagefind 589 词含中文）→ 待人类评审后进入阶段 6（集成：RSS→SEO→评论→分析→字体→搜索打磨）。
+**当前进度**：阶段 1–2 完成（tag `spec-v1`）→ 阶段 3 完成 + 设计系统 v2.0/v2.1/v2.2 落地（8 项装置 + 四主题：墨金/蓝染/纸与朱/酸柠电紫）→ 阶段 4 动效就绪（ClientRouter、强显现、逐字显现、无限循环装置、reduced-motion 降级）→ **阶段 5 内容系统全量路由完成**（列表/分页/文章详情 TOC+PostNav/分类/标签/归档/关于 + Pagefind 搜索；19 页零错误，`astro check` 0/0/0）→ **阶段 6 首轮完成（v2.4）**：站点身份（这人谁啊 · 谷天骁 · pages.dev 占位）、自托管子集化字体（得意黑/MiSans/JetBrains Mono）、RSS 2.0、canonical/OG/JSON-LD、Giscus 框架（待 repoId/categoryId）、Umami 占位（后补）→ 待人类补齐 Giscus 双 ID + 社交链接后收尾阶段 6，进入阶段 7（部署 + Lighthouse）。
