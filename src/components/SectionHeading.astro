@@ -38,6 +38,10 @@ const { index, title, en, lead } = Astro.props;
     font-size: var(--fs-numeral);
     line-height: 0.8;
     letter-spacing: var(--tracking-mega);
+    /* txt-grad 背景绘制区 = border-box：紧行高时字形溢出盒子 → 顶部/底部渐变被「裁」，
+       加 padding 撑大背景区（对 background-clip:text 只影响绘制，不影响排版间距） */
+    padding: 0.1em 0.02em 0.18em;
+    margin: -0.1em -0.02em -0.18em;
   }
   .sec-en {
     font-family: var(--font-mono);

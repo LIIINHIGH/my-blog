@@ -74,6 +74,9 @@ const total = groups.reduce((s, g) => s + g.months.reduce((t, m) => t + m.posts.
     letter-spacing: var(--tracking-mega);
     position: sticky;
     top: calc(var(--nav-h) + var(--space-5));
+    /* 同 sec-n：紧行高 + 渐变裁剪修复 */
+    padding: 0.08em 0.02em 0.16em;
+    margin: -0.08em -0.02em -0.16em;
   }
   .tl-body {
     display: flex;

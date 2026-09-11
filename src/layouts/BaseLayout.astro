@@ -29,7 +29,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
 ---
 
 <!doctype html>
-<html lang={SITE.lang} data-theme="noir-brass">
+<html lang={SITE.lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,7 +69,10 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
         ],
       })}
     ></script>
-    <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→墨金，亮→纸与朱） -->
+    <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→墨金，亮→纸与朱）
+         ⚠️ 不要在 <html> 上写死 data-theme —— Astro ClientRouter 的 swapRootAttributes()
+         每次客户端导航都会把新页面 <html> 的属性整份覆盖到 root 上，写死即「切页回到默认主题」。
+         颜色默认值由 tokens.css 的 `:root, [data-theme='noir-brass']` 兜底。 -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
@@ -148,7 +151,18 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           });
         }
 
-        function refresh() { syncThemePressed(); initReveal(); }
+        function applyStoredTheme() {
+          // ClientRouter 每次导航会用新页面 <html> 属性覆盖 root（swapRootAttributes）。
+          // <html> 上不写死 data-theme，这里兜底：导航后把用户已选主题重新应用。
+          var key = '';
+          try { key = localStorage.getItem('theme') || ''; } catch (err) {}
+          if (key) {
+            doc.setAttribute('data-theme', key);
+            doc.setAttribute('data-theme-mode', key === 'paper-vermilion' ? 'light' : 'dark');
+          }
+        }
+
+        function refresh() { applyStoredTheme(); syncThemePressed(); initReveal(); }
         window.__dshRefresh = refresh;
         document.addEventListener('astro:page-load', refresh);
         if (document.readyState === 'loading') {

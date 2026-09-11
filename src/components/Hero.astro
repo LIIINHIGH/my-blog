@@ -5,39 +5,44 @@ import TerminalCard from './TerminalCard.astro';
 
 interface Props {
   kicker: string;
-  title: string;
-  titleAccent?: string;
+  /** 冷知识列表（不含「你知道吗，」前缀）；SSR 取第 1 条保证构建确定性 */
+  facts: string[];
   lead: string;
   metrics: KpiItem[];
   terminal: TerminalLine[];
   terminalTitle?: string;
 }
 
-const { kicker, title, titleAccent, lead, metrics, terminal, terminalTitle } = Astro.props;
+const { kicker, facts, lead, metrics, terminal, terminalTitle } = Astro.props;
+const initial = facts[0] ?? '这个站点装满了好玩的冷知识';
 
-// 构建期逐字拆分：零 JS、不阻塞 LCP；强调段字符走渐变扫光
-const chars: { ch: string; accent: boolean }[] = [];
-{
-  const acc = titleAccent && title.includes(titleAccent) ? titleAccent : '';
-  const start = acc ? title.indexOf(acc) : -1;
-  const end = start >= 0 ? start + acc.length : 0;
-  Array.from(title).forEach((ch, i) => {
-    chars.push({ ch: ch === ' ' ? '\u00A0' : ch, accent: start >= 0 && i >= start && i < end });
-  });
-}
+// 构建期逐字拆分（首条）：零 JS、不阻塞 LCP；切换由内联脚本重建字元并重放动画
+const chars: { ch: string }[] = Array.from(initial).map((ch) => ({ ch: ch === ' ' ? '\u00A0' : ch }));
 const CHAR_STEP = 40;
 const CHAR_CAP = 620;
+const factsJson = JSON.stringify(facts);
 ---
 
 <section class="hero card card-lg">
-  <span class="pill hero-kicker">{kicker}</span>
-  <h1 class="hero-title">
-    {chars.map((c, i) => (
-      <span
-        class:list={['char', { 'char-accent': c.accent }]}
-        style={`--char-delay:${Math.min(i * CHAR_STEP, CHAR_CAP)}ms`}
-      >{c.ch}</span>
-    ))}
+  <div class="hero-top">
+    <span class="pill hero-kicker">{kicker}</span>
+    <button class="hero-shuffle" type="button" data-hero-shuffle title="换一条冷知识">
+      <span aria-hidden="true">↻</span> 换一条
+    </button>
+  </div>
+  <h1
+    class="hero-title"
+    data-hero-trivia
+    data-facts={factsJson}
+    aria-live="polite"
+    title="点我换一条冷知识"
+  >
+    <span class="hero-q">你知道吗，</span>
+    <span class="hero-fact">
+      {chars.map((c, i) => (
+        <span class="char" style={`--char-delay:${Math.min(i * CHAR_STEP, CHAR_CAP)}ms`}>{c.ch}</span>
+      ))}
+    </span>
   </h1>
   <hr class="rule-grad hero-rule" />
   <p class="hero-lead">{lead}</p>
@@ -51,29 +56,100 @@ const CHAR_CAP = 620;
   </div>
 </section>
 
+<script is:inline>
+  (function () {
+    var h = document.querySelector('[data-hero-trivia]');
+    if (!h || !h.dataset.facts) return;
+    var facts;
+    try { facts = JSON.parse(h.dataset.facts); } catch (err) { return; }
+    if (!facts || !facts.length) return;
+    var box = h.querySelector('.hero-fact');
+    var cur = -1;
+
+    function build(text) {
+      box.textContent = '';
+      var frag = document.createDocumentFragment();
+      Array.from(text).forEach(function (ch, i) {
+        var s = document.createElement('span');
+        s.className = 'char';
+        s.textContent = ch === ' ' ? '\u00A0' : ch;
+        s.style.setProperty('--char-delay', Math.min(i * 40, 620) + 'ms');
+        frag.appendChild(s);
+      });
+      box.appendChild(frag);
+    }
+
+    function next() {
+      var idx;
+      do { idx = Math.floor(Math.random() * facts.length); } while (idx === cur && facts.length > 1);
+      cur = idx;
+      build(facts[idx]);
+    }
+
+    h.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a,button')) return;
+      next();
+    });
+    document.querySelectorAll('[data-hero-shuffle]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        next();
+      });
+    });
+  })();
+</script>
+
 <style>
   .hero {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
   }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
   .hero-kicker {
     align-self: flex-start;
+  }
+  .hero-shuffle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px 14px;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--fs-caption);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  .hero-shuffle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .hero-shuffle:active {
+    transform: translateY(1px);
   }
   .hero-title {
     font-family: var(--font-display);
     font-weight: 800;
     font-size: var(--fs-mega);
-    line-height: 0.98;
+    line-height: 1.04;
     letter-spacing: var(--tracking-mega);
     color: var(--text);
-    max-width: 14ch;
+    max-width: 21ch;
     text-wrap: balance;
+    cursor: pointer;
+    user-select: none;
   }
-  .hero-rule {
-    width: min(320px, 46%);
-  }
-  .char-accent {
+  .hero-q {
+    display: inline-block;
     background-image: var(--grad-accent);
     background-size: 220% 100%;
     -webkit-background-clip: text;
@@ -81,6 +157,10 @@ const CHAR_CAP = 620;
     -webkit-text-fill-color: transparent;
     color: transparent;
     animation: sweep var(--dur-sweep) var(--ease-in-out) infinite alternate;
+    padding-right: 0.18em;
+  }
+  .hero-rule {
+    width: min(320px, 46%);
   }
   .hero-lead {
     margin: 0;
