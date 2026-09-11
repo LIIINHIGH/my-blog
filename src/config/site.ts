@@ -1,8 +1,8 @@
 /**
  * 站点元信息 · 单一来源（docs/SPEC.md §9）
  * Q9 已由人类提供（2026-09-10）：站点名「这人谁啊」、作者「谷天骁」。
- * 域名：Cloudflare Pages 免费子域名占位 —— 部署时自动生成 xxx.pages.dev，
- * 届时把 SITE.url 与 astro.config.mjs 的 site 一起替换为真实地址。
+ * 域名：真实部署域名 `my-blog-8j6.pages.dev`（Cloudflare Pages 免费子域名，2026-09-10 替换占位）；
+ * SITE.url 与 astro.config.mjs 的 site 保持一致，sitemap/RSS/canonical/OG/robots 全部由此派生。
  */
 import type { NavItem, SocialItem, ThemeOption } from '../types/content';
 
@@ -24,7 +24,7 @@ export const SITE: SiteConfig = {
   title: '这人谁啊',
   author: '谷天骁',
   description: '「这人谁啊」——谷天骁的个人博客：工程、设计、随笔与读书笔记。',
-  url: 'https://xxx.pages.dev', // TODO(Q9·部署)：替换为 Cloudflare Pages 分配的真实子域名/自定义域
+  url: 'https://my-blog-8j6.pages.dev', // Q9：真实部署域名（Cloudflare Pages 免费子域名，已替换占位）
   lang: 'zh-CN',
   since: 2026,
   nav: [

@@ -6,9 +6,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 // 配置基线见 docs/SPEC.md §4.3 / §10.4
 export default defineConfig({
-  // Q9：域名先用 Cloudflare Pages 免费子域名占位（部署自动生成 xxx.pages.dev）；
-  // 部署后把此处与 src/config/site.ts 的 SITE.url 一起替换为真实地址
-  site: 'https://xxx.pages.dev',
+  // Q9：真实部署域名（Cloudflare Pages 免费子域名，2026-09-10 已替换占位）
+  // sitemap / RSS / canonical / OG / robots.txt 全部随此 site 派生
+  site: 'https://my-blog-8j6.pages.dev',
 
   // 全站 URL 统一带尾斜杠，canonical / sitemap / RSS 保持一致
   trailingSlash: 'always',

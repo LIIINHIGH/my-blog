@@ -53,6 +53,7 @@
 | v2.4.2 | 2026-09-10 | **字体回退（人类裁决）**：「字体还是换回一开始那套，以前那版比较好」→ 恢复 v1 字体对：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**，弃用得意黑/MiSans。自托管范围收敛为 **Latin 三款**（`scripts/prepare-fonts.mjs` 复制 @fontsource latin 子集 → `public/fonts/`，合计 **152 KB**，较 v2.4 的 ≈470 KB 减重约 2/3）；**中文不设 webfont**，回到 v1 系统栈（Noto Serif SC/Songti SC → 系统衬线；Noto Sans SC/PingFang SC/微软雅黑），零额外下载、零外链。Fraunces 采用 standard 轴（wght+opsz），大字号自动光学尺寸 = v1 标题观感；`--font-display` 命名保留（25 处引用不动）。卸载 `misans` / `@fontpkg/mi-sans` / `@fontpkg/smiley-sans` / `subset-font` |
 | v2.5 | 2026-09-10 | **阶段 6 收尾 + 阶段 7 部署准备（无人值守可执行项）**：① **Umami 注入实现**（§9.3）——`ANALYTICS_READY` 门控（ID/Host 未填完全不注入、控制台零报错），仅 `import.meta.env.PROD` 注入；② **robots.txt 端点化**（`src/pages/robots.txt.ts`，随 `site` 配置自动同步 sitemap 地址，含 `/pagefind/` 屏蔽）；③ **Cloudflare Pages 部署准备**——`wrangler.toml`（`pages_build_output_dir = "dist"`）、`.nvmrc`（Node 22）、`docs/DEPLOY.md`（Git 集成步骤 + 域名替换 + Giscus/Umami 补齐 + 自检清单 + 回滚）；④ **`docs/CONTENT.md`** 内容写作指南（frontmatter schema、分类、预览发布）；⑤ 清理 21 个 Windows 写盘抖动残留的 `docs/*~RF*.TMP`。`astro check` 0/0/0、build 19 页零错误 |
 | v2.5.1 | 2026-09-10 | **Q10 落地（评论上线）**：人类补齐 **Giscus 双 ID**（`repoId = R_kgDOUV6iuA`、`categoryId = DIC_kwDOUV6iuM4DFWEZ`），分类改为 `General`（与 giscus.app 页面一致），`inputPosition` 改 `bottom`（底部输入框）——`GISCUS_READY` 转 true，文章评论区自下一构建渲染。push 到 `main`（`git push -u origin main`，`origin/main` = 本地 HEAD） |
+| v2.5.2 | 2026-09-10 | **Q9 域名落地 + 上线**：Cloudflare Pages 真实子域名 **`my-blog-8j6.pages.dev`** 替换占位 `xxx.pages.dev`（`astro.config.mjs` 的 `site` 与 `site.ts` 的 `SITE.url`）。sitemap / RSS / canonical / OG / robots.txt 全部自动切换到真实域名；push 触发 Cloudflare 重建上线 |
 
 ---
 
@@ -731,7 +732,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | Node 版本 | 22+（`.nvmrc` = 22；Cloudflare Pages 读 `.nvmrc` 或 `NODE_VERSION` 环境变量） |
 | 触发 | `main` 推送 → 生产；PR → 预览部署 |
 | 环境变量 | 无需密钥；`NODE_VERSION` = `22`（可选） |
-| 域名 | Q9 占位 `xxx.pages.dev` —— 部署后把 `astro.config.mjs` 的 `site` 与 `src/config/site.ts` 的 `SITE.url` 一并替换（sitemap/RSS/canonical/robots 全部自动跟随） |
+| 域名 | ✅ `my-blog-8j6.pages.dev`（真实，已替换占位；sitemap/RSS/canonical/robots 自动跟随）|
 | 回滚 | Cloudflare Pages 的 deployment 回滚 + Git revert 双保险 |
 | 操作手册 | **docs/DEPLOY.md**（Git 集成步骤、Giscus/Umami 补齐、部署后自检清单） |
 
@@ -827,7 +828,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | Q6 | **个性符号清单** | 终端彩蛋 + 像素徽章 + 等宽标注 | ① 加 mascot（需定形象，如鲸鱼 SVG） ② 全部去掉，走纯编辑风 | §2.4、P3-3/P4-* |
 | Q7 | **字体策略** | ~~阶段 6 决定~~ → **v2.4 已裁决**：得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**自托管并子集化，禁 Google Fonts** | ① 第三方 CDN（否）② 恒用系统栈（否） | §9.4、§10.6 性能预算 |
 | Q8 | **动效强度** | v2.0 生效：三类克制动效 + Hero 逐字显现（原生实现，不引 gsap，§8） | ① 只保留 CSS 微交互（最轻） ② 评审后需要更复杂滚动叙事再按 §8.3 引入 gsap | §8、P4-* |
-| Q9 | **站点身份信息** | ✅ **已提供（2026-09-10）**：站点名「这人谁啊」、作者「谷天骁」、域名 = Cloudflare Pages 免费子域名占位（部署自动生成 `xxx.pages.dev`，届时替换 `astro.config.mjs` 与 `SITE.url`）；社交链接仍未提供（占位） | — | `src/config/site.ts`、SEO、RSS |
+| Q9 | **站点身份信息** | ✅ **已提供（2026-09-10）**：站点名「这人谁啊」、作者「谷天骁」、域名 = **`my-blog-8j6.pages.dev`**（真实，已替换占位）；社交链接仍未提供（占位） | — | `src/config/site.ts`、SEO、RSS |
 | Q10 | **Giscus 仓库** | ✅ **已提供（2026-09-10）**：`LIIINHIGH/my-blog`（public + Discussions 已开启）；**仅剩 repoId/categoryId 待补齐**（需 GitHub API，见 §9.2 / site.ts 注释） | — | §9.2、P6-* |
 | Q11 | **分析服务** | ✅ **已裁决（2026-09-10）**：Umami，**先放占位符，统计脚本后补**（上线后提供 Tracking ID 即注入） | ① Plausible 云 ② 暂不接 | §9.3、P6-* |
 | Q12 | **部署目标** | Cloudflare Pages | ① GitHub Pages（最省事） ② VPS 自托管 | §10.4、P7-* |

@@ -53,10 +53,9 @@ git push -u origin main
 
 ## 2. 拿到真实域名后替换占位（**唯一必须改的一步**）
 
-把下面两处的 `https://xxx.pages.dev` 换成 Cloudflare 分配的真实子域名（或绑定自定义域）：
+**已在 2026-09-10 完成**：真实子域名 `https://my-blog-8j6.pages.dev` 已替换进 `astro.config.mjs` 的 `site`（与 `src/config/site.ts` 的 `SITE.url`）。sitemap / RSS / canonical / OG / robots.txt 全部自动跟随。
 
-- `astro.config.mjs` → `site: 'https://xxx.pages.dev'`
-- `src/config/site.ts` → `SITE.url`
+若日后绑定自定义域，只需改这两处（保持一致）：
 
 改完 push，Cloudflare 自动重建；**sitemap / RSS / canonical / OG / robots.txt 全部从这两处派生**，无需逐个改。
 
