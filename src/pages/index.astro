@@ -10,7 +10,6 @@ import SocialGrid from '../components/SocialGrid.astro';
 import Ticker from '../components/Ticker.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
 import { SITE, CATEGORIES, SOCIALS, THEMES } from '../config/site';
-import { TRIVIA } from '../config/trivia';
 
 const all = await getPostSummaries();
 const featured = await getFeatured(5);
@@ -50,9 +49,9 @@ const TICKER_ITEMS = [
 >
   <div class="wrap">
     <Hero
-      kicker="COLD TRIVIA · 幽默冷知识库"
-      facts={TRIVIA}
-      lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。点击标题换一条冷知识。"
+      kicker="PERSONAL BLOG · BUILT WITH DSH"
+      title={SITE.title}
+      lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。"
       metrics={kpis}
       terminal={TERMINAL}
     />
@@ -105,7 +104,7 @@ const TICKER_ITEMS = [
         index="04"
         title="社交链接"
         en="SOCIAL"
-        lead="在多处冲浪的我——点击卡片跳转。以下为占位条目，阶段 6 前替换为真实主页（SPEC §12 Q9）。"
+        lead="在多处冲浪的我——点击卡片跳转到你对应平台的主页。"
       />
       <SocialGrid items={SOCIALS} />
     </section>

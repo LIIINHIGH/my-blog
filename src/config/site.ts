@@ -122,35 +122,49 @@ export const ANALYTICS_READY =
 
 /**
  * 社交链接（SPEC §7.1 社交区；点击外跳）
- * TODO(Q9)：以下为占位条目——把 id/url/avatarUrl 换成你的真实账号即可。
+ * Q9 真实账号（人类提供，2026-09-10）：
+ *   · 哔哩哔哩「吉吉国民道理」—— mid 75797102（由检索结果 bilibili.com/list/75797102 定位）
+ *   · 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」
+ *
+ * ⚠️ 抖音三条暂指向**站内搜索**：本开发环境无法访问 douyin.com，无法解析主页 sec_uid。
+ *    拿到主页分享链接后只改 url 即可（抖音 App → 我的 → 分享 → 复制链接 → douyin.com/user/xxxx）。
+ *
+ * 🖼 头像：把图片放到 `public/socials/<key>.{png,jpg,jpeg,webp,avif}` 即自动生效
+ *    （SocialGrid 构建期探测）；不存在则用 avatarGradient 首字渐变兜底——放文件无需改代码。
  */
+const dySearch = (kw: string) => `https://www.douyin.com/search/${encodeURIComponent(kw)}`;
+
 export const SOCIALS: SocialItem[] = [
   {
-    id: '@your-github',
-    site: 'GitHub',
-    url: 'https://github.com/',
-    avatarGradient: 'linear-gradient(135deg, #6e5494, #24292e)',
-    note: 'TODO(Q9)：替换为你的 GitHub 主页',
+    key: 'bilibili-jiji',
+    id: '@吉吉国民道理',
+    site: '哔哩哔哩',
+    url: 'https://space.bilibili.com/75797102',
+    avatarGradient: 'linear-gradient(135deg, #fb7299, #23ade5)',
+    note: '哔哩哔哩 · 吉吉国民道理（space.bilibili.com/75797102）',
   },
   {
-    id: '@your-x',
-    site: 'X / Twitter',
-    url: 'https://x.com/',
-    avatarGradient: 'linear-gradient(135deg, #1da1f2, #0f1419)',
-    note: 'TODO(Q9)：替换为你的 X 主页',
+    key: 'douyin-zisejianci',
+    id: '@紫色尖刺（啵啵骇灾）',
+    site: '抖音',
+    url: dySearch('紫色尖刺'),
+    avatarGradient: 'linear-gradient(135deg, #25f4ee, #fe2c55)',
+    note: '抖音 · 紫色尖刺（啵啵骇灾）—— 待换成主页分享链接',
   },
   {
-    id: '@your-juejin',
-    site: '掘金',
-    url: 'https://juejin.cn/',
-    avatarGradient: 'linear-gradient(135deg, #1e80ff, #0e5fd8)',
-    note: 'TODO(Q9)：替换为你的掘金主页',
+    key: 'douyin-miaojiang',
+    id: '@喵酱（特效团）',
+    site: '抖音',
+    url: dySearch('喵酱 特效团'),
+    avatarGradient: 'linear-gradient(135deg, #fe2c55, #7a5cff)',
+    note: '抖音 · 喵酱（特效团）—— 待换成主页分享链接',
   },
   {
-    id: '@your-mail',
-    site: 'Email',
-    url: 'mailto:todo@example.com',
-    avatarGradient: 'linear-gradient(135deg, #e8b54b, #ff4d8f)',
-    note: 'TODO(Q9)：替换为你的邮箱',
+    key: 'douyin-hafuke',
+    id: '@哈夫克小虫',
+    site: '抖音',
+    url: dySearch('哈夫克小虫'),
+    avatarGradient: 'linear-gradient(135deg, #ffb400, #fe2c55)',
+    note: '抖音 · 哈夫克小虫 —— 待换成主页分享链接',
   },
 ];

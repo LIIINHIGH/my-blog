@@ -54,6 +54,7 @@
 | v2.5 | 2026-09-10 | **阶段 6 收尾 + 阶段 7 部署准备（无人值守可执行项）**：① **Umami 注入实现**（§9.3）——`ANALYTICS_READY` 门控（ID/Host 未填完全不注入、控制台零报错），仅 `import.meta.env.PROD` 注入；② **robots.txt 端点化**（`src/pages/robots.txt.ts`，随 `site` 配置自动同步 sitemap 地址，含 `/pagefind/` 屏蔽）；③ **Cloudflare Pages 部署准备**——`wrangler.toml`（`pages_build_output_dir = "dist"`）、`.nvmrc`（Node 22）、`docs/DEPLOY.md`（Git 集成步骤 + 域名替换 + Giscus/Umami 补齐 + 自检清单 + 回滚）；④ **`docs/CONTENT.md`** 内容写作指南（frontmatter schema、分类、预览发布）；⑤ 清理 21 个 Windows 写盘抖动残留的 `docs/*~RF*.TMP`。`astro check` 0/0/0、build 19 页零错误 |
 | v2.5.1 | 2026-09-10 | **Q10 落地（评论上线）**：人类补齐 **Giscus 双 ID**（`repoId = R_kgDOUV6iuA`、`categoryId = DIC_kwDOUV6iuM4DFWEZ`），分类改为 `General`（与 giscus.app 页面一致），`inputPosition` 改 `bottom`（底部输入框）——`GISCUS_READY` 转 true，文章评论区自下一构建渲染。push 到 `main`（`git push -u origin main`，`origin/main` = 本地 HEAD） |
 | v2.5.2 | 2026-09-10 | **Q9 域名落地 + 上线**：Cloudflare Pages 真实子域名 **`my-blog-8j6.pages.dev`** 替换占位 `xxx.pages.dev`（`astro.config.mjs` 的 `site` 与 `site.ts` 的 `SITE.url`）。sitemap / RSS / canonical / OG / robots.txt 全部自动切换到真实域名；push 触发 Cloudflare 重建上线 |
+| v2.6 | 2026-09-10 | **人类评审：去大标题 + 社交真实账号**。① **删除 Hero 冷知识大标题**（裁决「标题字太大了。删掉冷知识，直接不要大标题」）——移除 `src/config/trivia.ts`、`data-hero-trivia` 逐字/随机切换脚本、「换一条」按钮与「你知道吗，」渐变字标；Hero 的 `h1` 改为**站点名**「这人谁啊」@ `--fs-h1` `clamp(2rem,4vw,2.75rem)`（原 `--fs-mega` `clamp(3.4rem,11vw,8.5rem)`，缩至约 1/3），保留 h1 语义与逐字显现；`--fs-mega` token 保留备用（§2.5 装置 4 改由 `--fs-numeral` 承载）。② **社交真实账号落地**——哔哩哔哩「吉吉国民道理」（`space.bilibili.com/75797102`）+ 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」；③ **头像零改动接线**——`SocialItem` 新增 `key`，`SocialGrid` 构建期探测 `public/socials/<key>.{png,jpg,jpeg,webp,avif,svg}`，存在即用、否则 `avatarGradient` 首字渐变兜底（`public/socials/README.md` 给了命名表与规格）。**待人类**：抖音三条主页分享链接（本环境 douyin.com 不可达，暂用站内搜索 URL）+ 4 张头像图片。`astro check` 0/0/0、build 19 页零错误 |
 
 ---
 
@@ -147,7 +148,7 @@
 | 1 | 渐变扫光 | `--grad-accent`（accent→accent-3→accent-2）+ `sweep` 无限往返动画；用于 txt-grad / 按钮 / 徽章 / 品牌字 / 章节数字 | 四主题都有 `--grad-accent` |
 | 2 | 环境光球 + 色场 | `body` 三层主题派生径向色场 + 两枚 `blur(110px)` 光球 30s 缓漂（`--ambient-1/2/3`） | 四主题都有 `--ambient-*` |
 | 3 | 渐变描边 + 光晕 | `.card/.glass-bar/.ticker/.footer` 用 padding-box/border-box 渐变描边；`--glow-soft/strong/cool` 光晕 | 四主题都有 `--grad-card` + `--glow-*` |
-| 4 | 超大排印 | `--fs-mega` `clamp(3.4rem,11vw,8.5rem)`（Hero）；`--fs-numeral`（章节数字/封面字）；`--tracking-mega` | 结构 token 共用 |
+| 4 | 超大排印 | `--fs-numeral` `clamp(2.75rem,7vw,5.5rem)`（章节数字 01–05 / 封面字 / 时间线年份）；`--tracking-mega`。**v2.6 起 Hero 不再用 `--fs-mega`**（人类裁决「标题字太大了，不要大标题」），`--fs-mega` token 保留备用 | 结构 token 共用 |
 | 5 | 跑马灯 | `.ticker`（唯一一处，首页 Hero 下）；36s 无缝滚动；hover 暂停 | 组件单一来源 |
 | 6 | 色块封面 | PostCard 封面 = 主题派生的饱和渐变（`cv-0..3` 四角度变体，按分类名稳定派生） | 构造同一，仅角度/停靠不同 |
 | 7 | 强玻璃 | 卡片 `blur(22px) saturate(1.6)` + 内高光 + 内部聚光（`.card::before` 径向 accent） | 结构 token 共用 |
@@ -514,11 +515,11 @@ export interface ThemeOption {
 
 | 区块 | 内容 | 栅格 |
 | --- | --- | --- |
-| Hero | kicker pill + `--fs-display` 超大衬线标题（构建期逐字显现）+ lead + 终端彩蛋 | `.card card-lg`，KPI 4 列 + 终端 2 列 |
+| Hero | kicker pill + 站点名 `h1`（`--fs-h1`，逐字显现；v2.6 起不再用巨型排印）+ lead + KPI + 终端彩蛋 | `.card card-lg`，KPI 4 列 + 终端 2 列 |
 | 精选文章 | 1 个 `feature` 大卡 + 4 个 `standard` 卡 | Bento 6 列：feature 3×2，standard 3×1 |
 | 实验区 Lab | 蓝图网格背景；像素徽章 / 终端彩蛋 | 整幅（section 级） |
 | 最新文章 | `compact` 列表 + 「全部文章 →」（`btn-secondary`） | 单列 |
-| 社交区 | 多个社交卡片：头像 + `@ID` + 站点名，整卡点击 `_blank` 外跳（`rel="noopener noreferrer"`） | `auto-fill minmax(200px,1fr)` |
+| 社交区 | 社交卡片：头像（`public/socials/<key>.*` 自动探测 → 否则首字渐变）+ `@ID` + 站点名，整卡点击 `_blank` 外跳（`rel="noopener noreferrer"`） | `auto-fill minmax(200px,1fr)` |
 | 标签云 | 加权标签 | 流式换行 |
 
 ### 7.2 文章页（借鉴 Astro Cactus 排印 + maximeheckel 代码视觉化）
@@ -828,7 +829,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | Q6 | **个性符号清单** | 终端彩蛋 + 像素徽章 + 等宽标注 | ① 加 mascot（需定形象，如鲸鱼 SVG） ② 全部去掉，走纯编辑风 | §2.4、P3-3/P4-* |
 | Q7 | **字体策略** | ~~阶段 6 决定~~ → **v2.4 已裁决**：得意黑标题 + MiSans 正文 + JetBrains Mono 代码，**自托管并子集化，禁 Google Fonts** | ① 第三方 CDN（否）② 恒用系统栈（否） | §9.4、§10.6 性能预算 |
 | Q8 | **动效强度** | v2.0 生效：三类克制动效 + Hero 逐字显现（原生实现，不引 gsap，§8） | ① 只保留 CSS 微交互（最轻） ② 评审后需要更复杂滚动叙事再按 §8.3 引入 gsap | §8、P4-* |
-| Q9 | **站点身份信息** | ✅ **已提供（2026-09-10）**：站点名「这人谁啊」、作者「谷天骁」、域名 = **`my-blog-8j6.pages.dev`**（真实，已替换占位）；社交链接仍未提供（占位） | — | `src/config/site.ts`、SEO、RSS |
+| Q9 | **站点身份信息** | ✅ **已提供（2026-09-10）**：站点名「这人谁啊」、作者「谷天骁」、域名 = **`my-blog-8j6.pages.dev`**（真实，已替换占位）；**社交账号（v2.6）**：哔哩哔哩「吉吉国民道理」+ 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」——抖音主页链接与头像待人类补（见 v2.6 行） | — | `src/config/site.ts`、SEO、RSS、`public/socials/` |
 | Q10 | **Giscus 仓库** | ✅ **已提供（2026-09-10）**：`LIIINHIGH/my-blog`（public + Discussions 已开启）；**仅剩 repoId/categoryId 待补齐**（需 GitHub API，见 §9.2 / site.ts 注释） | — | §9.2、P6-* |
 | Q11 | **分析服务** | ✅ **已裁决（2026-09-10）**：Umami，**先放占位符，统计脚本后补**（上线后提供 Tracking ID 即注入） | ① Plausible 云 ② 暂不接 | §9.3、P6-* |
 | Q12 | **部署目标** | Cloudflare Pages | ① GitHub Pages（最省事） ② VPS 自托管 | §10.4、P7-* |

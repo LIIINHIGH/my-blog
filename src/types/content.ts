@@ -56,13 +56,15 @@ export interface ArchiveGroup {
 
 /** 社交链接条目（SPEC §6.4 / §7.1 社交区） */
 export interface SocialItem {
+  /** 稳定 slug（头像文件按它命名：public/socials/<key>.png 存在即自动生效） */
+  key: string;
   /** 展示 ID（如 @handle） */
   id: string;
   /** 平台 / 网站名 */
   site: string;
   /** 点击跳转地址 */
   url: string;
-  /** 头像图片地址（可选；缺省用首字渐变头像） */
+  /** 头像图片地址（可选；远端 URL，或改用 key 自动探测本地文件） */
   avatarUrl?: string;
   /** 头像渐变（缺省按站点色板兜底） */
   avatarGradient?: string;

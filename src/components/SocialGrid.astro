@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import type { SocialItem } from '../types/content';
 
 interface Props {
@@ -12,10 +14,30 @@ const fallbackGradients = [
   'linear-gradient(135deg, var(--accent-2), var(--accent))',
   'linear-gradient(135deg, var(--accent), var(--accent-2))',
 ];
+
+/**
+ * 构建期探测本地头像：public/socials/<key>.<ext> 存在即用（放文件无需改代码）。
+ * 优先级：本地文件 > site.ts 的 avatarUrl > 主题色渐变 + 首字。
+ */
+const AVATAR_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'svg'];
+function detectAvatar(key?: string): string | null {
+  if (!key) return null;
+  for (const ext of AVATAR_EXTS) {
+    const file = `${key}.${ext}`;
+    if (existsSync(path.join(process.cwd(), 'public', 'socials', file))) return `/socials/${file}`;
+  }
+  return null;
+}
+
+const rows = items.map((s, i) => ({
+  ...s,
+  avatarSrc: detectAvatar(s.key) ?? s.avatarUrl ?? null,
+  gradient: s.avatarGradient ?? fallbackGradients[i % fallbackGradients.length],
+}));
 ---
 
 <div class="socials">
-  {items.map((s, i) => (
+  {rows.map((s) => (
     <a
       class="card social-card"
       href={s.url}
@@ -24,9 +46,9 @@ const fallbackGradients = [
       title={s.note ?? `${s.id} · ${s.site}`}
       data-reveal
     >
-      <span class="s-ava" style={`background:${s.avatarGradient ?? fallbackGradients[i % fallbackGradients.length]}`}>
-        {s.avatarUrl ? (
-          <img class="s-img" src={s.avatarUrl} alt="" width="64" height="64" loading="lazy" />
+      <span class="s-ava" style={`background:${s.gradient}`}>
+        {s.avatarSrc ? (
+          <img class="s-img" src={s.avatarSrc} alt="" width="64" height="64" loading="lazy" />
         ) : (
           <span class="s-letter" aria-hidden="true">{s.site.slice(0, 1)}</span>
         )}

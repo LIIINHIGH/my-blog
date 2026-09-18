@@ -45,12 +45,13 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 ## 当前状态与下一步
 
 - 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；阶段 5 内容系统全量路由完成；**阶段 6 完成 + 阶段 7 部署准备就绪（v2.5）**：`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引
-- **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = Cloudflare Pages 占位（部署后替换 `astro.config.mjs` 的 `site` 与 `src/config/site.ts` 的 `SITE.url`）
+- **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = **`my-blog-8j6.pages.dev`**（Cloudflare Pages，已替换占位，sitemap/RSS/canonical/robots 全自动跟随）
+- **社交（v2.6）**：哔哩哔哩「吉吉国民道理」（`space.bilibili.com/75797102`）+ 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」；头像放 `public/socials/<key>.png` 即自动生效（命名表见 `public/socials/README.md`）
 - **字体（v2.4.2 裁决）**：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**（回到 v1 字体对）；Latin 三款自托管 latin 子集（`npm run build` 首步自动执行 `scripts/prepare-fonts.mjs`，合计 ≈152KB），中文走 v1 系统栈，不引 Google Fonts
 - **RSS/SEO**：`/rss.xml`、`/sitemap-index.xml`、`/robots.txt`、canonical/OG/Twitter Card/JSON-LD 全站注入
 - **Giscus（Q10）**：✅ **已上线** —— 仓库 `LIIINHIGH/my-blog` 接入（滚动懒加载），人类已补齐双 ID（分类 `General`、输入框 `bottom`），评论区从构建产物开始渲染
 - **Umami（Q11）**：注入逻辑就绪（`ANALYTICS_READY` 门控、仅 PROD），填入 `site.ts` 的 `ANALYTICS` 即生效
-- **下一步（需人类）**：`git remote add origin` + push（DEPLOY.md §0）→ Cloudflare 连接仓库 → 替换域名 → 补 Giscus 双 ID → 上线；社交真实账号（`SOCIALS`）可随时提供
+- **下一步（需人类）**：抖音三条主页分享链接（暂用站内搜索 URL）+ 4 张头像图片（丢进 `public/socials/` 即生效）；Umami Tracking ID 可选
 
 ## 本机环境事实（实测）
 
