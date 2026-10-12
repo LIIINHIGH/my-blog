@@ -28,7 +28,7 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 - Astro 7.3.2 + Tailwind CSS v4.3（`@tailwindcss/vite`）+ MDX + sitemap，版本全部锁定
 - 设计系统 v2.2：四套配色主题（**墨金 Noir Brass 默认 / 蓝染 Indigo Sumi / 纸与朱 Paper Vermilion 亮 / 酸柠电紫 Violet Acid**——低彩度带温度中性底 + 单一高彩度焦点 + 相邻色相渐变）+ 8 项统一装置（渐变扫光 / 环境光球 / 渐变描边+光晕 / 超大排印 `--fs-mega` / 跑马灯 / 色块封面 / 强玻璃 / 强显现）——每套主题逐项同构，风格统一不杂糅
 - 内容集合 `posts` + `pages`（schema 校验），两条样章，`/posts/[slug]` 文章页
-- 首页（真实组件 + 真实数据）：Hero（`--fs-mega` 逐字显现 + KPI + 霓虹终端）/ 跑马灯标语带 / Bento 精选 / Lab 实验区 / 最新文章 / **社交链接区**（头像+ID+站点，点击外跳）/ 标签云
+- 首页（真实组件 + 真实数据）：**双栏 Hero（左信息 / 右三张小卡）** / 跑马灯标语带 / **02 作品区（图片 + 视频封面卡）** / Bento 精选 / Lab 实验区 / 最新文章 / **社交链接区** / 标签云
 - 阶段 4 动效：ClientRouter 页面过渡、强显现滚动、无限循环装置（扫光/漂移/跑马灯）、reduced-motion 全降级（无 gsap，JS 预算优先）
 - CI：`.github/workflows/deploy.yml` 构建校验 + Cloudflare Pages 部署钩子说明
 
@@ -38,14 +38,16 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 | --- | --- |
 | `docs/SPEC.md` | 设计系统规范（铁律/装置/token/主题）+ 阶段进度 + 变更记录 |
 | `docs/design-tokens.json` | token 权威清单（镜像 `src/styles/tokens.css`） |
+| `docs/WORKS.md` | **作品集手册**：加图片作品 / 视频作品、封面自动抓取、版式规则 |
 | `docs/DEPLOY.md` | Cloudflare Pages 部署手册（构建/域名/Giscus/Umami/自检/回滚） |
 | `docs/CONTENT.md` | 写作指南（frontmatter schema、分类、预览发布） |
 | `docs/design-system-reference.md` | 人类提供的设计系统原稿（只读） |
 
 ## 当前状态与下一步
 
-- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色落地；阶段 4 动效就绪；阶段 5 内容系统全量路由完成；**阶段 6 完成 + 阶段 7 部署准备就绪（v2.5）**：`astro check` 0/0/0、build 19 页零错误 + pagefind 中文索引
-- **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = **`my-blog-8j6.pages.dev`**（Cloudflare Pages，已替换占位，sitemap/RSS/canonical/robots 全自动跟随）
+- 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色、阶段 4 动效、阶段 5 内容系统全量路由完成；**阶段 6 完成 + 阶段 7 已上线**（`my-blog-8j6.pages.dev`）
+- **v3.0 首页重构 + 作品集**：拆掉首屏大卡片 → **左信息 / 右三张小卡的双栏**；新增 **`/works/` 筛选页 + `/works/<key>/` 逐件详情页 + 首页「02 作品」区**；**视频封面自动获取**（`npm run covers`：YouTube 零请求直推 / B站 API / 抖音 og:image，抓不到用主题渐变兜底，构建零网络）；动效升级（spotlight 跟随高光、图片淡入、换页不重播首屏、`:has()` 悬停联动、横竖屏 dense 混排）
+- **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = **`my-blog-8j6.pages.dev`**（Cloudflare Pages，sitemap/RSS/canonical/robots 全自动跟随）
 - **社交（v2.6）**：哔哩哔哩「吉吉国民道理」（`space.bilibili.com/75797102`）+ 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」；头像放 `public/socials/<key>.png` 即自动生效（命名表见 `public/socials/README.md`）
 - **字体（v2.4.2 裁决）**：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**（回到 v1 字体对）；Latin 三款自托管 latin 子集（`npm run build` 首步自动执行 `scripts/prepare-fonts.mjs`，合计 ≈152KB），中文走 v1 系统栈，不引 Google Fonts
 - **RSS/SEO**：`/rss.xml`、`/sitemap-index.xml`、`/robots.txt`、canonical/OG/Twitter Card/JSON-LD 全站注入

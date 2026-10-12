@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import Works from '../../components/Works.astro';
+import { WORKS } from '../../config/works';
+
+const videos = WORKS.filter((w) => w.kind === 'video').length;
+const images = WORKS.length - videos;
+const years = [...new Set(WORKS.map((w) => w.year))].sort((a, b) => b - a);
+const tools = [...new Set(WORKS.flatMap((w) => w.tools ?? []))];
+---
+
+<BaseLayout
+  title="作品"
+  description={`作品集：${images} 件图像作品与 ${videos} 条视频作品——场景、材质、特效与实时渲染练习。`}
+  ogType="website"
+  navKey="works"
+>
+  <div class="wrap">
+    <header class="wk-head">
+      <span class="pill">PORTFOLIO · 作品集</span>
+      <h1 class="wk-title">作品</h1>
+      <p class="wk-lead">
+        {images} 件图像作品 · {videos} 条视频作品 · 覆盖 {years.join(' / ')} 年。
+        图像可点击放大，视频卡片点击跳转原站（封面在本地构建时预热缓存，抓不到则用主题渐变兜底）。
+      </p>
+      {tools.length > 0 && (
+        <div class="wk-tools">
+          {tools.map((t) => <span class="pill pill-muted">{t}</span>)}
+        </div>
+      )}
+    </header>
+
+    <section class="sec">
+      <SectionHeading index="01" title="全部作品" en="ALL WORKS" lead="按分类筛选；视频卡显示平台角标与时长。" />
+      <Works items={WORKS} filter />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .wk-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-block: var(--space-5) var(--space-2);
+  }
+  .wk-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--fs-h1);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+  }
+  .wk-lead {
+    margin: 0;
+    max-width: 62ch;
+    font-size: var(--fs-body-lg);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .wk-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .sec {
+    padding-block: var(--space-6) var(--space-1);
+  }
+</style>

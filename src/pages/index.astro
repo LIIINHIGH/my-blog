@@ -8,13 +8,20 @@ import LabSection from '../components/LabSection.astro';
 import PixelBadge from '../components/PixelBadge.astro';
 import SocialGrid from '../components/SocialGrid.astro';
 import Ticker from '../components/Ticker.astro';
+import Works from '../components/Works.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
 import { SITE, CATEGORIES, SOCIALS, THEMES } from '../config/site';
+import { getFeaturedWorks, WORKS } from '../config/works';
+import { resolveCover } from '../lib/works';
 
 const all = await getPostSummaries();
 const featured = await getFeatured(5);
 const latest = all.slice(0, 6);
 const tags = weightTags(all);
+const works = getFeaturedWorks(4);
+const worksVideos = WORKS.filter((w) => w.kind === 'video').length;
+/** 右栏「最近作品」优先取有真实封面的那件（第一眼就能看到缩略图） */
+const heroWork = WORKS.find((w) => resolveCover(w).src) ?? WORKS[0];
 
 const kpis = all.length
   ? [
@@ -54,9 +61,15 @@ const TICKER_ITEMS = [
       lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。"
       metrics={kpis}
       terminal={TERMINAL}
+      latest={latest.slice(0, 2)}
+      workPreview={heroWork}
+      cta={[
+        { label: '读文章', href: '/posts/', primary: true },
+        { label: '看作品', href: '/works/' },
+      ]}
     />
 
-    <Ticker items={TICKER_ITEMS} />
+    <Ticker items={TICKER_ITEMS} transition:persist="ticker" />
 
     <section class="sec" id="featured">
       <SectionHeading index="01" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />
@@ -67,6 +80,17 @@ const TICKER_ITEMS = [
           <p class="empty">还没有文章——写第一篇吧（docs/SPEC.md §5）。</p>
         )
       }
+    </section>
+
+    <section class="sec" id="works">
+      <SectionHeading
+        index="02"
+        title="作品"
+        en="WORKS"
+        lead={`${WORKS.length} 件作品（含 ${worksVideos} 条视频）——场景、材质与特效。视频封面在构建期预热缓存后本地展示。`}
+      />
+      <Works items={works} featureFirst />
+      <a class="btn btn-secondary more" href="/works/">全部作品 →</a>
     </section>
 
     <section class="sec" id="lab">

@@ -55,6 +55,7 @@
 | v2.5.1 | 2026-09-10 | **Q10 落地（评论上线）**：人类补齐 **Giscus 双 ID**（`repoId = R_kgDOUV6iuA`、`categoryId = DIC_kwDOUV6iuM4DFWEZ`），分类改为 `General`（与 giscus.app 页面一致），`inputPosition` 改 `bottom`（底部输入框）——`GISCUS_READY` 转 true，文章评论区自下一构建渲染。push 到 `main`（`git push -u origin main`，`origin/main` = 本地 HEAD） |
 | v2.5.2 | 2026-09-10 | **Q9 域名落地 + 上线**：Cloudflare Pages 真实子域名 **`my-blog-8j6.pages.dev`** 替换占位 `xxx.pages.dev`（`astro.config.mjs` 的 `site` 与 `site.ts` 的 `SITE.url`）。sitemap / RSS / canonical / OG / robots.txt 全部自动切换到真实域名；push 触发 Cloudflare 重建上线 |
 | v2.6 | 2026-09-10 | **人类评审：去大标题 + 社交真实账号**。① **删除 Hero 冷知识大标题**（裁决「标题字太大了。删掉冷知识，直接不要大标题」）——移除 `src/config/trivia.ts`、`data-hero-trivia` 逐字/随机切换脚本、「换一条」按钮与「你知道吗，」渐变字标；Hero 的 `h1` 改为**站点名**「这人谁啊」@ `--fs-h1` `clamp(2rem,4vw,2.75rem)`（原 `--fs-mega` `clamp(3.4rem,11vw,8.5rem)`，缩至约 1/3），保留 h1 语义与逐字显现；`--fs-mega` token 保留备用（§2.5 装置 4 改由 `--fs-numeral` 承载）。② **社交真实账号落地**——哔哩哔哩「吉吉国民道理」（`space.bilibili.com/75797102`）+ 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」；③ **头像零改动接线**——`SocialItem` 新增 `key`，`SocialGrid` 构建期探测 `public/socials/<key>.{png,jpg,jpeg,webp,avif,svg}`，存在即用、否则 `avatarGradient` 首字渐变兜底（`public/socials/README.md` 给了命名表与规格）。**待人类**：抖音三条主页分享链接（本环境 douyin.com 不可达，暂用站内搜索 URL）+ 4 张头像图片。`astro check` 0/0/0、build 19 页零错误 |
+| **v3.0** | 2026-09-10 | **首页重构 + 作品集（人类评审 + 三路调研）**。裁决「不要做第一个大卡片……右边做一小列卡片，左边是信息」+「要有作品展示的图片、视频链接＋自动获取封面缩略图」+「更多联动动画，丝滑高级，避免廉价审美」。① **拆掉首屏大卡片 → 7:5 非对称双栏**（§7.1）：左栏 kicker + `h1` + 定位句 + KPI + 双 CTA；右栏**一列 3 张小卡**（最新文章 / 最近作品缩略 / 终端状态）——第一眼即可读到实质信息；② **作品集上线**（§7.6 新增）：`src/config/works.ts` 数据源 + `WorkCard/Works` 组件 + `/works/` 筛选页 + **`/works/<key>/` 逐件详情页**（可分享可索引，图片 `contain` 不裁构图）+ 首页「02 作品」区（首件跨两列）；③ **视频封面自动获取**（§8.4.1）：`npm run covers` 预热缓存 + YouTube 零请求直推 + B站 API（`@672w_378h_1c.webp` + `referrerpolicy=no-referrer`）+ 抖音 og:image + 渐变兜底（永不裂图、构建零网络）；④ **动效升级**（§8.4）：spotlight 鼠标跟随高光（rAF 合并、仅精确指针）、图片淡入、`astro:after-swap` 让换页不重播首屏、Ticker `transition:persist`、`grid-auto-flow: dense` 横竖屏混排、`:has()` 悬停联动（同级卡片降透明度）、`is-pop` 筛选重排；⑤ **按调研收紧廉价风险**：hover 位移 4px→**-2px**、删除 overshoot 缓动（新增 `--ease-ui`）、视频卡不自动播放、角标安全区内缩、封面最大 `scale(1.02)`；⑥ 新增 `docs/WORKS.md` 手册。`astro check` 0/0/0、build **26 页**（新增作品索引 + 6 个详情页）零错误、pagefind 索引 26 页 |
 
 ---
 
@@ -259,10 +260,12 @@
 ### 4.2 导航结构
 
 ```
-顶部玻璃栏（fixed，全断点唯一形态）：品牌 → 首页 / 文章 / 分类 / 标签 / 归档 / 关于 → 主题切换器（4 选 1）
+顶部玻璃栏（fixed，全断点唯一形态）：品牌 → 首页 / 文章 / 作品 / 分类 / 标签 / 归档 / 关于 → 主题切换器（4 选 1）
 移动（≤860px）：玻璃栏换行两行，链接行横向滚动；主题切换器只显色点
 页脚：RSS 入口 · 版权 · 「一切皆插件」签名 · 备案（可选）
 ```
+
+> v3.0 起新增 **作品**（`/works/`）一级入口（SPEC §8）。
 
 ### 4.3 URL 与命名规则
 
@@ -557,6 +560,29 @@ Giscus 评论（client:visible）
 - 语义结构：每页唯一 `<h1>`；标题层级不跳级；`<nav>` / `<main>` / `<article>` 正确使用。
 - 颜色对比：正文 ≥ 4.5:1，大字 ≥ 3:1（亮/暗两套主题都要过）。
 
+### 7.6 作品集（v3.0 新增）
+
+**首页「作品」区**：`getFeaturedWorks(4)`，首件跨两列（bento 层次）；标题右侧「全部作品 →」。
+
+**`/works/`**：全部作品 + 分类筛选（客户端无刷新，单行 chip，不做侧边栏多级筛选）。
+
+**`/works/<key>/`（每件一个静态路由）**：参数条（年份 / 分类 / 软件栈 / 分工，等宽小字右对齐）→ 大图（`object-fit: contain`，**详情页不裁构图**）→ 视频类给「在原站观看」按钮 → 上一个/下一个翻页。**可分享、可被索引**——这是灯箱做不到的（灯箱丢失 URL）。
+
+**卡片**：
+
+| 元素 | 规格 |
+| --- | --- |
+| 结构 | 封面（`<a>`）+ 标题（`<a href=详情>`）两个平级链接，**不嵌套 `<a>`** |
+| 封面 | 图片作品 → 本地图（自动探测 `public/works/<key>.*`）→ 缓存/直推封面 → 主题渐变占位（带 `COVER PENDING` 角标，永不裂图） |
+| 比例 | 图片默认 16/9；竖屏视频 9/16；可用 `ratio` 覆盖 |
+| 角标 | 平台徽标**左上**、时长**右下**，`backdrop-filter` 玻璃底，避开封面主体（安全区内缩） |
+| 悬停 | 封面 `scale(1.02)` 600ms + 播放圆环淡入 + `translateY(-2px)` + 描边提亮；**不自动播放** |
+| 跨列 | 横屏视频与首页首件跨 2 列；竖屏占 1 列；`grid-auto-flow: dense` 自动填缝 |
+
+**筛选联动**：悬停某张卡时同组其它卡 `opacity: .52` + 降饱和（纯 CSS `:has()`，零 JS）。
+
+> 数据源与操作步骤见 **`docs/WORKS.md`**；封面抓取见 §8.4 与 `scripts/fetch-covers.mjs`。
+
 ---
 
 ## 8. 交互与动效规范（v2.1：大胆加码，铁律 6 解除）
@@ -574,13 +600,17 @@ Giscus 评论（client:visible）
 | 扫光（装置 1） | `.txt-grad` / `.btn-primary` / 品牌字 背景位置往返 | `--dur-sweep` 9s 无限交替 |
 | 环境光球（装置 2） | `body::before/::after` | `blur(110px)`，`--dur-ambient` 30s 无限交替 |
 | 跑马灯（装置 5） | `.ticker` | `--dur-ticker` 36s 线性无限，hover 暂停 |
-| hover 微交互 | 纯 CSS | 卡片：抬升 4px + scale + 光晕强化；链接/标签变色 |
+| hover 微交互 | 纯 CSS | 卡片：`translateY(-2px)` + 描边提亮 + 光晕强化；链接/标签变色 |
+
+> **v3.0 修订（调研结论）**：hover 位移从 4px 收紧到 **-2px**、缓动统一用 `--ease-ui: cubic-bezier(.2,.8,.2,1)`、**禁止 overshoot/spring**（`--ease-spring` 已删除未使用）；交互时长锁 120–300ms。缩放仅用于封面（最大 `scale(1.02)`，600ms）——不做卡片整体放大/晃动。
 
 ### 8.2 View Transitions
 
 - 渐进增强：`<ClientRouter />` 在浏览器支持 View Transitions API 时生效，不支持时**直接普通导航**，内容不依赖过渡渲染。
 - 过渡期间禁止布局跳动（图片必须有宽高）。
 - `prefers-reduced-motion: reduce`：过渡动画归零，页面瞬时切换。
+- **换页不重播首屏（v3.0）**：`astro:after-swap` 时给 `<html>` 打 `data-nav`，`initReveal()` 对首屏（`top < innerHeight`）元素直接定稿 `is-in`；`html[data-nav] .side-card/.char` 关闭入场动画。这消除了「每次点导航都重新演一遍」的廉价感，是性价比最高的一条。
+- **持久元素**：跑马灯 `Ticker` 带 `transition:persist="ticker"`，跨页不重启滚动；环境光球是 `body::before/::after`（非 DOM），本就不重启。
 
 ### 8.3 GSAP（不引入，v2.0 决策）
 
@@ -591,10 +621,22 @@ Giscus 评论（client:visible）
 
 | 交互 | 规格 |
 | --- | --- |
-| 卡片 hover | `translateY(-2px)` + 背景 `--surface → --surface-raised` + 边框 `--border → --border-strong`，`--dur-base` |
+| 卡片 hover | `translateY(-2px)` + 背景 `--surface → --surface-raised` + 边框 `--border → --border-strong`，`--dur-fast`（`--ease-ui`） |
 | 按钮 hover | 主：`--accent → --accent-strong`；次：加 `--accent-soft` 底，`--dur-fast` |
 | 链接 | 下划线色 `--accent-2` → hover `--accent-strong`，`--dur-fast` |
 | 主题切换 | 点击即时切换 + localStorage，无动画 |
+| **spotlight（v3.0）** | 指向卡片时跟随鼠标的径向高光：JS 逐卡绑定 `pointermove` → rAF 合并 → 写 `--mx/--my`；仅 `(hover: hover) and (pointer: fine)` 且非 reduced-motion 启用；矩形在 `pointerenter` 缓存，避免反复 layout |
+| **图片淡入（v3.0）** | `.js img[data-fade]` 初始 `opacity: 0`，`load`/`error` 后加 `is-loaded` 淡入 `--dur-base`；**无 JS 时始终可见**（不会白屏） |
+| **封面兜底（v3.0）** | 捕获 `error`：先换 `data-fallback`（YouTube `maxresdefault → hqdefault`），再失败加 `is-broken` 隐藏裂图露出容器底色 |
+| **筛选重排（v3.0）** | 客户端按 `data-cat` 切 `hidden`，重新出现的卡片加 `is-pop` 播 480ms `work-in`，560ms 后由 JS 摘除 |
+
+### 8.4.1 视频封面管线（v3.0）
+
+- **构建零网络**：`astro build` 只读 `src/data/video-covers.json`；抓取由 `npm run covers` 独立预热 —— 可离线构建、可复现、不受第三方站点抽风影响。
+- **YouTube 零请求直推**：解析 ID → `i.ytimg.com/vi/<id>/maxresdefault.jpg`，失败回落 `hqdefault`。
+- **哔哩哔哩**：`api.bilibili.com/x/web-interface/view` → `data.pic` + `@672w_378h_1c.webp`；展示时 `referrerpolicy="no-referrer"` 绕过防盗链。
+- **抖音 / 其它**：跟随跳转抓 `og:image`（抖音风控可能失败）。
+- **兜底**：主题渐变封面 + `COVER PENDING` 角标，**永不裂图、绝不阻塞构建**。操作见 `docs/WORKS.md`。
 
 ### 8.5 无障碍与降级
 

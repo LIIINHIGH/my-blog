@@ -21,7 +21,7 @@ const cvIndex = [...post.category].reduce((s, c) => s + c.charCodeAt(0), 0) % 4;
       <span class="pill pill-muted pc-cat">{post.category}</span>
     </a>
   ) : (
-    <a class:list={['card', 'pc', `pc-${variant}`]} href={href} data-reveal>
+    <a class:list={['card', 'pc', `pc-${variant}`]} href={href} data-reveal data-spot>
       <div class:list={['pc-cover', `cv-${cvIndex}`]}>
         <span class="pc-glyph" aria-hidden="true">{glyph}</span>
         <span class="pill pc-cat-cv">{post.category}</span>

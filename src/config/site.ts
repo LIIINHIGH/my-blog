@@ -30,6 +30,7 @@ export const SITE: SiteConfig = {
   nav: [
     { key: 'home', label: '首页', href: '/' },
     { key: 'posts', label: '文章', href: '/posts/' },
+    { key: 'works', label: '作品', href: '/works/' },
     { key: 'categories', label: '分类', href: '/categories/' },
     { key: 'tags', label: '标签', href: '/tags/' },
     { key: 'archive', label: '归档', href: '/archive/' },

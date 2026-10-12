@@ -14,7 +14,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "build:only": "astro build",
-    "fonts": "node scripts/prepare-fonts.mjs"
+    "fonts": "node scripts/prepare-fonts.mjs",
+    "covers": "node scripts/fetch-covers.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.0.1",

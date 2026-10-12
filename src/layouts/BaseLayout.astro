@@ -147,6 +147,9 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
             els.forEach(function (el) { el.classList.add('is-in'); });
             return;
           }
+          // 换页（ClientRouter）时首屏元素直接定稿，不重播进场——消除「每次翻页都重新演一遍」的廉价感
+          var fresh = doc.hasAttribute('data-nav');
+          var fold = window.innerHeight || 800;
           if (!io) {
             io = new IntersectionObserver(function (entries) {
               entries.forEach(function (en) {
@@ -155,10 +158,85 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
             }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
           }
           els.forEach(function (el, i) {
+            if (fresh && el.getBoundingClientRect().top < fold) { el.classList.add('is-in'); return; }
             if (!el.style.transitionDelay) { el.style.transitionDelay = Math.min(i % 6, 5) * 60 + 'ms'; }
             io.observe(el);
           });
         }
+
+        /* 图片淡入：base 样式始终可见（无 JS 也不会白屏），仅在 .js 生效时先透明再淡入 */
+        function initFade() {
+          document.querySelectorAll('img[data-fade]:not(.is-loaded)').forEach(function (img) {
+            if (img.complete && img.naturalWidth > 0) { img.classList.add('is-loaded'); return; }
+            var done = function () { img.classList.add('is-loaded'); };
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
+        }
+
+        /* 封面兜底：远端缩略图拉不到时换用 hq 尺寸，再失败就交给 CSS 占位背景 */
+        document.addEventListener('error', function (e) {
+          var img = e.target;
+          if (!img || img.tagName !== 'IMG') return;
+          var fb = img.getAttribute('data-fallback');
+          if (fb && img.src !== fb) { img.setAttribute('data-fallback', ''); img.src = fb; return; }
+          img.classList.add('is-loaded', 'is-broken');
+        }, true);
+
+        /* 作品分类筛选（客户端，无刷新） */
+        document.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-filter]') : null;
+          if (!btn) return;
+          var root = btn.closest('[data-works]') || document;
+          var cat = btn.getAttribute('data-filter');
+          root.querySelectorAll('[data-filter]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          var shown = 0;
+          root.querySelectorAll('[data-work]').forEach(function (card) {
+            var slot = card.parentElement || card;
+            var hit = cat === '*' || card.getAttribute('data-cat') === cat;
+            slot.hidden = !hit;
+            if (hit) {
+              shown++;
+              card.classList.add('is-in');
+              card.classList.add('is-pop');
+              setTimeout(function () { card.classList.remove('is-pop'); }, 560);
+            }
+          });
+          var legend = root.querySelector('[data-works-count]');
+          if (legend) legend.textContent = cat === '*' ? legend.getAttribute('data-total') || legend.textContent : shown + ' 件';
+        });
+
+        /* 鼠标跟随高光（spotlight）：缓存矩形 + rAF 合并，逐卡绑定，指针设备才启用 */
+        function initSpotlight() {
+          if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) return;
+          document.querySelectorAll('[data-spot]:not(.spot-bound)').forEach(function (el) {
+            el.classList.add('spot-bound');
+            var rect = null;
+            var x = 0, y = 0, queued = false;
+            function flush() {
+              queued = false;
+              el.style.setProperty('--mx', x + 'px');
+              el.style.setProperty('--my', y + 'px');
+            }
+            el.addEventListener('pointerenter', function () { rect = el.getBoundingClientRect(); });
+            el.addEventListener('pointermove', function (e) {
+              if (!rect) rect = el.getBoundingClientRect();
+              x = e.clientX - rect.left;
+              y = e.clientY - rect.top;
+              if (!queued) { queued = true; requestAnimationFrame(flush); }
+            });
+            el.addEventListener('pointerleave', function () { rect = null; });
+          });
+        }
+
+        document.addEventListener('astro:after-swap', function () {
+          // 标记「这是一次客户端换页」，供 initReveal 跳过首屏重播
+          doc.setAttribute('data-nav', '');
+        });
 
         function applyStoredTheme() {
           // ClientRouter 每次导航会用新页面 <html> 属性覆盖 root（swapRootAttributes）。
@@ -171,7 +249,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           }
         }
 
-        function refresh() { applyStoredTheme(); syncThemePressed(); initReveal(); }
+        function refresh() { applyStoredTheme(); syncThemePressed(); initReveal(); initFade(); initSpotlight(); }
         window.__dshRefresh = refresh;
         document.addEventListener('astro:page-load', refresh);
         if (document.readyState === 'loading') {

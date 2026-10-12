@@ -1,0 +1,314 @@
+---
+import type { WorkItem } from '../types/works';
+import { PLATFORM_META, coverVariant, parseVideo, ratioToPadding, resolveCover, resolveRatio } from '../lib/works';
+
+interface Props {
+  work: WorkItem;
+  /** 网格序号（用于错峰进场） */
+  index?: number;
+  /** 首屏可见的卡片优先加载 */
+  eager?: boolean;
+}
+
+const { work, index = 0, eager = false } = Astro.props;
+
+const isVideo = work.kind === 'video';
+const platform = work.platform ?? (work.video ? parseVideo(work.video).platform : 'other');
+const cover = resolveCover(work);
+const ratio = resolveRatio(work);
+const pad = ratioToPadding(ratio);
+const variant = coverVariant(work.key);
+const category = work.category ?? '作品';
+const detailHref = `/works/${work.key}/`;
+const glyph = work.title.replace(/[·\s].*$/, '').slice(0, 1);
+
+/** 封面点击：视频 → 原站外跳；图片 → 站内详情页（可分享、可被索引） */
+const coverHref = isVideo ? work.video : detailHref;
+const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<article
+  class:list={['wcard', 'card', isVideo && 'wcard-video']}
+  data-work
+  data-cat={category}
+  data-spot
+  style={`--i:${index}`}
+  data-reveal
+>
+  <a class="wc-cover" href={coverHref} {...coverTarget} aria-label={isVideo ? `在原站观看：${work.title}` : `查看作品：${work.title}`}>
+    <span class="wc-frame" style={`--wr:${pad}`}>
+      {
+        cover.src ? (
+          <img
+            class="wc-img"
+            src={cover.src}
+            alt={work.title}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            referrerpolicy="no-referrer"
+            width="800"
+            height="450"
+            data-fade
+            data-fallback={cover.fallbackSrc}
+          />
+        ) : (
+          <span class:list={['wc-fallback', `cv-${variant}`]} aria-hidden="true">
+            <span class="wc-glyph">{glyph}</span>
+            {work.kind === 'video' && <span class="wc-fallback-tag mono">COVER PENDING</span>}
+          </span>
+        )
+      }
+      <span class="wc-shade" aria-hidden="true" />
+      {isVideo && (
+        <span class="wc-play" aria-hidden="true">
+          <span class="wc-ring"><span class="wc-tri">▶</span></span>
+        </span>
+      )}
+      <span class="wc-plat mono">
+        <span class="wc-plat-glyph">{isVideo ? PLATFORM_META[platform].glyph : 'IMG'}</span>
+        {isVideo ? PLATFORM_META[platform].label : ratio.replace('/', ':')}
+      </span>
+      {work.duration && <span class="wc-dur mono">{work.duration}</span>}
+    </span>
+  </a>
+
+  <div class="wc-body">
+    <div class="wc-head">
+      <h3 class="wc-title"><a href={detailHref}>{work.title}</a></h3>
+      <span class="wc-year mono">{work.year}</span>
+    </div>
+    {work.desc && <p class="wc-desc">{work.desc}</p>}
+    <div class="wc-foot">
+      <span class="wc-cat mono">{category}</span>
+      {work.tools && work.tools.length > 0 && (
+        <span class="wc-tools">
+          {work.tools.slice(0, 2).map((t) => <span class="pill pill-muted">{t}</span>)}
+        </span>
+      )}
+      <span class="wc-more">详情 →</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* 悬停某张卡时同组其他卡降透明度——纯 CSS 联动（:has），零 JS */
+  :global(.works:has(.wcard:hover)) .wcard:not(:hover) {
+    opacity: 0.52;
+    filter: saturate(0.8);
+  }
+  .wcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    transition: opacity var(--dur-base) var(--ease-out), filter var(--dur-base) var(--ease-out),
+      transform var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+  }
+  .wcard:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+  .wc-cover {
+    display: block;
+    color: var(--text);
+  }
+  .wc-frame {
+    position: relative;
+    display: block;
+    height: 0;
+    padding-top: var(--wr, 56.25%);
+    overflow: hidden;
+    background: var(--bg-deep);
+  }
+  /* 缩略图：慢速轻微放大（600ms，最高 1.02，不做夸张缩放） */
+  .wc-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.001);
+    transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+  }
+  .wcard:hover .wc-img {
+    transform: scale(1.02);
+  }
+  .wc-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .wcard:hover .wc-fallback {
+    transform: scale(1.02);
+  }
+  .wc-glyph {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    color: rgb(255 255 255 / 0.16);
+    letter-spacing: var(--tracking-tight);
+  }
+  .wc-fallback-tag {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: rgb(255 255 255 / 0.42);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  /* 顶部压暗让角标可读 + 底部渐深压实边缘（不用大范围遮罩，保持通透） */
+  .wc-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.42) 0%, rgb(0 0 0 / 0) 46%, rgb(0 0 0 / 0.34) 100%);
+    opacity: 0.9;
+    transition: opacity var(--dur-fast) var(--ease-ui);
+  }
+  .wcard:hover .wc-shade {
+    opacity: 1;
+  }
+  .wc-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-ui);
+  }
+  .wc-ring {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.42);
+    background: rgb(0 0 0 / 0.42);
+    backdrop-filter: blur(8px) saturate(1.2);
+    transform: scale(0.94);
+    transition: transform var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+  }
+  .wc-tri {
+    color: #fff;
+    font-size: 14px;
+    padding-left: 3px;
+  }
+  .wcard:hover .wc-play {
+    opacity: 1;
+  }
+  .wcard:hover .wc-ring {
+    transform: scale(1);
+    border-color: rgb(255 255 255 / 0.75);
+  }
+  /* 角标：平台左上、时长右下（安全区内缩，不压封面主体） */
+  .wc-plat {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 11px;
+    opacity: 0.92;
+  }
+  .wc-plat-glyph {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .wc-dur {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(0 0 0 / 0.58);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 11px;
+  }
+  .wc-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    flex: 1;
+  }
+  .wc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .wc-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-h3);
+    line-height: 1.3;
+  }
+  .wc-title a {
+    color: var(--text);
+    transition: color var(--dur-fast) var(--ease-ui);
+  }
+  .wcard:hover .wc-title a {
+    color: var(--accent);
+  }
+  .wc-year {
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .wc-desc {
+    margin: 0;
+    font-size: var(--fs-small);
+    line-height: 1.65;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wc-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  .wc-cat {
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+  .wc-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wc-more {
+    margin-left: auto;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity var(--dur-fast) var(--ease-ui), transform var(--dur-base) var(--ease-out);
+  }
+  .wcard:hover .wc-more {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,89 @@
+# 作品集使用手册（/works/）
+
+作品的**唯一数据源**是 `src/config/works.ts`。加一件作品 = 加一条数据（+ 可选的一张图）。
+
+## 1. 加图片作品（最简单的路径）
+
+1. 把图片放进 `public/works/`，**文件名 = 这条作品的 `key`**：
+
+```
+public/works/rainy-street-lumen.jpg     ← key: 'rainy-street-lumen'
+```
+
+2. 在 `src/config/works.ts` 里加一条：
+
+```ts
+{
+  key: 'rainy-street-lumen',        // 必须与文件名一致（自动探测靠它）
+  title: '雨夜街景 · Lumen 全动态光照',
+  kind: 'image',
+  desc: '一句话说明（列表卡显示 2 行，详情页全文）',
+  year: 2026,
+  category: '场景',                  // 分类 = 筛选按钮
+  tools: ['Unreal Engine 5', 'Blender'],
+  role: '独立完成（场景 / 灯光 / 后期）',
+  ratio: '16/9',                    // 可选：16/9 · 4/3 · 1/1 · 9/16 · 21/9
+}
+```
+
+支持的扩展名：`.jpg` `.jpeg` `.png` `.webp` `.avif` `.svg`（按这个顺序探测，命中即用）。
+另外也支持 `<key>-cover.jpg`（专门给卡片用的裁切版）。
+
+> 图片不存在时**不会裂图**：卡片和详情页显示主题渐变占位 + 提示该放哪个文件。所以你可以先写数据、后补图。
+
+**建议规格**：列表卡按 16:9 或 4:3 裁切显示；详情页用 `object-fit: contain` **不裁构图**，长边 1600–2560px、单文件 < 800KB 即可（详情页大图不压缩）。
+
+## 2. 加视频作品（自动抓封面）
+
+```ts
+{
+  key: 'niagara-burst',
+  title: 'Niagara 特效 · 能量爆裂循环',
+  kind: 'video',
+  desc: '……',
+  year: 2026,
+  category: '特效',
+  tools: ['Unreal Engine 5', 'Niagara'],
+  video: 'https://www.bilibili.com/video/BV1CCy7YkEvm',   // 粘链接就行
+  duration: '0:42',        // 可选，右下角时长徽标
+  vertical: true,          // 抖音竖屏才写；横屏省略
+}
+```
+
+然后抓封面：
+
+```powershell
+npm run covers            # 只补缺失的
+npm run covers -- --force # 全部重抓
+npm run covers -- --dry   # 只看会抓什么
+```
+
+结果写进 `src/data/video-covers.json`（**提交进仓库**，构建时零网络请求）。
+
+### 封面是怎么来的
+
+| 平台 | 方式 | 说明 |
+| --- | --- | --- |
+| **YouTube** | **零请求直推** | 从链接解析 ID → `i.ytimg.com/vi/<id>/maxresdefault.jpg`；拉不到时组件自动换 `hqdefault` |
+| **哔哩哔哩** | 抓 API | `api.bilibili.com/x/web-interface/view?bvid=…` → `data.pic`，追加 `@672w_378h_1c.webp` 拿压缩 WebP；展示时带 `referrerpolicy="no-referrer"` 绕过防盗链 |
+| **抖音** | 抓 og:image | 短链跟随跳转后解析 `og:image`；**抖音风控较严，可能失败** |
+| **其它** | 抓 og:image | 通用兜底 |
+| **抓不到** | 主题渐变封面 | 显示「COVER PENDING」角标，**不影响构建**，永不裂图 |
+
+想完全掌控：直接写 `cover: '/works/xxx.jpg'`（本地）或远端 URL，优先级最高。
+
+> 构建（`npm run build`）**从不发网络请求**——封面只读缓存文件。所以构建可离线、可复现、不会因为第三方站点抽风而失败。
+
+## 3. 首页与详情页
+
+- 首页「作品」区：取 `featured: true` 优先，共 4 件（`getFeaturedWorks(4)`）；首件跨两列。
+- `/works/`：全部作品 + 分类筛选（客户端，无刷新）。
+- `/works/<key>/`：详情页——参数条（年份 / 分类 / 软件栈 / 分工）、大图（不裁）、原站观看按钮、上一个/下一个翻页。**每件作品一个可分享、可被搜索引擎索引的 URL**。
+
+## 4. 版式规则（照做就不廉价）
+
+- 卡片：1px 描边 + 12px 圆角，**不用阴影堆叠**；悬停只做 `translateY(-2px)` + 描边提亮 + 封面 1.02 倍慢速放大。
+- 角标：平台标左上、时长右下，都带 `backdrop-filter` 玻璃底，自动避开封面主体。
+- 视频卡**不自动播放**：多个静音预览同屏 = 灾难。
+- 横屏视频跨两列、竖屏占一列，`grid-auto-flow: dense` 自动填缝。
+- 悬停一张卡时同组其它卡降透明度（纯 CSS `:has()`），这是「联动」而不是「花哨」。

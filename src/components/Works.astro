@@ -1,0 +1,136 @@
+---
+import type { WorkItem } from '../types/works';
+import WorkCard from './WorkCard.astro';
+
+interface Props {
+  items: WorkItem[];
+  /** 显示分类筛选（首页只放 4 条时关闭） */
+  filter?: boolean;
+  /** 每卡独占一整行的宽幅变体（首页首件） */
+  featureFirst?: boolean;
+}
+
+const { items, filter = false, featureFirst = false } = Astro.props;
+const cats = [...new Set(items.map((w) => w.category).filter((c): c is string => Boolean(c)))];
+const videoCount = items.filter((w) => w.kind === 'video').length;
+---
+
+<div class="works-wrap" data-works>
+  {
+    filter && cats.length > 1 ? (
+      <div class="works-filter" role="group" aria-label="按分类筛选作品">
+        <button class="wf-btn" type="button" data-filter="*" aria-pressed="true">
+          全部 <span class="wf-n mono">{items.length}</span>
+        </button>
+        {cats.map((cat) => (
+          <button class="wf-btn" type="button" data-filter={cat} aria-pressed="false">
+            {cat} <span class="wf-n mono">{items.filter((w) => w.category === cat).length}</span>
+          </button>
+        ))}
+        <span class="wf-legend mono" data-works-count data-total={`${items.length} 件 · ${videoCount} 条视频`}>
+          {items.length} 件 · {videoCount} 条视频
+        </span>
+      </div>
+    ) : null
+  }
+
+  {
+    items.length ? (
+      <div class="works">
+        {items.map((w, i) => {
+          /** 横屏视频与首页首件跨两列；竖屏视频占一列（配 grid-auto-flow: dense 自动填缝） */
+          const span = (featureFirst && i === 0) || (w.kind === 'video' && !w.vertical) ? 2 : 1;
+          return (
+            <div class="work-slot" data-span={span}>
+              <WorkCard work={w} index={i} eager={i < 2} />
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      <p class="works-empty">
+        还没有作品——把图丢进 <code>public/works/</code>，或在 <code>src/config/works.ts</code> 里加一条。
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .works-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .works-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .wf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: var(--border-w) solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--fs-caption);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .wf-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .wf-btn[aria-pressed='true'] {
+    color: var(--bg-deep);
+    border-color: transparent;
+    background: var(--grad-accent);
+  }
+  .wf-n {
+    opacity: 0.7;
+  }
+  .wf-legend {
+    margin-left: auto;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+  .works {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 316px), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+    grid-auto-flow: dense;
+  }
+  .work-slot {
+    min-width: 0;
+  }
+  @media (min-width: 1000px) {
+    /* 跨列卡片：横屏视频 / 首页首件——打破均匀网格形成 bento 层次 */
+    .work-slot[data-span='2'] {
+      grid-column: span 2;
+    }
+  }
+  .works-empty {
+    padding: var(--space-5);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+  }
+  .works-empty code {
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+  }
+  @media (max-width: 640px) {
+    .wf-legend {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>

@@ -532,6 +532,74 @@
   animation-timing-function: var(--ease-out);
 }
 
+/* ④ 图片淡入——base 始终可见，仅 JS 可用时先透明再淡入（无 JS 不会白屏） */
+.js img[data-fade] {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.js img[data-fade].is-loaded {
+  opacity: 1;
+}
+
+/* 远端封面彻底拉不到时隐藏裂图，露出容器底色（永不出现碎图图标） */
+img.is-broken {
+  visibility: hidden;
+}
+
+/* ⑤ 客户端换页（ClientRouter）后不再重播首屏进场动画——避免「每次翻页重演一遍」 */
+html[data-nav] .side-card,
+html[data-nav] .char {
+  animation: none;
+}
+
+html[data-nav] .char {
+  opacity: 1;
+  transform: none;
+}
+
+/* ⑥ 筛选后的卡片重新出现（brief 弹入，560ms 内由 JS 摘除） */
+@keyframes work-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wcard.is-pop {
+  animation: work-in 480ms var(--ease-out) both;
+}
+
+/* ⑦ 鼠标跟随高光（spotlight）：位置由 JS 以 --mx/--my 写入，纯 CSS 渲染 */
+.js [data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+
+.js [data-spot]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--accent) 14%, transparent),
+    transparent 62%
+  );
+  z-index: 0;
+}
+
+.js [data-spot]:hover::after {
+  opacity: 1;
+}
+
 /* —— 关键帧（统一在此声明，组件内不得自造一套） —— */
 @keyframes sweep {
   from {
@@ -582,6 +650,13 @@
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .js img[data-fade],
+  .js [data-spot]::after,
+  .wcard.is-pop {
+    opacity: 1 !important;
     animation: none !important;
     transition: none !important;
   }
