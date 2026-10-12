@@ -7,7 +7,7 @@ export type WorkKind = 'image' | 'video';
 export type VideoPlatform = 'bilibili' | 'youtube' | 'douyin' | 'vimeo' | 'other';
 
 /** 卡片比例（竖屏视频用 9/16，宽幅渲染图用 21/9） */
-export type WorkRatio = '16/9' | '4/3' | '1/1' | '9/16' | '21/9';
+export type WorkRatio = '16/9' | '4/3' | '1/1' | '4/5' | '9/16' | '21/9';
 
 export interface WorkItem {
   /** 稳定 slug：封面缓存键、图片自动探测文件名（public/works/<key>.jpg） */
