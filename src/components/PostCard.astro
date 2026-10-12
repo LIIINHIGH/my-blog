@@ -50,7 +50,9 @@ const cvIndex = [...post.category].reduce((s, c) => s + c.charCodeAt(0), 0) % 4;
     gap: var(--space-3);
     color: var(--text);
   }
-  /* 装置 6：主题派生的饱和色块封面（同一构造，四种角度变体） */
+  /* 装置 6：主题派生的饱和色块封面（同一构造，四种角度变体）
+     ⚠️ .cv-0~3 定义在 global.css（共享工具类）——卡片组件的作用域样式**无法**作用到
+     子组件里使用它的元素（WorkCard 也用同一套兜底封面），所以必须放在全局。 */
   .pc-cover {
     position: relative;
     display: flex;
@@ -61,22 +63,6 @@ const cvIndex = [...post.category].reduce((s, c) => s + c.charCodeAt(0), 0) % 4;
     border-radius: var(--radius-sm);
     border: var(--border-w) solid var(--border);
     overflow: hidden;
-  }
-  .cv-0 {
-    background-image: linear-gradient(135deg, var(--accent) 0%, transparent 62%),
-      linear-gradient(315deg, var(--accent-2) 0%, transparent 58%), var(--bg-deep);
-  }
-  .cv-1 {
-    background-image: linear-gradient(115deg, var(--accent-3) 0%, transparent 60%),
-      linear-gradient(295deg, var(--accent) 0%, transparent 56%), var(--bg-deep);
-  }
-  .cv-2 {
-    background-image: linear-gradient(160deg, var(--accent-2) 0%, transparent 58%),
-      linear-gradient(340deg, var(--accent-3) 0%, transparent 60%), var(--bg-deep);
-  }
-  .cv-3 {
-    background-image: linear-gradient(95deg, var(--accent) 0%, var(--accent-3) 46%, transparent 78%),
-      var(--bg-deep);
   }
   .pc-glyph {
     font-family: var(--font-display);

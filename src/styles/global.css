@@ -482,6 +482,33 @@
 }
 
 /* ===========================================================================
+   装置 6（共享工具类）：主题派生的饱和色块封面 cv-0~3
+   —— 文章卡与作品卡共用同一套兜底封面。必须放在全局：卡片组件的
+      作用域样式（data-astro-cid-*）作用不到子组件里使用该类的元素。
+      颜色全部来自主题 token，四套主题自动一致。
+   =========================================================================== */
+
+.cv-0 {
+  background-image: linear-gradient(135deg, var(--accent) 0%, transparent 62%),
+    linear-gradient(315deg, var(--accent-2) 0%, transparent 58%), var(--bg-deep);
+}
+
+.cv-1 {
+  background-image: linear-gradient(115deg, var(--accent-3) 0%, transparent 60%),
+    linear-gradient(295deg, var(--accent) 0%, transparent 56%), var(--bg-deep);
+}
+
+.cv-2 {
+  background-image: linear-gradient(160deg, var(--accent-2) 0%, transparent 58%),
+    linear-gradient(340deg, var(--accent-3) 0%, transparent 60%), var(--bg-deep);
+}
+
+.cv-3 {
+  background-image: linear-gradient(95deg, var(--accent) 0%, var(--accent-3) 46%, transparent 78%),
+    var(--bg-deep);
+}
+
+/* ===========================================================================
    动效层（装置 8：显现加强；装置 1/2/5：扫光 / 漂移 / 跑马灯）
    —— 无 JS 时内容直接可见；仅在 JS 可用时启用「初始隐藏 + 显现」
    =========================================================================== */

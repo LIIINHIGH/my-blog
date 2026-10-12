@@ -12,10 +12,11 @@
     "start": "astro dev",
     "build": "node scripts/prepare-fonts.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && node scripts/check-tokens.mjs",
     "build:only": "astro build",
     "fonts": "node scripts/prepare-fonts.mjs",
-    "covers": "node scripts/fetch-covers.mjs"
+    "covers": "node scripts/fetch-covers.mjs",
+    "tokens:check": "node scripts/check-tokens.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.0.1",

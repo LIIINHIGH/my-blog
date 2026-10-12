@@ -1,10 +1,10 @@
 {
   "$meta": {
     "name": "dsh-blog-design-tokens",
-    "version": "2.4.0",
-    "status": "authoritative (per workspace design-system spec + v2.1 bold + v2.2 recolor + v2.4 fonts/identity)",
+    "version": "3.0.0",
+    "status": "authoritative (per workspace design-system spec + v2.1 bold + v2.2 recolor + v2.4 fonts/identity + v3.0 home/works/motion)",
     "date": "2026-09-10",
-    "source": "《博客设计系统与配色主题参考.md（可直接喂给dsh）》§三/§四 → docs/SPEC.md §3；v2.2 换色（低彩度中性底 + 单一高彩度焦点 + 相邻色相渐变）",
+    "source": "《博客设计系统与配色主题参考.md（可直接喂给dsh）》§三/§四 → docs/SPEC.md §3；v2.2 换色（低彩度中性底 + 单一高彩度焦点 + 相邻色相渐变）；v3.0 动效收紧（§8.4）",
     "mirror": "src/styles/tokens.css",
     "rule": "结构 token 四套主题共用、禁止修改；四套主题只覆盖颜色类变量。修改本文件必须同一次 commit 内同步 tokens.css。"
   },
@@ -40,10 +40,29 @@
       },
       "easing": {
         "out": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "inOut": "cubic-bezier(0.65, 0, 0.35, 1)"
+        "inOut": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "ui": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "note": "v3.0：新增 --ease-ui 专用于交互（hover/描边/徽标）；**overshoot / spring 缓动已删除**（调研结论：回弹=廉价），原 --ease-spring 不再存在；磁吸按钮回位用 cubic-bezier(.22,1,.36,1)"
+      },
+      "limits": {
+        "hoverTranslate": "-2px（v3.0 由 4px 收紧）",
+        "coverScale": "1.02（600ms）",
+        "magnetDisplacement": "≤10px",
+        "tiltDeg": "禁用（4~6° 也不加——卡片含长文字，斜视发虚）",
+        "note": "判据：只用 transform/opacity、位移小、200~500ms、曲线无回弹、方向与层级语义一致"
       },
       "allowed": ["滚动显现(强)", "页面过渡", "hover 微交互", "无限循环(扫光/跑马灯/环境光球/呼吸灯)"],
-      "forbidden": ["与语义无关的弹跳抖动"]
+      "forbidden": ["与语义无关的弹跳抖动"],
+      "v3_0_added": [
+        "spotlight 鼠标跟随高光（--mx/--my，rAF 合并，仅 (hover:hover) and (pointer:fine)）",
+        "磁吸按钮 [data-magnet]（位移 ≤10px，rAF+lerp，跟随期间 transition:none）",
+        "共享元素过渡 transition:name=cover-<key>（作品卡 → 详情页）",
+        "图片淡入 img[data-fade] → .is-loaded（无 JS 时始终可见）",
+        "换页不重播：astro:after-swap 打 data-nav，首屏直接终态",
+        "Ticker transition:persist=\"ticker\" 跨页不重启",
+        "grid-auto-flow: dense + 横屏视频/首件跨 2 列（bento 层次）",
+        "逻辑联动 :has()：悬停某卡时同级卡 opacity .52 + 降饱和"
+      ]
     },
     "typography": {
       "leadingBody": 1.75,
