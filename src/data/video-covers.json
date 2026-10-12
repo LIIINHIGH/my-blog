@@ -1,8 +1,8 @@
 {
   "$meta": {
-    "note": "视频封面缓存（由 `npm run covers` 生成，勿手改）。键 = works.ts 里的 work.key，值 = 封面图直链。缺失时组件自动退回主题渐变封面。",
-    "version": 1,
-    "updatedAt": "2026-10-12T06:08:02.929Z"
+    "note": "视频封面缓存（由 `npm run covers` 生成，勿手改）。键 = works.ts 里的 work.key，值 = 本地 /covers/xxx 或远端直链。缺失时组件自动退回主题渐变封面。",
+    "version": 2,
+    "updatedAt": "2026-10-12T06:25:51.139Z"
   },
   "reel-2026": "https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg"
 }

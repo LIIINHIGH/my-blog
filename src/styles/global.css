@@ -574,8 +574,7 @@ html[data-nav] .char {
   animation: work-in 480ms var(--ease-out) both;
 }
 
-/* ⑦ 鼠标跟随高光（spotlight）：位置由 JS 以 --mx/--my 写入，纯 CSS 渲染 */
-.js [data-spot] {
+/* ⑦ 鼠标跟随高光（spotlight）：位置由 JS 以 --mx/--my 写入，纯 CSS 渲染 */.js [data-spot] {
   position: relative;
   isolation: isolate;
 }
@@ -598,6 +597,15 @@ html[data-nav] .char {
 
 .js [data-spot]:hover::after {
   opacity: 1;
+}
+
+/* ⑧ 磁吸按钮：跟随期间不加 transition（否则二次延迟），离开后由 transition 缓回 */
+.js [data-magnet].is-magnet {
+  transition: none;
+}
+
+.js [data-magnet] {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* —— 关键帧（统一在此声明，组件内不得自造一套） —— */
@@ -655,6 +663,7 @@ html[data-nav] .char {
   }
   .js img[data-fade],
   .js [data-spot]::after,
+  .js [data-magnet],
   .wcard.is-pop {
     opacity: 1 !important;
     animation: none !important;

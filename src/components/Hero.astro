@@ -65,7 +65,11 @@ const wBadge = workPreview
       cta.length ? (
         <div class="hero-cta" data-reveal>
           {cta.map((c) => (
-            <a class:list={['btn', c.primary ? 'btn-primary' : 'btn-secondary']} href={c.href}>
+            <a
+              class:list={['btn', c.primary ? 'btn-primary' : 'btn-secondary']}
+              href={c.href}
+              {...(c.primary ? { 'data-magnet': '' } : {})}
+            >
               {c.label}
             </a>
           ))}

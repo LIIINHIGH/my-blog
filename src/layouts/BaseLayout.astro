@@ -164,13 +164,22 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           });
         }
 
-        /* 图片淡入：base 样式始终可见（无 JS 也不会白屏），仅在 .js 生效时先透明再淡入 */
+        /* 图片淡入 + YouTube 占位图检测：
+           maxresdefault 不存在时不返回 404，而是 HTTP 200 的 120×90 灰图 → 用 naturalWidth 判定并换 hq */
         function initFade() {
           document.querySelectorAll('img[data-fade]:not(.is-loaded)').forEach(function (img) {
-            if (img.complete && img.naturalWidth > 0) { img.classList.add('is-loaded'); return; }
-            var done = function () { img.classList.add('is-loaded'); };
-            img.addEventListener('load', done, { once: true });
-            img.addEventListener('error', done, { once: true });
+            function finish() {
+              var fb = img.getAttribute('data-fallback');
+              if (fb && img.naturalWidth > 0 && img.naturalWidth <= 120 && img.src !== fb) {
+                img.setAttribute('data-fallback', '');
+                img.src = fb;
+                return; // 换源后重新走一次 load
+              }
+              img.classList.add('is-loaded');
+            }
+            if (img.complete) { finish(); return; }
+            img.addEventListener('load', finish, { once: true });
+            img.addEventListener('error', finish, { once: true });
           });
         }
 
@@ -234,9 +243,58 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
         }
 
         document.addEventListener('astro:after-swap', function () {
-          // 标记「这是一次客户端换页」，供 initReveal 跳过首屏重播
+          // 标记「这是一次客户端换页」，供 initReveal 跳过首屏重播（下一帧摘除）
           doc.setAttribute('data-nav', '');
         });
+
+        document.addEventListener('astro:page-load', function () {
+          requestAnimationFrame(function () { doc.removeAttribute('data-nav'); });
+        });
+
+        /* 磁吸按钮：位移上限 10px，rAF + lerp 跟随；跟随时不加 transition（避免二次延迟） */
+        function initMagnets() {
+          if (!window.matchMedia) return;
+          if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          document.querySelectorAll('[data-magnet]:not(.magnet-bound)').forEach(function (el) {
+            el.classList.add('magnet-bound');
+            var rect = null;
+            var cur = { x: 0, y: 0 };
+            var tgt = { x: 0, y: 0 };
+            var raf = 0;
+            function lerp(a, b, t) { return a + (b - a) * t; }
+            function loop() {
+              cur.x = lerp(cur.x, tgt.x, 0.16);
+              cur.y = lerp(cur.y, tgt.y, 0.16);
+              el.style.transform = 'translate3d(' + cur.x.toFixed(2) + 'px,' + cur.y.toFixed(2) + 'px,0)';
+              raf =
+                Math.abs(cur.x - tgt.x) > 0.1 || Math.abs(cur.y - tgt.y) > 0.1
+                  ? requestAnimationFrame(loop)
+                  : 0;
+            }
+            el.addEventListener('pointerenter', function () {
+              rect = el.getBoundingClientRect();
+              el.style.willChange = 'transform';
+              el.classList.add('is-magnet');
+            });
+            el.addEventListener('pointermove', function (e) {
+              if (!rect) rect = el.getBoundingClientRect();
+              var mx = (e.clientX - rect.left - rect.width / 2) * 0.3;
+              var my = (e.clientY - rect.top - rect.height / 2) * 0.3;
+              tgt.x = Math.max(-10, Math.min(10, mx));
+              tgt.y = Math.max(-10, Math.min(10, my));
+              if (!raf) raf = requestAnimationFrame(loop);
+            });
+            el.addEventListener('pointerleave', function () {
+              rect = null;
+              tgt.x = 0;
+              tgt.y = 0;
+              if (!raf) raf = requestAnimationFrame(loop);
+              el.classList.remove('is-magnet');
+              setTimeout(function () { el.style.willChange = ''; }, 320);
+            });
+          });
+        }
 
         function applyStoredTheme() {
           // ClientRouter 每次导航会用新页面 <html> 属性覆盖 root（swapRootAttributes）。
@@ -249,7 +307,7 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           }
         }
 
-        function refresh() { applyStoredTheme(); syncThemePressed(); initReveal(); initFade(); initSpotlight(); }
+        function refresh() { applyStoredTheme(); syncThemePressed(); initReveal(); initFade(); initSpotlight(); initMagnets(); }
         window.__dshRefresh = refresh;
         document.addEventListener('astro:page-load', refresh);
         if (document.readyState === 'loading') {

@@ -66,6 +66,7 @@ const hasLocal = detectLocalImage(work.key) ?? detectLocalImage(`${work.key}-cov
                   data-fallback={cover.fallbackSrc}
                   width="800"
                   height="450"
+                  transition:name={`cover-${work.key}`}
                 />
               ) : (
                 <div class="wd-cover-ph">
@@ -88,6 +89,7 @@ const hasLocal = detectLocalImage(work.key) ?? detectLocalImage(`${work.key}-cov
                 data-fade
                 width="1600"
                 height="900"
+                transition:name={`cover-${work.key}`}
               />
             </figure>
           ) : (

@@ -64,11 +64,13 @@ npm run covers -- --dry   # 只看会抓什么
 
 | 平台 | 方式 | 说明 |
 | --- | --- | --- |
-| **YouTube** | **零请求直推** | 从链接解析 ID → `i.ytimg.com/vi/<id>/maxresdefault.jpg`；拉不到时组件自动换 `hqdefault` |
-| **哔哩哔哩** | 抓 API | `api.bilibili.com/x/web-interface/view?bvid=…` → `data.pic`，追加 `@672w_378h_1c.webp` 拿压缩 WebP；展示时带 `referrerpolicy="no-referrer"` 绕过防盗链 |
-| **抖音** | 抓 og:image | 短链跟随跳转后解析 `og:image`；**抖音风控较严，可能失败** |
+| **YouTube** | **零请求直推** | 从链接解析 ID → `i.ytimg.com/vi/<id>/maxresdefault.jpg`；**该尺寸缺失时 YouTube 返回的是 HTTP 200 的 120×90 灰图（不是 404）**，组件按 `naturalWidth <= 120` 判定并自动换 `hqdefault` |
+| **哔哩哔哩** | 抓 API | `api.bilibili.com/x/web-interface/view?bvid=…`（**必须带浏览器 UA**，否则可能 `-412`）→ `data.pic` 先剥掉旧 `@…` 后缀再加 `@672w_378h_1c.webp` 拿压缩 WebP；展示时带 `referrerpolicy="no-referrer"` 绕过防盗链 |
+| **抖音** | 抓 og:image | 短链跟随跳转后解析 `og:image`；**抖音风控需真实 Cookie + 签名，不足以做默认方案**——最稳是手动填 `cover` |
 | **其它** | 抓 og:image | 通用兜底 |
 | **抓不到** | 主题渐变封面 | 显示「COVER PENDING」角标，**不影响构建**，永不裂图 |
+
+**本地化**：抓到后脚本会把图片**下载进 `public/covers/<key>.<ext>`**，缓存里写本地路径——彻底摆脱防盗链与 CDN 抖动，页面也不再有第三方运行时请求。下载失败会自动退回远端直链。
 
 想完全掌控：直接写 `cover: '/works/xxx.jpg'`（本地）或远端 URL，优先级最高。
 

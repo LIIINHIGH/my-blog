@@ -13,13 +13,14 @@
  *   · 抓不到不影响构建：组件退回主题渐变封面（永不出现裂图）。
  *   · 需要 Node 22.18+/23+（原生 TS 导入）；旧版本用 --experimental-strip-types。
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const ROOT = process.cwd();
 const CACHE_FILE = path.join(ROOT, 'src', 'data', 'video-covers.json');
 const WORKS_FILE = path.join(ROOT, 'src', 'config', 'works.ts');
+const COVERS_DIR = path.join(ROOT, 'public', 'covers');
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
@@ -81,16 +82,16 @@ async function getText(url, headers = {}) {
   }
 }
 
-/** B站：api.bilibili.com/x/web-interface/view → data.pic（带 Referer 提高成功率） */
+/** B站：api.bilibili.com/x/web-interface/view → data.pic（必须带浏览器 UA，否则可能 -412） */
 async function bilibiliCover(id) {
   const key = id.startsWith('av') ? `aid=${id.slice(2)}` : `bvid=${id}`;
   const { json } = await getJson(`https://api.bilibili.com/x/web-interface/view?${key}`, {
     referer: 'https://www.bilibili.com/',
   });
   if (json?.code !== 0 || !json?.data?.pic) throw new Error(json?.message || 'no pic field');
-  // 图片 CDN 支持尺寸/格式后缀：取 16:9 裁切 webp，省流量
-  const pic = String(json.data.pic).replace(/^http:/, 'https:');
-  return /@\d+w_/.test(pic) ? pic : `${pic}@672w_378h_1c.webp`;
+  // 先剥掉任意 @... 尺寸后缀，再追加 16:9 裁切 webp（省流量）
+  const pic = String(json.data.pic).replace(/^http:/, 'https:').replace(/@.*$/, '');
+  return `${pic}@672w_378h_1c.webp`;
 }
 
 /** YouTube：零请求直推（maxres 可能在冷门视频上 404，组件侧用 hq 兜底） */
@@ -126,6 +127,43 @@ function detectPlatform(url) {
   return 'other';
 }
 
+/**
+ * 本地化下载：把封面存进 public/covers/<key>.<ext>，彻底摆脱防盗链与 CDN 抖动。
+ * 失败不影响流程——退回使用远端直链。
+ * 注意：构建期「只读缓存」，下载只发生在本脚本里（构建零网络）。
+ */
+async function downloadCover(key, url, platform) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS * 2);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'user-agent': UA,
+        accept: 'image/avif,image/webp,image/*,*/*',
+        ...(platform === 'bilibili' ? { referer: 'https://www.bilibili.com/' } : {}),
+      },
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const type = res.headers.get('content-type') ?? '';
+    const ext = type.includes('avif')
+      ? 'avif'
+      : type.includes('webp')
+        ? 'webp'
+        : type.includes('png')
+          ? 'png'
+          : 'jpg';
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.length < 1024) throw new Error(`过小（${bytes.length}B），疑似占位图`);
+    await mkdir(COVERS_DIR, { recursive: true });
+    const file = `${key}.${ext}`;
+    await writeFile(path.join(COVERS_DIR, file), bytes);
+    return { local: `/covers/${file}`, bytes: bytes.length };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 async function main() {
   const works = await loadWorks();
   const cache = JSON.parse(await readFile(CACHE_FILE, 'utf8').catch(() => '{}'));
@@ -158,7 +196,7 @@ async function main() {
         if (!id) throw new Error('短链需先展开（b23.tv 需联网跟随跳转）');
         cover = await bilibiliCover(id);
       } else if (platform === 'youtube') {
-        const id = w.video.match(/(?:v=|shorts\/|embed\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/)?.[1];
+        const id = w.video.match(/(?:v=|shorts\/|embed\/|live\/|youtu\.be\/)([A-Za-z0-9_-]{6,})/)?.[1];
         if (!id) throw new Error('无法从链接解析 YouTube ID');
         cover = youtubeCover(id);
       } else if (platform === 'douyin') {
@@ -166,8 +204,20 @@ async function main() {
       } else {
         cover = await ogImage(w.video);
       }
-      cache[w.key] = cover;
-      console.log(`  ${c.ok('✓')} ${label} ${c.dim(cover.slice(0, 78))}`);
+
+      // 本地化：下载进 public/covers/（失败则保留远端直链）
+      let stored = cover;
+      let note = '';
+      try {
+        const dl = await downloadCover(w.key, cover, platform);
+        stored = dl.local;
+        note = ` → 本地化 ${Math.round(dl.bytes / 1024)}KB`;
+      } catch (dlErr) {
+        note = ` → 本地化失败（保留远端直链：${dlErr.message}）`;
+      }
+
+      cache[w.key] = stored;
+      console.log(`  ${c.ok('✓')} ${label} ${c.dim(stored.slice(0, 66) + note)}`);
       ok++;
     } catch (err) {
       console.log(`  ${c.warn('!')} ${label} ${c.warn(`抓取失败：${err.message}`)}`);
@@ -180,8 +230,8 @@ async function main() {
     const out = {
       ...cache,
       $meta: {
-        note: '视频封面缓存（由 `npm run covers` 生成，勿手改）。键 = works.ts 里的 work.key，值 = 封面图直链。缺失时组件自动退回主题渐变封面。',
-        version: 1,
+        note: '视频封面缓存（由 `npm run covers` 生成，勿手改）。键 = works.ts 里的 work.key，值 = 本地 /covers/xxx 或远端直链。缺失时组件自动退回主题渐变封面。',
+        version: 2,
         updatedAt: new Date().toISOString(),
       },
     };

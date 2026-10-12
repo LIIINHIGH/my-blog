@@ -50,6 +50,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
             height="450"
             data-fade
             data-fallback={cover.fallbackSrc}
+            transition:name={`cover-${work.key}`}
           />
         ) : (
           <span class:list={['wc-fallback', `cv-${variant}`]} aria-hidden="true">

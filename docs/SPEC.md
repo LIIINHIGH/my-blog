@@ -626,16 +626,19 @@ Giscus 评论（client:visible）
 | 链接 | 下划线色 `--accent-2` → hover `--accent-strong`，`--dur-fast` |
 | 主题切换 | 点击即时切换 + localStorage，无动画 |
 | **spotlight（v3.0）** | 指向卡片时跟随鼠标的径向高光：JS 逐卡绑定 `pointermove` → rAF 合并 → 写 `--mx/--my`；仅 `(hover: hover) and (pointer: fine)` 且非 reduced-motion 启用；矩形在 `pointerenter` 缓存，避免反复 layout |
+| **磁吸按钮（v3.0）** | `[data-magnet]`：指针跟随，位移**上限 10px**（乘数 0.3），rAF + lerp(0.16) 插值；**跟随期间 `transition: none`**（否则二次延迟），离开后 420ms `cubic-bezier(.22,1,.36,1)` 缓回；`will-change` 进入时加、离开 320ms 后移除；仅精确指针且非 reduced-motion |
+| **共享元素过渡（v3.0）** | 作品封面 `transition:name="cover-<key>"` 在卡片与详情页同名 → 点进详情时封面平滑形变（View Transitions 原生能力，零 JS） |
 | **图片淡入（v3.0）** | `.js img[data-fade]` 初始 `opacity: 0`，`load`/`error` 后加 `is-loaded` 淡入 `--dur-base`；**无 JS 时始终可见**（不会白屏） |
-| **封面兜底（v3.0）** | 捕获 `error`：先换 `data-fallback`（YouTube `maxresdefault → hqdefault`），再失败加 `is-broken` 隐藏裂图露出容器底色 |
+| **封面兜底（v3.0）** | ① YouTube `maxresdefault` 缺失时**返回 HTTP 200 的 120×90 灰图而非 404** → 用 `naturalWidth <= 120` 判定换 `hqdefault`；② `error` 事件兜底；③ 再失败加 `is-broken` 隐藏裂图露出容器底色 |
 | **筛选重排（v3.0）** | 客户端按 `data-cat` 切 `hidden`，重新出现的卡片加 `is-pop` 播 480ms `work-in`，560ms 后由 JS 摘除 |
 
 ### 8.4.1 视频封面管线（v3.0）
 
 - **构建零网络**：`astro build` 只读 `src/data/video-covers.json`；抓取由 `npm run covers` 独立预热 —— 可离线构建、可复现、不受第三方站点抽风影响。
-- **YouTube 零请求直推**：解析 ID → `i.ytimg.com/vi/<id>/maxresdefault.jpg`，失败回落 `hqdefault`。
-- **哔哩哔哩**：`api.bilibili.com/x/web-interface/view` → `data.pic` + `@672w_378h_1c.webp`；展示时 `referrerpolicy="no-referrer"` 绕过防盗链。
-- **抖音 / 其它**：跟随跳转抓 `og:image`（抖音风控可能失败）。
+- **本地化下载**：抓到后**下载进 `public/covers/<key>.<ext>`**（缓存值写本地路径），彻底摆脱防盗链与 CDN 抖动；下载失败自动退回远端直链并提示。
+- **YouTube 零请求直推**：解析 ID → `i.ytimg.com/vi/<id>/maxresdefault.jpg`，缺失时用 `naturalWidth <= 120` 判定换 `hqdefault`。
+- **哔哩哔哩**：`api.bilibili.com/x/web-interface/view`（**必须带浏览器 UA**，否则可能 `-412`）→ `data.pic` **先剥掉任意 `@…` 后缀**再加 `@672w_378h_1c.webp`；展示时 `referrerpolicy="no-referrer"`。
+- **抖音 / 其它**：跟随跳转抓 `og:image`（抖音需真实 Cookie + 签名，**不足以做默认方案**，失败即兜底；最稳是手动填 `cover`）。
 - **兜底**：主题渐变封面 + `COVER PENDING` 角标，**永不裂图、绝不阻塞构建**。操作见 `docs/WORKS.md`。
 
 ### 8.5 无障碍与降级
