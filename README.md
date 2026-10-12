@@ -53,7 +53,22 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 - **RSS/SEO**：`/rss.xml`、`/sitemap-index.xml`、`/robots.txt`、canonical/OG/Twitter Card/JSON-LD 全站注入
 - **Giscus（Q10）**：✅ **已上线** —— 仓库 `LIIINHIGH/my-blog` 接入（滚动懒加载），人类已补齐双 ID（分类 `General`、输入框 `bottom`），评论区从构建产物开始渲染
 - **Umami（Q11）**：注入逻辑就绪（`ANALYTICS_READY` 门控、仅 PROD），填入 `site.ts` 的 `ANALYTICS` 即生效
-- **下一步（需人类）**：抖音三条主页分享链接（暂用站内搜索 URL）+ 4 张头像图片（丢进 `public/socials/` 即生效）；Umami Tracking ID 可选
+- **下一步（需人类）**：**推送**（本机 `git push origin main`）· 作品真实图片（放 `public/works/<key>.jpg`）· 抖音三条主页分享链接 · 4 张头像图片 · Umami Tracking ID（可选）
+
+## 验证命令
+
+```powershell
+npm.cmd run check     # astro check（0/0/0）+ 令牌镜像一致性 + 四主题对比度 40 项审计
+npm.cmd run build     # 字体装配 → astro build（26 页）→ pagefind 索引
+npm.cmd run covers    # 视频封面预热（唯一会联网的脚本；构建期零网络）
+```
+
+`check` 里两个审计脚本是刻意做成「不依赖浏览器、不依赖肉眼」的：
+
+| 脚本 | 守什么 | 为什么必要 |
+| --- | --- | --- |
+| `scripts/check-tokens.mjs` | `docs/design-tokens.json` 与 `tokens.css` 不漂移 | 该文件的规则要求同一次 commit 同步；也防已删除的 token 复现 |
+| `scripts/check-contrast.mjs` | 四主题 WCAG 对比度（正文/次级/弱化 × bg 与 surface） | **v3.1 首次运行就查出 `--text-muted` 四主题全部不达标（亮色主题仅 2.42:1）** |
 
 ## 本机环境事实（实测）
 
