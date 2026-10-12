@@ -4,9 +4,11 @@ interface Props {
   title: string;
   en?: string;
   lead?: string;
+  /** 给 <h2> 一个 id，便于区块 aria-labelledby 引用 */
+  id?: string;
 }
 
-const { index, title, en, lead } = Astro.props;
+const { index, title, en, lead, id } = Astro.props;
 ---
 
 <div class="sec-head" data-reveal>
@@ -14,7 +16,7 @@ const { index, title, en, lead } = Astro.props;
     {index && <span class="sec-n txt-grad">{index}</span>}
     {en && <span class="sec-en">{en}</span>}
   </div>
-  <h2 class="sec-title">{title}</h2>
+  <h2 class="sec-title" id={id}>{title}</h2>
   <hr class="rule-grad sec-rule" />
   {lead && <p class="sec-lead">{lead}</p>}
 </div>

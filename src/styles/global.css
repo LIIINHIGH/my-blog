@@ -34,6 +34,10 @@
     scroll-behavior: smooth;
     scroll-padding-top: var(--scroll-pad-top);
     -webkit-text-size-adjust: 100%;
+    /* 主题底色同时落在 html 上：① 整页重载（首次访问 / 硬刷新 / ClientRouter
+       未接管时）的第一帧就是主题色，而不是浏览器默认白画布；② View Transition
+       的快照层半透明，需要一个不透明的底层，否则交叉淡入时透出白底。 */
+    background-color: var(--bg);
   }
 
   body {
@@ -547,6 +551,15 @@
 /* ③ 页面过渡（View Transitions · Astro ClientRouter） */
 @view-transition {
   navigation: auto;
+}
+
+/* 过渡期间必须有**不透明的主题底色**在快照之下。
+   快照层在交叉淡入淡出时是半透明的，若它下面没有实心层，就会透出浏览器默认
+   白画布 —— 这就是「切页闪白」的标准成因。所以：
+   ① html 带上主题底色（此前 html 是透明的，底色只画在 body 上）；
+   ② ::view-transition 本身给出不透明背景。 */
+::view-transition {
+  background-color: var(--bg);
 }
 
 ::view-transition-old(root) {

@@ -6,12 +6,13 @@ import PostList from '../components/PostList.astro';
 import TagCloud from '../components/TagCloud.astro';
 import LabSection from '../components/LabSection.astro';
 import PixelBadge from '../components/PixelBadge.astro';
-import SocialGrid from '../components/SocialGrid.astro';
+import SocialWorks from '../components/SocialWorks.astro';
 import Ticker from '../components/Ticker.astro';
 import Works from '../components/Works.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
-import { SITE, CATEGORIES, SOCIALS, THEMES } from '../config/site';
+import { SITE, CATEGORIES, THEMES } from '../config/site';
 import { getFeaturedWorks, WORKS } from '../config/works';
+import { ACCOUNTS } from '../config/accounts';
 import { resolveCover } from '../lib/works';
 
 const all = await getPostSummaries();
@@ -23,15 +24,42 @@ const worksVideos = WORKS.filter((w) => w.kind === 'video').length;
 /** 右栏「最近作品」优先取有真实封面的那件（第一眼就能看到缩略图） */
 const heroWork = WORKS.find((w) => resolveCover(w).src) ?? WORKS[0];
 
-const kpis = all.length
-  ? [
-      { value: String(all.length), label: '篇文章' },
-      { value: String(tags.length), label: '个标签' },
-      { value: String(new Set(all.map((p) => p.category)).size), label: '个分类' },
-      { value: (all.reduce((s, p) => s + p.minutes, 0) / all.length).toFixed(1), label: '平均阅读(分)' },
-      { value: String(THEMES.length), label: '套配色主题' },
-    ]
-  : [{ value: '0', label: '暂无文章' }];
+/**
+ * 右栏「最新动态」：文章 / 作品 / 社媒 混排——比单列文章更能说明「这里在动」。
+ * 顺序按时间感排：最新一篇 → 最新作品 → 最新一条社媒更新。
+ */
+const feed = [
+  ...all.slice(0, 2).map((p) => ({
+    kind: '文章',
+    title: p.title,
+    meta: `${p.pubDate.toLocaleDateString('zh-CN')} · ${p.category}`,
+    href: `/posts/${p.slug}/`,
+  })),
+  ...(heroWork
+    ? [
+        {
+          kind: '作品',
+          title: heroWork.title,
+          meta: `${heroWork.year} · ${heroWork.category ?? '作品'}`,
+          href: `/works/${heroWork.key}/`,
+        },
+      ]
+    : []),
+  ...(() => {
+    const first = ACCOUNTS.flatMap((a) =>
+      a.slots
+        .filter((s) => s.work)
+        .map((s) => ({
+          kind: '社媒',
+          title: s.work!.title,
+          meta: `${a.displayName} · ${a.platform === 'bilibili' ? 'B站' : a.platform === 'douyin' ? '抖音' : 'YouTube'}`,
+          href: s.work!.video || `/works/${s.work!.key}/`,
+          external: Boolean(s.work!.video),
+        })),
+    );
+    return first.slice(0, 1);
+  })(),
+].slice(0, 3);
 
 const TERMINAL = [
   { text: '$ dsh web --max-brave', tone: 'cmd' as const },
@@ -59,9 +87,8 @@ const TICKER_ITEMS = [
       kicker="PERSONAL BLOG · BUILT WITH DSH"
       title={SITE.title}
       lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。"
-      metrics={kpis}
       terminal={TERMINAL}
-      latest={latest.slice(0, 2)}
+      feed={feed}
       workPreview={heroWork}
       cta={[
         { label: '读文章', href: '/posts/', primary: true },
@@ -71,8 +98,17 @@ const TICKER_ITEMS = [
 
     <Ticker items={TICKER_ITEMS} transition:persist="ticker" />
 
+    <section class="sec" id="accounts">
+      <SocialWorks
+        accounts={ACCOUNTS}
+        index="01"
+        title="社媒作品流"
+        lead="5 个账号，每个账号最近 4 条作品横向排开；缩略图直接从视频链接自动取，点开就是原站。"
+      />
+    </section>
+
     <section class="sec" id="featured">
-      <SectionHeading index="01" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />
+      <SectionHeading index="02" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />
       {
         featured.length ? (
           <PostList posts={featured} layout="bento" />
@@ -84,7 +120,7 @@ const TICKER_ITEMS = [
 
     <section class="sec" id="works">
       <SectionHeading
-        index="02"
+        index="03"
         title="作品"
         en="WORKS"
         lead={`${WORKS.length} 件作品（含 ${worksVideos} 条视频）——场景、材质与特效。视频封面在构建期预热缓存后本地展示。`}
@@ -110,7 +146,7 @@ const TICKER_ITEMS = [
     </section>
 
     <section class="sec" id="latest">
-      <SectionHeading index="03" title="最新文章" en="LATEST" />
+      <SectionHeading index="04" title="最新文章" en="LATEST" />
       {
         latest.length ? (
           <>
@@ -123,15 +159,8 @@ const TICKER_ITEMS = [
       }
     </section>
 
-    <section class="sec" id="social">
-      <SectionHeading
-        index="04"
-        title="社交链接"
-        en="SOCIAL"
-        lead="在多处冲浪的我——点击卡片跳转到你对应平台的主页。"
-      />
-      <SocialGrid items={SOCIALS} />
-    </section>
+    {/* 原「社交链接」卡片区已并入上方 01 社媒作品流（账号身份 + 每号 4 条作品），
+        避免同一批账号在首页出现两次；/about/ 仍保留 SocialGrid 卡片墙。 */}
 
     <section class="sec" id="tags">
       <SectionHeading index="05" title="标签云" en="TAGS" lead={`默认分类体系：${CATEGORIES.join(' / ')}（SPEC §12 Q14）。`} />

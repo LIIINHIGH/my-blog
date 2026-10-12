@@ -69,6 +69,11 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
         ],
       })}
     ></script>
+    <!-- UA 初始画布色（SPEC §7.5 闪白）：整页重载时浏览器在 CSS 生效前先painting
+         一层默认背景，若声明 color-scheme 为暗色系，这一层就是深色而不是纯白。
+         默认主题 noir-brass 是暗色，故优先 dark；亮色主题由 tokens.css 的
+         `color-scheme` 与 html 的 background-color 接管。 -->
+    <meta name="color-scheme" content="dark light" />
     <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→墨金，亮→纸与朱）
          ⚠️ 不要在 <html> 上写死 data-theme —— Astro ClientRouter 的 swapRootAttributes()
          每次客户端导航都会把新页面 <html> 的属性整份覆盖到 root 上，写死即「切页回到默认主题」。

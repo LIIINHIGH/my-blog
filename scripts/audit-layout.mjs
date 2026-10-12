@@ -71,6 +71,18 @@ const MEASURE = `(() => {
     gradients: document.querySelectorAll('.wc-fallback').length,
     chips: document.querySelectorAll('[data-filter]').length,
   };
+  const accList = document.querySelector('.acc-list');
+  const firstRow = document.querySelector('.acc-works');
+  out.accounts = {
+    rows: document.querySelectorAll('.acc').length,
+    perRow: firstRow ? firstRow.children.length : 0,
+    rowColumns: firstRow ? cs(firstRow).gridTemplateColumns : null,
+    thumbs: document.querySelectorAll('.slot-cover').length,
+    todos: document.querySelectorAll('.slot-todo').length,
+    avatars: document.querySelectorAll('.acc-avatar-img').length,
+    gradientUnderThumb: document.querySelectorAll('.slot-cover.cv-0, .slot-cover.cv-1, .slot-cover.cv-2, .slot-cover.cv-3').length,
+    sectionCols: accList ? cs(accList).gridTemplateColumns : null,
+  };
   const imgs = [...document.querySelectorAll('img[data-fade]')];
   out.images = {
     total: imgs.length,
@@ -208,6 +220,11 @@ try {
       console.log(
         `  作品区: 列=${res.works.columns} · 卡=${res.works.cards} · 整行宽幅=${res.works.wide} · 渐变层=${res.works.gradients} · 筛选=${res.works.chips}`,
       );
+      if (res.accounts.rows) {
+        console.log(
+          `  社媒流: 账号行=${res.accounts.rows} · 每行=${res.accounts.perRow} 条（列=${res.accounts.rowColumns}） · 缩略图=${res.accounts.thumbs} · 待填=${res.accounts.todos} · 头像=${res.accounts.avatars}`,
+        );
+      }
       console.log(`  图片: ${res.images.loaded}/${res.images.total} 加载 · 裂图 ${res.images.broken}`);
       const noise = (res.wideElements || []).filter((s) => !s.startsWith('div.ticker') && !s.startsWith('span.ticker'));
       if (noise.length) console.log(`  ⚠ 非跑马灯的超视口元素: ${noise.join(' | ')}`);

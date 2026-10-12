@@ -2,6 +2,8 @@
 
 作品的**唯一数据源**是 `src/config/works.ts`。加一件作品 = 加一条数据（+ 可选的一张图）。
 
+> 另有 **首页「社媒作品流」**（v3.3）：按**账号**组织，见本文 §6。
+
 ## 1. 加图片作品（最简单的路径）
 
 1. 把图片放进 `public/works/`，**文件名 = 这条作品的 `key`**：
@@ -87,5 +89,33 @@ npm run covers -- --dry   # 只看会抓什么
 - 卡片：1px 描边 + 12px 圆角，**不用阴影堆叠**；悬停只做 `translateY(-2px)` + 描边提亮 + 封面 1.02 倍慢速放大。
 - 角标：平台标左上、时长右下，都带 `backdrop-filter` 玻璃底，自动避开封面主体。
 - 视频卡**不自动播放**：多个静音预览同屏 = 灾难。
-- 横屏视频跨两列、竖屏占一列，`grid-auto-flow: dense` 自动填缝。
+- **跨列只在首页首件**（整行宽幅）；其余一律单列。原先给横屏视频也加跨列，3 列网格下会互相挤压留出空洞（v3.2 实测修掉）。
 - 悬停一张卡时同组其它卡降透明度（纯 CSS `:has()`），这是「联动」而不是「花哨」。
+
+## 6. 首页「社媒作品流」（按账号，v3.3）
+
+数据源是 **`src/config/accounts.ts`**——5 个账号，每个账号**固定 4 个坑位**，行内横向排布。
+
+```ts
+{
+  key: 'bilibili-jiji',                          // 同时是头像文件名
+  platform: 'bilibili',
+  displayName: '吉吉国民道理',
+  handle: 'UID 75797102',
+  url: 'https://space.bilibili.com/75797102',    // 账号主页
+  gradient: 'linear-gradient(...)',              // 无头像文件时的兜底渐变
+  note: '哔哩哔哩主频道 · 长视频与特效拆解',
+  slots: [
+    { work: { key: 'niagara-burst', title: '…', kind: 'video', year: 2026,
+              duration: '3:24', video: 'https://www.bilibili.com/video/BV…',
+              platform: 'bilibili' } },          // 有 work → 自动出缩略图
+    { work: null, hint: '贴 B 站链接' },          // 没 work → 虚线「待填」块
+  ],
+}
+```
+
+- **贴链接就来封面**：只要能解析出平台 + 视频 ID（B站 `BV…`、YouTube `v=`、抖音链接），
+  跑 `npm.cmd run covers` 就会缓存/下载缩略图；抓不到时露主题渐变（不会裂图、不会黑块）。
+- **头像**：丢进 `public/socials/<key>.jpg`（png / webp / avif / svg 同样认），构建期自动探测，**不用改代码**。
+- **空坑位是有意的**：`work: null` 渲染成虚线占位块 + 提示文字，比拿假数据撑满更诚实，也让你一眼看到还差几条。
+- 加第 6 个账号：往 `ACCOUNTS` 里追加一项，版式自适应（桌面 4 列，≤900px 转 2 列）。
