@@ -61,6 +61,7 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 npm.cmd run check     # astro check（0/0/0）+ 令牌镜像一致性 + 四主题对比度 40 项审计
 npm.cmd run build     # 字体装配 → astro build（26 页）→ pagefind 索引
 npm.cmd run covers    # 视频封面预热（唯一会联网的脚本；构建期零网络）
+node scripts/audit-layout.mjs   # 真实视口布局审计（需先 npm run dev；12 用例 × 4 主题）
 ```
 
 `check` 里两个审计脚本是刻意做成「不依赖浏览器、不依赖肉眼」的：
@@ -69,6 +70,7 @@ npm.cmd run covers    # 视频封面预热（唯一会联网的脚本；构建�
 | --- | --- | --- |
 | `scripts/check-tokens.mjs` | `docs/design-tokens.json` 与 `tokens.css` 不漂移 | 该文件的规则要求同一次 commit 同步；也防已删除的 token 复现 |
 | `scripts/check-contrast.mjs` | 四主题 WCAG 对比度（正文/次级/弱化 × bg 与 surface） | **v3.1 首次运行就查出 `--text-muted` 四主题全部不达标（亮色主题仅 2.42:1）** |
+| `scripts/audit-layout.mjs` | 真实视口布局（横向溢出 / 网格列数 / 宽幅卡 / 渐变兜底层 / 图片） | **v3.2 首次运行就查出网格空洞与封面兜底黑洞**；`--dump-dom` 在 Edge 154 已失效，故走 CDP |
 
 ## 本机环境事实（实测）
 

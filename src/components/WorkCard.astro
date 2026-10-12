@@ -8,14 +8,20 @@ interface Props {
   index?: number;
   /** 首屏可见的卡片优先加载 */
   eager?: boolean;
+  /** 整行宽幅（首页首件）：封面用更扁的比例，避免超宽卡片过高 */
+  wide?: boolean;
 }
 
-const { work, index = 0, eager = false } = Astro.props;
+const { work, index = 0, eager = false, wide = false } = Astro.props;
 
 const isVideo = work.kind === 'video';
 const platform = work.platform ?? (work.video ? parseVideo(work.video).platform : 'other');
 const cover = resolveCover(work);
-const ratio = resolveRatio(work);
+/**
+ * 封面比例：竖屏视频在**列表卡**里用 4/5 而不是 9/16——9/16 会让一张卡高达 560px，
+ * 同排横屏卡只有 178px，整排参差得很难看（详情页仍按原比例 contain 展示，不裁构图）。
+ */
+const ratio = work.vertical ? '4/5' : wide ? '21/9' : resolveRatio(work);
 const pad = ratioToPadding(ratio);
 const variant = coverVariant(work.key);
 const category = work.category ?? '作品';
@@ -37,6 +43,12 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
 >
   <a class="wc-cover" href={coverHref} {...coverTarget} aria-label={isVideo ? `在原站观看：${work.title}` : `查看作品：${work.title}`}>
     <span class="wc-frame" style={`--wr:${pad}`}>
+      {/* 渐变兜底层**常驻**在图片下方：远端封面 404/被墙时露出的就是它，
+          而不是一个纯黑空块（v3.2 修正：原来只在没 src 时才渲染渐变层） */}
+      <span class:list={['wc-fallback', `cv-${variant}`]} aria-hidden="true">
+        <span class="wc-glyph">{glyph}</span>
+        {!cover.src && work.kind === 'video' && <span class="wc-fallback-tag mono">COVER PENDING</span>}
+      </span>
       {
         cover.src ? (
           <img
@@ -52,12 +64,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
             data-fallback={cover.fallbackSrc}
             transition:name={`cover-${work.key}`}
           />
-        ) : (
-          <span class:list={['wc-fallback', `cv-${variant}`]} aria-hidden="true">
-            <span class="wc-glyph">{glyph}</span>
-            {work.kind === 'video' && <span class="wc-fallback-tag mono">COVER PENDING</span>}
-          </span>
-        )
+        ) : null
       }
       <span class="wc-shade" aria-hidden="true" />
       {isVideo && (
@@ -131,6 +138,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
     object-fit: cover;
     transform: scale(1.001);
     transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+    z-index: 1;
   }
   .wcard:hover .wc-img {
     transform: scale(1.02);
@@ -144,6 +152,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
     justify-content: center;
     gap: var(--space-2);
     transition: transform var(--dur-slow) var(--ease-out);
+    z-index: 0;
   }
   .wcard:hover .wc-fallback {
     transform: scale(1.02);
@@ -170,6 +179,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
     background: linear-gradient(180deg, rgb(0 0 0 / 0.42) 0%, rgb(0 0 0 / 0) 46%, rgb(0 0 0 / 0.34) 100%);
     opacity: 0.9;
     transition: opacity var(--dur-fast) var(--ease-ui);
+    z-index: 2;
   }
   .wcard:hover .wc-shade {
     opacity: 1;
@@ -181,6 +191,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
     place-items: center;
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease-ui);
+    z-index: 3;
   }
   .wc-ring {
     display: grid;
@@ -222,6 +233,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
     color: #fff;
     font-size: 11px;
     opacity: 0.92;
+    z-index: 4;
   }
   .wc-plat-glyph {
     font-weight: 700;
@@ -238,6 +250,7 @@ const coverTarget = isVideo ? { target: '_blank', rel: 'noopener noreferrer' } :
     backdrop-filter: blur(8px);
     color: #fff;
     font-size: 11px;
+    z-index: 4;
   }
   .wc-body {
     display: flex;

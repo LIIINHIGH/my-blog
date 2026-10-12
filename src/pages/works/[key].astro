@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { WORKS } from '../../config/works';
-import { PLATFORM_META, detectLocalImage, parseVideo, resolveCover } from '../../lib/works';
+import { PLATFORM_META, coverVariant, detectLocalImage, parseVideo, resolveCover } from '../../lib/works';
 
 export function getStaticPaths() {
   return WORKS.map((work, i) => ({
@@ -14,6 +14,7 @@ const { work, prev, next } = Astro.props;
 const isVideo = work.kind === 'video';
 const platform = work.platform ?? (work.video ? parseVideo(work.video).platform : 'other');
 const cover = resolveCover(work);
+const variant = coverVariant(work.key);
 const params = [
   String(work.year),
   work.category,
@@ -54,6 +55,10 @@ const hasLocal = detectLocalImage(work.key) ?? detectLocalImage(`${work.key}-cov
         {
           work.video ? (
             <figure class="wd-fig wd-fig-video">
+              {/* 渐变兜底层常驻在图片下方：远端封面失败时露出主题渐变，而不是黑块 */}
+              <div class:list={['wd-fallback', `cv-${variant}`]} aria-hidden="true">
+                <span class="ph-glyph">{work.title.slice(0, 1)}</span>
+              </div>
               {cover.src ? (
                 <img
                   class="wd-cover"
@@ -80,6 +85,9 @@ const hasLocal = detectLocalImage(work.key) ?? detectLocalImage(`${work.key}-cov
             </figure>
           ) : cover.src ? (
             <figure class="wd-fig wd-fig-image">
+              <div class:list={['wd-fallback', `cv-${variant}`]} aria-hidden="true">
+                <span class="ph-glyph">{work.title.slice(0, 1)}</span>
+              </div>
               <img
                 class="wd-image"
                 src={cover.src}
@@ -211,14 +219,27 @@ const hasLocal = detectLocalImage(work.key) ?? detectLocalImage(`${work.key}-cov
     background: var(--bg-deep);
     box-shadow: var(--shadow-glass);
   }
+  /* 常驻渐变兜底层（图片失败时露出，不留黑块） */
+  .wd-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 0;
+  }
+  .wd-fallback .ph-glyph {
+    font-size: clamp(3rem, 12vw, 7rem);
+  }
   .wd-cover,
   .wd-image {
+    position: relative;
     display: block;
     width: 100%;
     height: auto;
     /* 详情页不裁构图 */
     object-fit: contain;
     max-height: 78vh;
+    z-index: 1;
   }
   .wd-fig-image .wd-image {
     background: var(--bg-deep);

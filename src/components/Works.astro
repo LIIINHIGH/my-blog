@@ -38,11 +38,16 @@ const videoCount = items.filter((w) => w.kind === 'video').length;
     items.length ? (
       <div class="works">
         {items.map((w, i) => {
-          /** 横屏视频与首页首件跨两列；竖屏视频占一列（配 grid-auto-flow: dense 自动填缝） */
-          const span = (featureFirst && i === 0) || (w.kind === 'video' && !w.vertical) ? 2 : 1;
+          /**
+           * 跨列规则（v3.2 修正）：**只有首页首件整行宽幅**，其余一律单列。
+           * 之前给「横屏视频」也加 span 2，结果 3 列网格里出现多张跨列卡互相挤压，
+           * 留下无法填满的空洞（实测首页 4 张卡里 3 张跨列 → 网格是破的）。
+           * 层次感改由封面比例（横/竖）与首件整行来承载，网格本身保持整齐。
+           */
+          const wide = featureFirst && i === 0;
           return (
-            <div class="work-slot" data-span={span}>
-              <WorkCard work={w} index={i} eager={i < 2} />
+            <div class:list={['work-slot', wide && 'work-slot-wide']}>
+              <WorkCard work={w} index={i} eager={i < 2} wide={wide} />
             </div>
           );
         })}
@@ -111,9 +116,9 @@ const videoCount = items.filter((w) => w.kind === 'video').length;
     min-width: 0;
   }
   @media (min-width: 1000px) {
-    /* 跨列卡片：横屏视频 / 首页首件——打破均匀网格形成 bento 层次 */
-    .work-slot[data-span='2'] {
-      grid-column: span 2;
+    /* 首页首件整行宽幅（唯一跨列形态）——一张跨列卡不会留下填不满的空洞 */
+    .work-slot-wide {
+      grid-column: 1 / -1;
     }
   }
   .works-empty {

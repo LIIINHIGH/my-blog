@@ -3,7 +3,7 @@ import type { KpiItem, PostSummary, TerminalLine } from '../types/content';
 import type { WorkItem } from '../types/works';
 import Kpi from './Kpi.astro';
 import TerminalCard from './TerminalCard.astro';
-import { PLATFORM_META, parseVideo, ratioToPadding, resolveCover } from '../lib/works';
+import { PLATFORM_META, coverVariant, parseVideo, ratioToPadding, resolveCover } from '../lib/works';
 
 interface Props {
   /** 顶栏小标签（pill） */
@@ -109,7 +109,8 @@ const wBadge = workPreview
     {
       workPreview ? (
         <a class="side-card card side-work" style="--i:1" href={`/works/${workPreview.key}/`} data-spot>
-          <span class="sw-cover" style={`--wr:${wPad}`}>
+          <span class:list={['sw-cover', `cv-${coverVariant(workPreview.key)}`]} style={`--wr:${wPad}`}>
+            <span class="sw-ph" aria-hidden="true">{workPreview.title.slice(0, 1)}</span>
             {wCover?.src ? (
               <img
                 class="sw-img"
@@ -123,9 +124,7 @@ const wBadge = workPreview
                 width="640"
                 height="360"
               />
-            ) : (
-              <span class="sw-ph" aria-hidden="true">{workPreview.title.slice(0, 1)}</span>
-            )}
+            ) : null}
             <span class="sw-badge mono">{wBadge}</span>
           </span>
           <span class="sw-body">
@@ -238,8 +237,17 @@ const wBadge = workPreview
     font-family: var(--font-display);
     font-weight: 800;
     font-size: 2.5rem;
-    color: rgb(255 255 255 / 0.16);
-    background: radial-gradient(120% 120% at 30% 0%, var(--surface-2), var(--bg-deep));
+    color: rgb(255 255 255 / 0.18);
+    z-index: 0;
+  }
+  .sw-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-slow) var(--ease-out);
+    z-index: 1;
   }
   .sw-badge {
     position: absolute;
