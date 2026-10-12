@@ -47,7 +47,7 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 
 - 阶段 1–3 完成（tag `spec-v1`）；设计系统 v2.2 换色、阶段 4 动效、阶段 5 内容系统全量路由完成；**阶段 6 完成 + 阶段 7 已上线**（`my-blog-8j6.pages.dev`）
 - **v3.0 首页重构 + 作品集**：拆掉首屏大卡片 → **左信息 / 右三张小卡的双栏**；新增 **`/works/` 筛选页 + `/works/<key>/` 逐件详情页 + 首页「02 作品」区**；**视频封面自动获取**（`npm run covers`：YouTube 零请求直推 / B站 API / 抖音 og:image，抓不到用主题渐变兜底，构建零网络）；动效升级（spotlight 跟随高光、图片淡入、换页不重播首屏、`:has()` 悬停联动、横竖屏 dense 混排）
-- **站点身份（Q9）**：「这人谁啊」· 作者「谷天骁」· 域名 = **`my-blog-8j6.pages.dev`**（Cloudflare Pages，sitemap/RSS/canonical/robots 全自动跟随）
+- **站点身份（Q9）**：**「GuGuの个人站」**（v3.4 由「这人谁啊」更名）· 作者「谷天骁」· 域名 = **`my-blog-8j6.pages.dev`**（Cloudflare Pages，sitemap/RSS/canonical/robots 全自动跟随）
 - **社交（v2.6）**：哔哩哔哩「吉吉国民道理」（`space.bilibili.com/75797102`）+ 抖音「紫色尖刺（啵啵骇灾）」「喵酱（特效团）」「哈夫克小虫」；头像放 `public/socials/<key>.png` 即自动生效（命名表见 `public/socials/README.md`）
 - **字体（v2.4.2 裁决）**：**Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码**（回到 v1 字体对）；Latin 三款自托管 latin 子集（`npm run build` 首步自动执行 `scripts/prepare-fonts.mjs`，合计 ≈152KB），中文走 v1 系统栈，不引 Google Fonts
 - **RSS/SEO**：`/rss.xml`、`/sitemap-index.xml`、`/robots.txt`、canonical/OG/Twitter Card/JSON-LD 全站注入

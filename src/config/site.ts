@@ -1,6 +1,6 @@
 /**
  * 站点元信息 · 单一来源（docs/SPEC.md §9）
- * Q9 已由人类提供（2026-09-10）：站点名「这人谁啊」、作者「谷天骁」。
+ * Q9 已由人类提供（2026-09-10）：站点名「GuGuの个人站」（v3.4 由「这人谁啊」更名）、作者「谷天骁」。
  * 域名：真实部署域名 `my-blog-8j6.pages.dev`（Cloudflare Pages 免费子域名，2026-09-10 替换占位）；
  * SITE.url 与 astro.config.mjs 的 site 保持一致，sitemap/RSS/canonical/OG/robots 全部由此派生。
  */
@@ -20,10 +20,10 @@ export interface SiteConfig {
 }
 
 export const SITE: SiteConfig = {
-  brand: '这人谁啊',
-  title: '这人谁啊',
+  brand: 'GuGuの个人站',
+  title: 'GuGuの个人站',
   author: '谷天骁',
-  description: '「这人谁啊」——谷天骁的个人博客：工程、设计、随笔与读书笔记。',
+  description: '「GuGuの个人站」——谷天骁的个人博客：工程、设计、随笔与读书笔记。',
   url: 'https://my-blog-8j6.pages.dev', // Q9：真实部署域名（Cloudflare Pages 免费子域名，已替换占位）
   lang: 'zh-CN',
   since: 2026,
@@ -47,7 +47,7 @@ export const ABOUT = {
   /** 一句话身份 */
   role: '写代码的 · 写字的 · 玩插件的',
   /** 简介正文（支持 \n 换行） */
-  bio: '你好，我是谷天骁。「这人谁啊」是我的个人博客：记录工程实践、设计思考、随笔与读书笔记。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，Fraunces / Inter 自托管字体，四套配色主题可切换。',
+  bio: '你好，我是谷天骁。「GuGuの个人站」是我的个人博客：记录工程实践、设计思考、随笔与读书笔记。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，Fraunces / Inter 自托管字体，四套配色主题可切换。',
   /** 技术栈签名 */
   stack: [
     'Astro 7',

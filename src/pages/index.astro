@@ -6,7 +6,6 @@ import PostList from '../components/PostList.astro';
 import TagCloud from '../components/TagCloud.astro';
 import LabSection from '../components/LabSection.astro';
 import PixelBadge from '../components/PixelBadge.astro';
-import SocialWorks from '../components/SocialWorks.astro';
 import Ticker from '../components/Ticker.astro';
 import Works from '../components/Works.astro';
 import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
@@ -90,6 +89,10 @@ const TICKER_ITEMS = [
       terminal={TERMINAL}
       feed={feed}
       workPreview={heroWork}
+      accounts={ACCOUNTS}
+      streamIndex="01"
+      streamTitle="社媒作品流"
+      streamLead="5 个账号，每个账号最近 4 条作品横向排开；缩略图直接从视频链接自动取，点开就是原站。"
       cta={[
         { label: '读文章', href: '/posts/', primary: true },
         { label: '看作品', href: '/works/' },
@@ -97,15 +100,6 @@ const TICKER_ITEMS = [
     />
 
     <Ticker items={TICKER_ITEMS} transition:persist="ticker" />
-
-    <section class="sec" id="accounts">
-      <SocialWorks
-        accounts={ACCOUNTS}
-        index="01"
-        title="社媒作品流"
-        lead="5 个账号，每个账号最近 4 条作品横向排开；缩略图直接从视频链接自动取，点开就是原站。"
-      />
-    </section>
 
     <section class="sec" id="featured">
       <SectionHeading index="02" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />

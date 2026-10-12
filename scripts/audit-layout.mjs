@@ -54,14 +54,20 @@ const MEASURE = `(() => {
     clientWidth: root.clientWidth,
     horizontal: root.scrollWidth > root.clientWidth + 1,
   };
-  const hero = document.querySelector('.hero');
+  const hero = document.querySelector('.hero-body') || document.querySelector('.hero');
+  const brand = document.querySelector('.brand-mark');
+  const navLinks = document.querySelector('.rail-link') ? document.querySelector('.rail-link').parentElement : null;
   out.hero = {
     columns: cs(hero) ? cs(hero).gridTemplateColumns : null,
     sideCards: document.querySelectorAll('.hero-side .side-card').length,
+    streamRows: document.querySelectorAll('.hero-stream .acc').length,
     h1: document.querySelector('h1') ? document.querySelector('h1').textContent : null,
     h1Size: cs(document.querySelector('h1')) ? cs(document.querySelector('h1')).fontSize : null,
     minis: document.querySelectorAll('.mini').length,
     workPreview: !!document.querySelector('.sw-cover'),
+    brand: brand ? brand.textContent : null,
+    brandWidth: brand ? Math.round(brand.getBoundingClientRect().width) : 0,
+    navWidth: navLinks ? Math.round(navLinks.getBoundingClientRect().width) : 0,
   };
   const works = document.querySelector('.works');
   out.works = {
@@ -215,7 +221,10 @@ try {
       );
       console.log(`  主题生效: ${res.theme} · 视口 ${res.viewport}`);
       console.log(
-        `  Hero: 列=${res.hero.columns} · 侧卡=${res.hero.sideCards} · h1=${res.hero.h1}(${res.hero.h1Size}) · 最新文章=${res.hero.minis} · 作品缩略=${res.hero.workPreview}`,
+        `  Hero: 双栏列=${res.hero.columns} · 侧卡=${res.hero.sideCards} · 作品流账号行=${res.hero.streamRows} · h1=${res.hero.h1}(${res.hero.h1Size}) · 动态条=${res.hero.minis}`,
+      );
+      console.log(
+        `  导航: 品牌「${res.hero.brand}」宽 ${res.hero.brandWidth}px · 链接组宽 ${res.hero.navWidth}px`,
       );
       console.log(
         `  作品区: 列=${res.works.columns} · 卡=${res.works.cards} · 整行宽幅=${res.works.wide} · 渐变层=${res.works.gradients} · 筛选=${res.works.chips}`,

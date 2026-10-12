@@ -1,6 +1,8 @@
 ---
 import type { TerminalLine } from '../types/content';
 import type { WorkItem } from '../types/works';
+import type { SocialAccount } from '../config/accounts';
+import SocialWorks from './SocialWorks.astro';
 import TerminalCard from './TerminalCard.astro';
 import { PLATFORM_META, coverVariant, parseVideo, ratioToPadding, resolveCover } from '../lib/works';
 
@@ -27,6 +29,11 @@ interface Props {
   workPreview?: WorkItem;
   /** 主入口按钮 */
   cta?: { label: string; href: string; primary?: boolean }[];
+  /** 左栏「社媒作品流」：5 个账号 × 每号 4 条（SPEC §7.7） */
+  accounts?: SocialAccount[];
+  streamIndex?: string;
+  streamTitle?: string;
+  streamLead?: string;
 }
 
 const {
@@ -38,6 +45,10 @@ const {
   feed = [],
   workPreview,
   cta = [],
+  accounts = [],
+  streamIndex = '01',
+  streamTitle = '社媒作品流',
+  streamLead,
 } = Astro.props;
 
 // 主标题逐字显现（慢速、可控）；不再是巨型排印
@@ -56,9 +67,10 @@ const wBadge = workPreview
   : '';
 ---
 
-{/* 首屏：左信息 / 右小卡片列——不套大卡片，第一眼就能读到实质内容（KPI + 最新文章 + 状态） */}
+{/* 首屏：上半是身份条（标签 + 站名 + 导语 + 主入口），下半左「社媒作品流」右「最新动态」——
+    两块平行，作品流在左、动态在右。不套大卡片，第一眼就是账号与最近在发的东西。 */}
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-main">
+  <div class="hero-top">
     <span class="pill" data-reveal>{kicker}</span>
     <h1 class="hero-title" id="hero-title">
       {chars.map((c, i) => (
@@ -83,7 +95,17 @@ const wBadge = workPreview
     }
   </div>
 
-  <aside class="hero-side" aria-label="最新动态">
+  <div class="hero-body">
+    <div class="hero-stream">
+      <SocialWorks
+        accounts={accounts}
+        index={streamIndex}
+        title={streamTitle}
+        lead={streamLead}
+      />
+    </div>
+
+    <aside class="hero-side" aria-label="最新动态">
     <div class="side-card card" style="--i:0" data-spot>
       <div class="side-head">
         <span class="side-title">最新动态</span>
@@ -148,17 +170,43 @@ const wBadge = workPreview
     <div class="side-card side-term" style={`--i:${workPreview ? 2 : 1}`}>
       <TerminalCard title={terminalTitle} lines={terminal} />
     </div>
-  </aside>
+    </aside>
+  </div>
 </section>
 
 <style>
   .hero {
     display: grid;
-    /* 左信息栏 / 右小卡片列：右栏刻意收窄到约 1/3（v3.3），
-       让「我是谁 + 主入口」占主导，动态与缩略图只做侧栏点缀。 */
-    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
     gap: var(--space-6);
+  }
+
+  /* 身份条：标签 / 站名 / 导语 / 主入口，横贯整幅 */
+  .hero-top {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  /* 下半：左「社媒作品流」右「最新动态」——两块平行，动态在右且刻意收窄 */
+  .hero-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: var(--space-5);
     align-items: start;
+  }
+
+  .hero-stream {
+    min-width: 0;
+  }
+
+  /* ≤1140px：右栏落到作品流下方（保住「每个账号 4 条横排」不变形） */
+  @media (max-width: 1140px) {
+    .hero-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .hero {
     padding-block: var(--space-6) var(--space-4);
   }
   .hero-main {
