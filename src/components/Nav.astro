@@ -1,7 +1,7 @@
 ---
 import type { NavItem } from '../types/content';
-import ThemeSwitcher from './ThemeSwitcher.astro';
 import { SITE } from '../config/site';
+import ThemeSwitcher from './ThemeSwitcher.astro';
 
 interface Props {
   items: NavItem[];
@@ -11,13 +11,13 @@ interface Props {
 const { items, activeKey } = Astro.props;
 ---
 
-<header class="glass-bar site-nav" transition:persist="nav">
+<header class="glass-bar site-nav" transition:animate="none">
   <div class="wrap nav-inner">
     <a class="brand" href="/" aria-label="回到首页">
       <span class="brand-mark">{SITE.brand}</span>
     </a>
     <nav class="links" aria-label="主导航">
-      {items.map((it) => (
+      {items.filter(item=>item.key==="about").map((it) => (
         <a
           class:list={['rail-link', { 'is-active': it.key === activeKey }]}
           href={it.href}
@@ -79,7 +79,7 @@ const { items, activeKey } = Astro.props;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    margin-left: var(--space-2);
+    margin-left: auto;
   }
   .links::-webkit-scrollbar {
     display: none;
@@ -137,4 +137,7 @@ const { items, activeKey } = Astro.props;
       row-gap: var(--space-1);
     }
   }
+.site-nav .rail-link{font-size:12px;color:var(--text-muted);background:transparent}
+.site-nav .rail-link:hover,.site-nav .rail-link:focus-visible{color:var(--text)}
 </style>
+

@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PORTFOLIO_GROUPS } from '../../config/practice';
+import JournalList from '../../components/JournalList.astro';
+export function getStaticPaths(){return PORTFOLIO_GROUPS.map(category=>({params:{category:category.id},props:{category}}));}
+const {category}=Astro.props;
+const entries=await getCollection('journal',({data})=>!data.draft&&data.portfolio===category.id);
+---
+<BaseLayout title={`${category.title}作品`} description={category.description} navKey="works">
+  <div class="wrap portfolio-page"><a class="back" href="/?section=portfolio">← 作品集</a><header><span class="mono">{category.en}</span><h1>{category.title}</h1><p>{category.description}</p></header><nav aria-label="作品分类">{PORTFOLIO_GROUPS.map(c=><a href={`/portfolio/${c.id}/`} aria-current={c.id===category.id?'page':undefined}>{c.title}</a>)}</nav><JournalList entries={entries} portfolio /></div>
+</BaseLayout>
+<style>.portfolio-page{padding-block:32px 80px}.back{font-size:13px;color:var(--text-secondary)}header{padding:40px 0 26px}header .mono{font-size:11px;color:var(--text-muted);letter-spacing:.12em}h1{font:600 clamp(2.5rem,5vw,4rem)/1.1 var(--font-display);margin:16px 0}header p{color:var(--text-secondary)}nav{display:flex;gap:10px;margin-bottom:28px}nav a{padding:10px 22px;border:1px solid var(--border);color:var(--text-secondary);text-decoration:none}nav a[aria-current=page]{background:var(--text);color:var(--bg)}</style>

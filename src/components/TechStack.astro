@@ -1,0 +1,157 @@
+---
+import { STACK_FIELDS } from '../config/stack';
+---
+
+<div class="stack-grid" aria-label="按领域分类的技术栈">
+  {STACK_FIELDS.map((field) => (
+    <article class="stack-field" data-reveal>
+      <div class="stack-top">
+        <span class="stack-code">{field.code}</span>
+        <span class="stack-cross" aria-hidden="true">+</span>
+      </div>
+
+      <div class="stack-symbol" aria-hidden="true">
+        <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square">
+          {field.key === 'compute' && <>
+            <rect x="20" y="20" width="40" height="40" rx="1" />
+            <rect x="29" y="29" width="22" height="22" stroke-dasharray="2 3" />
+            <path d="M28 12v8m12-8v8m12-8v8M28 60v8m12-8v8m12-8v8M12 28h8m-8 12h8m-8 12h8m40-24h8m-8 12h8m-8 12h8" />
+            <path class="stack-symbol-detail" d="m36 35-5 5 5 5m8-10 5 5-5 5" />
+          </>}
+          {field.key === 'motion' && <>
+            <rect x="12" y="16" width="56" height="39" rx="1" />
+            <path d="M12 24h56M19 16v8m10-8v8m10-8v8m10-8v8m10-8v8M12 65h56M23 61v8m23-8v8m15-8v8" />
+            <path class="stack-symbol-detail" d="m34 31 13 8-13 8z" />
+          </>}
+          {field.key === 'spatial' && <>
+            <path d="m40 11 25 14v30L40 69 15 55V25zM15 25l25 15 25-15M40 40v29" />
+            <path stroke-dasharray="2 4" d="m40 11 0 29M15 55l25-15 25 15" />
+            <path class="stack-symbol-detail" d="m28 32 12-7 12 7v15l-12 7-12-7z" />
+          </>}
+        </svg>
+      </div>
+
+      <div class="stack-copy">
+        <p class="stack-english">{field.english}</p>
+        <h3>{field.title}</h3>
+        <p class="stack-description">{field.description}</p>
+      </div>
+
+      <ul class="stack-tools" aria-label={`${field.title}工具与方法`}>
+        {field.tools.map((tool) => <li>{tool}</li>)}
+      </ul>
+
+      <div class="stack-bottom">
+        <span>{field.output}</span>
+        <span class="stack-rule" aria-hidden="true" />
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px dashed var(--border-strong);
+  }
+
+  .stack-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(20px, 2.4vw, 38px);
+    overflow: hidden;
+    background: var(--surface);
+    transition: background-color 300ms var(--ease-out);
+  }
+
+  .stack-field + .stack-field {
+    border-left: 1px dashed var(--border-strong);
+  }
+
+  .stack-field::before {
+    position: absolute;
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, #000, transparent 68%);
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  .stack-field > * { position: relative; }
+  .stack-field:hover::before { opacity: 0.38; }
+  .stack-top { display: flex; align-items: center; justify-content: space-between; }
+  .stack-code, .stack-cross, .stack-english, .stack-bottom {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+  }
+  .stack-cross { font-size: 19px; line-height: 1; }
+  .stack-symbol { width: 76px; margin-block: 36px 32px; color: var(--text); }
+  .stack-symbol svg { width: 100%; height: auto; }
+  .stack-symbol-detail { transform-origin: center; transition: transform 600ms var(--ease-out); }
+  .stack-field:hover .stack-symbol-detail { transform: translateY(-2px); }
+  .stack-english { margin: 0 0 10px; font-size: 9px; letter-spacing: 0.12em; }
+  .stack-copy h3 {
+    font-family: var(--font-sans);
+    font-size: clamp(20px, 1.65vw, 27px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .stack-description {
+    margin: 16px 0 24px;
+    max-width: 29ch;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.85;
+    min-height: 3.7em;
+  }
+  .stack-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 32px;
+  }
+  .stack-tools li {
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .stack-bottom {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+    margin-top: auto;
+    border-top: 1px dashed var(--border);
+  }
+  .stack-rule { flex: 1; height: 1px; background: var(--border-strong); transform: scaleX(.3); transform-origin: right; transition: transform 600ms var(--ease-out); }
+  .stack-field:hover .stack-rule { transform: scaleX(1); }
+
+  @media (max-width: 760px) {
+    .stack-grid { grid-template-columns: 1fr; }
+    .stack-field { padding: 24px; }
+    .stack-field + .stack-field { border-left: 0; border-top: 1px dashed var(--border-strong); }
+    .stack-symbol { margin-block: 24px; width: 64px; }
+    .stack-description { max-width: 42ch; min-height: 0; }
+    .stack-tools { margin-bottom: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack-field, .stack-field::before, .stack-symbol-detail, .stack-rule { transition: none; }
+    .stack-field:hover .stack-symbol-detail { transform: none; }
+  }
+</style>

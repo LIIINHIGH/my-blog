@@ -1,0 +1,57 @@
+---
+import PracticeCatalog from './PracticeCatalog.astro';
+import Landing from './Landing.astro';
+const tabs = [{id:'home',label:'首页'},{id:'accounts',label:'自媒体账号'},{id:'skills',label:'技能＆爱好'},{id:'portfolio',label:'作品集'}];
+---
+<home-tabs>
+  <div class="home-tabbar" role="tablist" aria-label="首页导航">
+    {tabs.map((tab,i)=><button type="button" role="tab" id={`tab-${tab.id}`} data-tab={tab.id} aria-controls={`panel-${tab.id}`} aria-selected={i===0} tabindex={i===0?0:-1}>{tab.label}</button>)}
+  </div>
+  {tabs.map((tab,i)=><div id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={i!==0}>
+    {tab.id!=='home' && <header class="panel-title"><h2>{tab.label}</h2></header>}
+    {tab.id==='home' && <Landing />}
+    {tab.id==='accounts' && <slot />}
+    {tab.id==='skills' && <PracticeCatalog />}
+    {tab.id==='portfolio' && <PracticeCatalog portfolio />}
+  </div>)}
+</home-tabs>
+<style>
+.panel-title{position:relative;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:var(--layout-gap)}
+.panel-title::after{content:'';position:absolute;bottom:-1px;left:0;width:28px;height:2px;border-radius:999px;background:var(--accent)}
+.panel-title h2{margin:0;font:600 var(--section-title-size)/1.3 var(--font-display);letter-spacing:-.02em}
+home-tabs{position:relative;display:block}
+.home-tabbar{position:fixed;top:calc(var(--nav-h) + 12px);left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;padding:5px;gap:2px;border:1px solid var(--border);border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);box-shadow:0 4px 22px #0002}
+button{position:relative;background:transparent;color:var(--text-secondary);border:0;border-radius:999px;padding:12px clamp(8px,2vw,28px);font:inherit;font-size:clamp(13px,1.6vw,18px);cursor:pointer;white-space:nowrap}
+button:hover{color:var(--text)}
+button[aria-selected=true]{color:var(--accent);background:var(--accent-soft)}
+[role=tabpanel][hidden]{display:none}
+[role=tabpanel]:not(#panel-home){padding-top:104px}
+:global(#main:has(#panel-home:not([hidden]))){padding-top:0}
+
+@media(max-width:860px){.home-tabbar{top:calc(var(--nav-h) + 58px)}}
+</style>
+<script>
+class HomeTabs extends HTMLElement {
+  private abort?: AbortController;
+  connectedCallback(){
+    this.abort?.abort(); this.abort=new AbortController(); const {signal}=this.abort;
+    const buttons=Array.from(this.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const select=(key:string,write=false)=>{
+      if(!buttons.some(b=>b.dataset.tab===key)) key='home';
+      buttons.forEach(b=>{const active=b.dataset.tab===key;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;const panel=this.querySelector<HTMLElement>(`#${b.getAttribute('aria-controls')}`);if(panel)panel.hidden=!active;});
+      if(write){const url=new URL(location.href);url.searchParams.set('section',key);if(url.hash)url.hash='';history.pushState({},'',url);window.scrollTo({top:0,behavior:'instant'});}
+    };
+    const fromURL=()=>select(location.hash==='#portfolio'?'portfolio':location.hash==='#stack'?'skills':new URL(location.href).searchParams.get('section')??'home');
+    buttons.forEach((button,i)=>{button.addEventListener('click',()=>select(button.dataset.tab!,true),{signal});button.addEventListener('keydown',e=>{let next=i;if(e.key==='ArrowRight')next=(i+1)%buttons.length;else if(e.key==='ArrowLeft')next=(i+buttons.length-1)%buttons.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;else return;e.preventDefault();select(buttons[next].dataset.tab!,true);buttons[next].focus();},{signal});});
+    document.addEventListener('astro:page-load',fromURL,{signal});
+    window.addEventListener('popstate',fromURL,{signal});window.addEventListener('hashchange',fromURL,{signal});fromURL();
+  }
+  disconnectedCallback(){this.abort?.abort();}
+}
+if(!customElements.get('home-tabs'))customElements.define('home-tabs',HomeTabs);
+</script>
+
+
+
+
+

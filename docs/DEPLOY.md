@@ -3,7 +3,7 @@
 > 目标：**写文件 → push → 上线** 全自动，零人工步骤（DoD-5）。
 > 构建产物：`dist/`（含 `pagefind/` 站内搜索索引、`sitemap-index.xml`、`rss.xml`、`robots.txt`）。
 
-## 0. 一次性准备（仓库侧已由 dsh 完成，只剩 push）
+## 0. 一次性准备（仓库侧配置已完成，只剩 push）
 
 **已完成（本地）**：
 
@@ -14,10 +14,10 @@ origin  →  https://github.com/LIIINHIGH/my-blog.git    # 已配置
 工作区  →  干净（git fsck 无异常）
 ```
 
-**你只需要执行这一条**（在**你自己的终端**里跑，不是在 dsh 会话内 —— dsh 所在沙箱访问不到 github.com）：
+**你只需要执行这一条**（在能够访问 GitHub 的本地终端里运行）：
 
 ```powershell
-cd D:\DSH\mission3web\blog
+cd D:\codex\myweb
 git push -u origin main
 ```
 
@@ -28,7 +28,7 @@ git push -u origin main
   # 或者：删掉 GitHub 上那个初始化 README（Settings 里不禁用，直接在网页删除文件即可）后再 push
   ```
 
-**不想用命令行**：安装 [GitHub Desktop](https://desktop.github.com) → `File → Add local repository` → 选 `D:\DSH\mission3web\blog` → 点 **Publish branch**（选 Public）。
+**不想用命令行**：安装 [GitHub Desktop](https://desktop.github.com) → `File → Add local repository` → 选择项目目录 → 点 **Publish branch**（选 Public）。
 
 > 仓库需为 **Public** 且已开启 **Discussions**（Giscus 依赖，Q10 已完成）。
 > push 成功后从第 1 节继续（Cloudflare Pages 连接仓库）。

@@ -1,29 +1,37 @@
 ---
 /**
- * 社媒作品流（SPEC §7.7）：每个账号一行，行内 4 条作品横向排布。
+ * 社媒作品流：横屏视频用封面拼排，竖屏视频用主封面和缩略列表。
  *
- * 位置：紧接首屏之后——首屏不再用大卡片占位，第一眼是「我是谁 + 最新动态」，
- * 往下一屏就是「我在哪些平台、最近发了什么」，缩略图自动来自视频链接。
- *
- * 五个账号、每号 4 坑；坑位为空时给「待填」占位块（不假装有内容）。
+ * 坑位为空时保留「待更新」占位块，不用演示链接冒充真实内容。
  * 缩略图复用作品集封面管线：手动 cover → 本地图 → 视频封面（缓存/直推）→ 主题渐变。
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import type { SocialAccount } from '../config/accounts';
+import type { CompactAccount, SocialAccount } from '../config/accounts';
 import { accountVariant } from '../config/accounts';
-import { PLATFORM_META, coverVariant, resolveCover } from '../lib/works';
+import { coverVariant, resolveCover } from '../lib/works';
 import SectionHeading from './SectionHeading.astro';
 
 interface Props {
   accounts: SocialAccount[];
+  moreAccounts?: CompactAccount[];
   /** 区块序号（首屏之后第一块） */
   index?: string;
   title?: string;
   lead?: string;
+  showHeading?: boolean;
+  headingId?: string;
 }
 
-const { accounts, index = '01', title = '社媒作品流', lead } = Astro.props;
+const {
+  accounts,
+  moreAccounts = [],
+  index = '01',
+  title = '社媒作品流',
+  lead,
+  showHeading = true,
+  headingId = 'acc-title',
+} = Astro.props;
 
 /** 构建期探测本地头像：public/socials/<key>.<ext> 存在即用（放文件无需改代码） */
 function detectAvatar(key: string): string | null {
@@ -36,32 +44,39 @@ function detectAvatar(key: string): string | null {
 
 const rows = accounts.map((a) => ({
   account: a,
-  avatar: detectAvatar(a.key),
+  avatar: detectAvatar(a.key) ?? a.avatarUrl ?? null,
   variant: accountVariant(a.key),
-  slots: a.slots.slice(0, 4).map((s) => {
-    if (!s.work) return { work: null, hint: s.hint ?? '待填', cover: null, badge: '', platform: null };
+  slots: Array.from({ length: a.platform === 'bilibili' ? 3 : 5 }, (_, i) => a.slots[i] ?? { work: null, hint: '待更新' }).map((s) => {
+    if (!s.work) return { work: null, hint: s.hint ?? '待填', cover: null };
     const cover = resolveCover(s.work);
     return {
       work: s.work,
       hint: '',
       cover,
-      badge: [s.work.duration, s.work.year].filter(Boolean).join(' · '),
-      platform: s.work.platform ? PLATFORM_META[s.work.platform] : null,
     };
   }),
 }));
+
+const moreRows = moreAccounts.map((account) => ({
+  account,
+  avatar: detectAvatar(account.key) ?? account.avatarUrl ?? null,
+  variant: accountVariant(account.key),
+}));
+const moreHeadingId = `${headingId}-more`;
+const platforms = { douyin: '抖音', bilibili: '哔哩哔哩', youtube: 'YouTube' };
 ---
 
-<section class="acc-sec" aria-labelledby="acc-title" data-accounts>
-  <SectionHeading index={index} title={title} lead={lead} id="acc-title" />
+<section class="acc-sec" aria-labelledby={showHeading ? headingId : undefined} aria-label={showHeading ? undefined : '账号与作品'} data-accounts>
+  {showHeading && <SectionHeading index={index} title={title} lead={lead} id={headingId} />}
   <div class="acc-list">
     {
-      rows.map((row, ai) => (
-        <article class="acc" data-reveal style={`--ai:${ai}`}>
-          <header class="acc-head">
+      rows.map((row) => (
+        <article class:list={['acc account-panel', row.account.platform === 'douyin' && 'acc-portrait']} data-reveal>
+          <header class="acc-head account-panel-head">
             <a class="acc-id" href={row.account.url} target="_blank" rel="noopener noreferrer">
               <span class:list={['acc-avatar', `cv-${row.variant}`]} aria-hidden="true">
-                {row.avatar ? (
+                <span class="acc-avatar-word">{row.account.displayName.slice(0, 1)}</span>
+                {row.avatar && (
                   <img
                     class="acc-avatar-img"
                     src={row.avatar}
@@ -70,67 +85,55 @@ const rows = accounts.map((a) => ({
                     height="88"
                     loading="lazy"
                     decoding="async"
+                    referrerpolicy="no-referrer"
                     data-fade
                   />
-                ) : (
-                  <span class="acc-avatar-word">{row.account.displayName.slice(0, 1)}</span>
                 )}
               </span>
-              <span class="acc-text">
-                <span class="acc-name">{row.account.displayName}</span>
-                <span class="acc-handle mono">{row.account.handle}</span>
-              </span>
-            </a>
-            <p class="acc-note">{row.account.note}</p>
-            <a
-              class="acc-go mono"
-              href={row.account.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`打开 ${row.account.displayName} 的主页`}
-            >
-              主页 →
+              <div class="acc-text">
+                <span class="acc-platform">{platforms[row.account.platform]}</span>
+                <h3 class="acc-name">{row.account.displayName}</h3>
+              </div>
+              <span class="acc-go">主页</span>
             </a>
           </header>
 
           <ol class="acc-works">
             {row.slots.map((slot, i) =>
               slot.work ? (
-                <li class="slot" style={`--i:${i}`} data-spot>
+                <li class:list={['slot', i === 0 && 'slot-lead']}>
                   <a
                     class="slot-link"
                     href={slot.work.video || slot.work.link || `/works/${slot.work.key}/`}
-                    {...(slot.work.video ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={slot.work.title}
                   >
                     <span class:list={['slot-cover', `cv-${coverVariant(slot.work.key)}`]}>
                       {slot.cover?.src ? (
                         <img
-                          class="slot-img"
+                          class:list={['slot-img', slot.work.key === 'douyin-hafuke-7575102534541430035' && 'slot-img-bleed']}
                           src={slot.cover.src}
-                          alt={slot.work.title}
+                          alt=""
                           loading="lazy"
                           decoding="async"
                           referrerpolicy="no-referrer"
                           data-fade
                           data-fallback={slot.cover.fallbackSrc}
-                          width="480"
-                          height="270"
+                          width={row.account.platform === 'douyin' ? '323' : '480'}
+                          height={row.account.platform === 'douyin' ? '430' : '270'}
                         />
                       ) : null}
-                      {slot.platform ? (
-                        <span class="slot-plat mono">{slot.platform.glyph}</span>
-                      ) : null}
-                      {slot.badge ? <span class="slot-badge mono">{slot.badge}</span> : null}
+                      {slot.work.duration && (row.account.platform !== 'douyin' || i === 0) && (
+                        <span class="slot-duration mono"><span class="sr-only">时长 </span>{slot.work.duration}</span>
+                      )}
                     </span>
                     <span class="slot-title">{slot.work.title}</span>
                   </a>
                 </li>
               ) : (
-                <li class="slot" style={`--i:${i}`}>
-                  <span class="slot-todo">
-                    <span class="slot-todo-num mono">{String(i + 1).padStart(2, '0')}</span>
-                    <span class="slot-todo-hint">{slot.hint}</span>
-                  </span>
+                <li class:list={['slot', i === 0 && 'slot-lead']}>
+                  <span class="slot-todo">{slot.hint}</span>
                 </li>
               ),
             )}
@@ -138,143 +141,134 @@ const rows = accounts.map((a) => ({
         </article>
       ))
     }
+    {
+      moreRows.length ? (
+        <aside class="more-accounts account-panel" data-reveal aria-labelledby={moreHeadingId}>
+          <h3 class="more-title" id={moreHeadingId}>更多账号</h3>
+          <div class="more-grid">
+            {moreRows.map((row) => (
+              <a
+                class="more-account"
+                href={row.account.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`打开 ${row.account.displayName} 的主页`}
+              >
+                <span class:list={['more-avatar', `cv-${row.variant}`]} aria-hidden="true">
+                  <span class="more-avatar-word">{row.account.displayName.slice(0, 1)}</span>
+                  {row.avatar && (
+                    <img
+                      class="more-avatar-img"
+                      src={row.avatar}
+                      alt=""
+                      width="80"
+                      height="80"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      data-fade
+                    />
+                  )}
+                </span>
+                <span class="more-name">{row.account.displayName}</span>
+              </a>
+            ))}
+          </div>
+        </aside>
+      ) : null
+    }
   </div>
 </section>
 
 <style>
-  .acc-sec {
-    display: grid;
-    gap: var(--space-5);
-  }
+  .acc-sec { display: grid; gap: var(--space-5); }
 
   .acc-list {
     display: grid;
-    gap: var(--space-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 
   .acc {
+    grid-column: 1 / -1;
     display: grid;
+    align-content: start;
     gap: var(--space-3);
-    padding: var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface-glass);
-    backdrop-filter: blur(14px);
-    transition:
-      border-color var(--dur-base) var(--ease-ui),
-      background-color var(--dur-base) var(--ease-ui);
+    min-width: 0;
+    padding: clamp(12px, 1.4vw, 20px);
   }
 
-  .acc:hover {
-    border-color: var(--border-strong);
-  }
+  .acc-portrait { grid-column: auto; }
 
-  /* 账号行头部：头像 + 名字 + 说明 + 主页入口 */
-  .acc-head {
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-3);
-  }
+  .acc-head { padding-block-end: var(--space-3); }
 
   .acc-id {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-3);
+    gap: 10px;
+    min-height: var(--hit-min);
     color: inherit;
     text-decoration: none;
-    min-width: 0;
   }
 
-  .acc-avatar {
-    position: relative;
+  .acc-avatar, .more-avatar {
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
-    width: 44px;
-    height: 44px;
+    inline-size: 38px;
+    aspect-ratio: 1;
     overflow: hidden;
+    border: 1px solid var(--border);
     border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    flex: none;
   }
 
-  .acc-avatar-img {
-    position: absolute;
-    inset: 0;
+  .acc-avatar-img, .more-avatar-img {
+    grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    z-index: 1;
   }
 
-  .acc-avatar-word {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--fs-h4);
-    color: rgb(255 255 255 / 0.9);
-    text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+  .acc-avatar-word, .more-avatar-word { grid-area: 1 / 1; font-weight: 600; }
+
+  :is(.acc-avatar-img, .more-avatar-img)[data-fade] { transition: none; }
+  :is(.acc-avatar, .more-avatar):has(img.is-loaded:not(.is-broken)) > :is(.acc-avatar-word, .more-avatar-word) {
+    visibility: hidden;
   }
 
-  .acc-text {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
+  .acc-platform {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--fs-caption);
   }
 
   .acc-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--fs-h4);
-    letter-spacing: -0.01em;
-    transition: color var(--dur-fast) var(--ease-ui);
-  }
-
-  .acc-id:hover .acc-name {
-    color: var(--accent);
-  }
-
-  .acc-handle {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .acc-note {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-    text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin: 1px 0 0;
+    font: 700 clamp(.95rem, 1.5vw, 1.175rem)/1.25 var(--font-display);
+    overflow-wrap: anywhere;
   }
 
   .acc-go {
-    font-size: var(--fs-xs);
+    padding: 4px 9px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: var(--fs-caption);
+    transition: border-color var(--account-motion) var(--ease-ui), background-color var(--account-motion) var(--ease-ui);
+  }
+
+  .acc-id:is(:hover, :focus-visible) .acc-go {
+    border-color: var(--border);
+    background: var(--surface);
     color: var(--accent);
-    text-decoration: none;
-    padding: 6px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    white-space: nowrap;
-    transition:
-      background-color var(--dur-fast) var(--ease-ui),
-      border-color var(--dur-fast) var(--ease-ui);
   }
 
-  .acc-go:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-  }
-
-  /* 4 条横向排布 */
   .acc-works {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -283,26 +277,29 @@ const rows = accounts.map((a) => ({
   .slot {
     position: relative;
     min-width: 0;
+    min-height: 0;
   }
 
-  .slot-link {
-    display: grid;
-    gap: 8px;
-    color: inherit;
-    text-decoration: none;
+  .slot-lead { grid-row: span 2; }
+
+  .slot-link, .slot-cover, .slot-todo {
+    display: block;
+    position: relative;
+    height: 100%;
+    min-width: 0;
   }
+
+  .slot-link { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+
+  .slot-link:focus-visible { outline-offset: 2px; }
 
   .slot-cover {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    transition:
-      transform var(--dur-base) var(--ease-ui),
-      border-color var(--dur-base) var(--ease-ui);
+    background-color: var(--surface-raised);
+    border-radius: inherit;
   }
+
+  .slot-lead :is(.slot-cover, .slot-todo) { aspect-ratio: 16 / 9; }
 
   .slot-img {
     position: absolute;
@@ -310,132 +307,151 @@ const rows = accounts.map((a) => ({
     width: 100%;
     height: 100%;
     object-fit: cover;
-    z-index: 1;
-    transition: transform var(--dur-slow) var(--ease-out);
+    filter: saturate(.52) brightness(.92);
+    transition: filter var(--account-motion) var(--ease-ui), transform var(--account-motion) var(--ease-ui);
   }
 
-  .slot-link:hover .slot-cover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-  }
+  .slot-img-bleed { scale: 1.34; }
+  .slot-link:focus-visible .slot-img { filter: none; }
 
-  .slot-link:hover .slot-img {
-    transform: scale(1.02);
-  }
-
-  .slot-plat,
-  .slot-badge {
+  .slot-duration {
     position: absolute;
-    z-index: 3;
-    padding: 2px 7px;
+    z-index: 1;
+    inset: 8px 8px auto auto;
+    padding: 2px 6px;
+    color: #fff;
+    background: rgb(0 0 0 / .8);
     border-radius: var(--radius-sm);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    color: rgb(255 255 255 / 0.94);
-    background: rgb(0 0 0 / 0.42);
-    backdrop-filter: blur(6px);
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
   }
 
-  .slot-plat {
-    top: 8px;
-    left: 8px;
-    opacity: 0.82;
+  @media (hover: hover) and (pointer: fine) {
+    .slot-link:hover .slot-img { filter: none; }
   }
 
-  .slot-badge {
-    right: 8px;
-    bottom: 8px;
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .slot-link:hover .slot-img { transform: scale(1.025); }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .slot-img { filter: saturate(.62) brightness(.95); }
   }
 
   .slot-title {
-    font-size: var(--fs-sm);
-    line-height: 1.45;
-    color: var(--text-secondary);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    transition: color var(--dur-fast) var(--ease-ui);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
-  .slot-link:hover .slot-title {
-    color: var(--text);
+  .acc:not(.acc-portrait) .slot-title, .acc-portrait .slot-lead .slot-title {
+    position: absolute;
+    inset: auto 8px 8px;
+    color: #fff;
   }
 
-  /* 空坑位：虚线占位，明确「这里等你贴链接」，不伪装成作品 */
+  .acc:not(.acc-portrait) .slot-lead .slot-title {
+    inset: auto 12px 12px;
+    max-width: 26ch;
+    font-size: clamp(1.05rem, 2vw, 1.55rem);
+    line-height: 1.2;
+  }
+
+  .acc:not(.acc-portrait) .slot-cover::after, .acc-portrait .slot-lead .slot-cover::after {
+    content: '';
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / .88));
+  }
+
   .slot-todo {
     display: grid;
-    place-content: center;
-    gap: 6px;
-    aspect-ratio: 16 / 9;
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-md);
-    background: color-mix(in oklab, var(--surface-2) 55%, transparent);
+    place-items: center;
+    padding: 4px;
     text-align: center;
-  }
-
-  .slot-todo-num {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    letter-spacing: 0.12em;
-  }
-
-  .slot-todo-hint {
-    font-size: var(--fs-xs);
     color: var(--text-secondary);
+    font-size: var(--fs-caption);
+    border: var(--account-divider);
+    border-radius: var(--radius-sm);
   }
 
-  /* 悬停某条时其余条目轻微退让——与作品区同一套语言 */
-  .acc-works:has(.slot:hover) .slot:not(:hover) {
-    opacity: 0.6;
-    filter: saturate(0.85);
+  .acc-portrait .acc-works {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    gap: 4px 10px;
   }
 
-  .slot {
-    transition:
-      opacity var(--dur-base) var(--ease-ui),
-      filter var(--dur-base) var(--ease-ui);
+  .acc-portrait .slot-lead { grid-row: span 4; align-self: start; }
+  .acc-portrait .slot-lead :is(.slot-cover, .slot-todo) { aspect-ratio: 3 / 4; }
+
+  .acc-portrait .slot:not(.slot-lead) {
+    min-height: 44px;
   }
 
-  @media (max-width: 900px) {
-    .acc-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
+  .acc-portrait .slot:not(.slot-lead) + .slot { border-block-start: var(--account-divider); }
 
-    .acc-note {
-      display: none;
-    }
+  .acc-portrait .slot:not(.slot-lead) .slot-link {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
 
-    .acc-works {
+  .acc-portrait .slot:not(.slot-lead) .slot-cover { height: auto; aspect-ratio: 3 / 4; }
+  .acc-portrait .slot:not(.slot-lead) .slot-link:is(:hover, :focus-visible) .slot-title { text-decoration: underline; }
+
+  .more-accounts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    padding: 10px var(--panel-pad);
+  }
+
+  .more-title {
+    margin: 0;
+    padding-inline-end: var(--space-4);
+    border-inline-end: var(--account-divider);
+    font-size: var(--fs-small);
+  }
+  .more-grid { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+
+  .more-account {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--hit-min);
+    color: var(--text-secondary);
+    font-size: var(--fs-small);
+    text-decoration: none;
+  }
+
+  .more-account:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline; }
+  .more-avatar { inline-size: 28px; flex: none; }
+
+  @media (max-width: 640px) {
+    .acc-list { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .acc:not(.acc-portrait) .acc-works {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
     }
-  }
-
-  @media (max-width: 560px) {
-    .acc {
-      padding: var(--space-3);
-    }
-
-    .acc-works {
-      gap: 10px;
-    }
-
-    .slot-title {
-      -webkit-line-clamp: 2;
-      font-size: var(--fs-xs);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .slot-cover,
-    .slot,
-    .slot-title {
-      transition: none;
-    }
-
-    .slot-link:hover .slot-cover,
-    .slot-link:hover .slot-img {
-      transform: none;
-    }
+    .acc:not(.acc-portrait) .slot-lead { grid-column: 1 / -1; grid-row: auto; }
+    .acc:not(.acc-portrait) :is(.slot-cover, .slot-todo) { aspect-ratio: 16 / 9; }
+    .more-accounts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .more-title { padding: 0 0 8px; border-inline-end: 0; border-block-end: var(--account-divider); }
   }
 </style>
+
+
+
+
+

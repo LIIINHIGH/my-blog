@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { entries:CollectionEntry<'journal'>[]; portfolio?:boolean }
+const {entries,portfolio=false}=Astro.props;
+const sorted=[...entries].sort((a,b)=>b.data.pubDate.getTime()-a.data.pubDate.getTime());
+---
+<div class="journal-list">
+  {sorted.map(entry=><article class="journal-row" data-filter-key={entry.data.subtopic??'other'}>
+    <a href={`/journal/${entry.id}/`}>
+      {entry.data.images[0] && <img src={entry.data.images[0].src} alt={entry.data.images[0].alt} loading="lazy" width="640" height="420"/>}
+      <div><time class="mono" datetime={entry.data.pubDate.toISOString()}>{entry.data.pubDate.toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})}</time><h2>{entry.data.title} <span aria-hidden="true">↗</span></h2><p>{entry.data.description}</p>{entry.data.subtopic&&<span class="journal-tag">{entry.data.subtopic}</span>}</div>
+    </a>
+  </article>)}
+</div>
+<div class="journal-empty" data-filter-empty hidden={entries.length>0}><span class="mono">{portfolio?'WORKS / 00':'JOURNAL / 00'}</span><h2>{portfolio?'作品正在整理':'第一篇记录，留给下一次动手。'}</h2><p>{portfolio?'完成的作品会出现在这里。':'这里会按时间保存照片、过程和结果。暂时还没有公开日志。'}</p></div>
+<style>
+.journal-list{display:grid;gap:20px}.journal-row{border:1px dashed var(--border-strong)}.journal-row[hidden],.journal-empty[hidden]{display:none}.journal-row a{display:flex;gap:28px;padding:24px;color:var(--text);text-decoration:none}.journal-row img{width:30%;object-fit:cover;aspect-ratio:4/3;align-self:start}.journal-row a>div{min-width:0;flex:1}.journal-row time{font-size:11px;color:var(--text-muted)}.journal-row h2{font-size:clamp(1.2rem,2vw,1.7rem);margin:12px 0;overflow-wrap:anywhere}.journal-row h2 span{color:var(--text-muted)}.journal-row p{font-size:14px;line-height:1.8;color:var(--text-secondary)}.journal-tag{display:inline-block;font-size:11px;border:1px solid var(--border);padding:4px 8px;color:var(--text-secondary)}.journal-empty{padding:65px 25px;border:1px dashed var(--border);text-align:center}.journal-empty>span{font-size:11px;color:var(--text-muted);letter-spacing:.15em}.journal-empty h2{font-size:clamp(1.1rem,2.5vw,1.7rem);margin:20px 0 12px}.journal-empty p{font-size:14px;color:var(--text-secondary);line-height:1.8}@media(max-width:620px){.journal-row a{flex-direction:column;padding:18px;gap:16px}.journal-row img{width:100%}}
+</style>

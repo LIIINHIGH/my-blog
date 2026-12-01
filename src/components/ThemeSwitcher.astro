@@ -1,72 +1,43 @@
----
-import { THEMES } from '../config/site';
----
-
-<div class="ts" role="group" aria-label="配色主题（4 选 1）" data-ts>
-  {THEMES.map((t) => (
-    <button
-      class="ts-btn"
-      type="button"
-      data-theme-set={t.key}
-      aria-pressed={t.key === 'noir-brass'}
-      title={`${t.label}（${t.mode === 'dark' ? '暗' : '亮'}）`}
-    >
-      <span class="ts-dot" style={`background:${t.dot}`} aria-hidden="true"></span>
-      <span class="ts-label">{t.label}</span>
-    </button>
-  ))}
-</div>
+<button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
+  <span class="theme-swatch" aria-hidden="true"></span>
+  <span>别急，有反转</span>
+</button>
 
 <style>
-  .ts {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    margin-left: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-  }
-  .ts-btn {
+  .theme-toggle {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 34px;
-    padding: 0 var(--space-2);
-    border: 0;
-    background: transparent;
+    min-height: var(--hit-min);
+    padding-inline: var(--space-2);
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
-    font-family: var(--font-sans);
-    font-size: var(--fs-caption);
+    background: transparent;
+    font: 400 var(--fs-caption)/1.2 var(--font-sans);
+    white-space: nowrap;
     cursor: pointer;
-    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
-  .ts-btn:hover {
-    background: var(--surface-raised);
+
+  .theme-toggle:is(:hover, :focus-visible) {
     color: var(--text);
+    border-color: var(--border);
+    background: var(--surface);
   }
-  .ts-btn[aria-pressed='true'] {
-    background: linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box,
-      var(--grad-card) border-box;
-    border: var(--border-w) solid transparent;
-    color: var(--accent-strong);
-    text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+
+  .theme-swatch {
+    width: 15px;
+    height: 15px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
   }
-  .ts-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent);
-  }
+
+  .theme-toggle[aria-pressed='true'] .theme-swatch { transform: rotate(180deg); }
+  :global(html:not(.js)) .theme-toggle { display: none; }
+
   @media (max-width: 860px) {
-    .ts-label {
-      display: none;
-    }
-    .ts-btn {
-      padding: 0 var(--space-2);
-    }
+    .theme-toggle { margin-inline-start: auto; }
   }
 </style>
+

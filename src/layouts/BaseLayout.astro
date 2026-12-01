@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
 import { SITE, ANALYTICS, ANALYTICS_READY } from '../config/site';
 import '../styles/global.css';
+import '../styles/editorial.css';
 
 interface Props {
   title: string;
@@ -69,29 +70,17 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
         ],
       })}
     ></script>
-    <!-- UA 初始画布色（SPEC §7.5 闪白）：整页重载时浏览器在 CSS 生效前先painting
-         一层默认背景，若声明 color-scheme 为暗色系，这一层就是深色而不是纯白。
-         默认主题 noir-brass 是暗色，故优先 dark；亮色主题由 tokens.css 的
-         `color-scheme` 与 html 的 background-color 接管。 -->
+    <!-- 首次绘制默认深色。在内容渲染前恢复已保存的黑白模式。 -->
     <meta name="color-scheme" content="dark light" />
-    <!-- 首屏主题（四选一，无闪烁）：localStorage 优先，首访跟随系统（暗→墨金，亮→纸与朱）
-         ⚠️ 不要在 <html> 上写死 data-theme —— Astro ClientRouter 的 swapRootAttributes()
-         每次客户端导航都会把新页面 <html> 的属性整份覆盖到 root 上，写死即「切页回到默认主题」。
-         颜色默认值由 tokens.css 的 `:root, [data-theme='noir-brass']` 兜底。 -->
     <script is:inline>
       (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        var key = '';
-        try { key = localStorage.getItem('theme') || ''; } catch (err) {}
-        var valid = ['noir-brass', 'indigo-sumi', 'paper-vermilion', 'violet-acid'];
-        if (valid.indexOf(key) === -1) {
-          key = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
-            ? 'paper-vermilion'
-            : 'noir-brass';
-        }
-        d.setAttribute('data-theme', key);
-        d.setAttribute('data-theme-mode', key === 'paper-vermilion' ? 'light' : 'dark');
+        var root = document.documentElement;
+        var light = false;
+        try { light = localStorage.getItem('theme') === 'paper-vermilion'; } catch (err) {}
+        root.classList.add('js');
+        root.dataset.theme = light ? 'paper-vermilion' : 'noir-brass';
+        root.dataset.themeMode = light ? 'light' : 'dark';
+        document.querySelector('meta[name="color-scheme"]').content = root.dataset.themeMode;
       })();
     </script>
     <ClientRouter />
@@ -111,6 +100,8 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
       <>
         <Nav items={SITE.nav} activeKey={navKey} />
         <div class="noise-layer" aria-hidden="true"></div>
+        <div class="pointer-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="global-cursor" aria-hidden="true"><i></i><b></b></span>
       </>
     )}
     <main id="main" class={variant === 'bare' ? 'bare' : undefined}>
@@ -123,26 +114,57 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
     <script is:inline>
       (function () {
         var doc = document.documentElement;
-        if (window.__dshUI) { window.__dshRefresh && window.__dshRefresh(); return; }
-        window.__dshUI = true;
+        if (window.__guguUI) { window.__guguRefresh && window.__guguRefresh(); return; }
+        window.__guguUI = true;
 
-        function syncThemePressed() {
-          var cur = doc.getAttribute('data-theme') || 'noir-brass';
-          document.querySelectorAll('[data-theme-set]').forEach(function (b) {
-            b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === cur));
-          });
+        var lightMode = doc.dataset.themeMode === 'light';
+
+        function applyTheme() {
+          var mode = lightMode ? 'light' : 'dark';
+          doc.classList.add('js');
+          doc.dataset.theme = lightMode ? 'paper-vermilion' : 'noir-brass';
+          doc.dataset.themeMode = mode;
+          document.querySelector('meta[name="color-scheme"]').content = mode;
+          var button = document.querySelector('[data-theme-toggle]');
+          if (button) {
+            button.setAttribute('aria-pressed', String(lightMode));
+
+          }
+        }
+
+        function flipTheme() {
+          lightMode = !lightMode;
+          applyTheme();
+          try { localStorage.setItem('theme', doc.dataset.theme); } catch (err) {}
+          document.dispatchEvent(new Event('site:theme-change'));
         }
 
         document.addEventListener('click', function (e) {
-          var el = e.target;
-          var btn = el && el.closest ? el.closest('[data-theme-set]') : null;
-          if (!btn) return;
-          var key = btn.getAttribute('data-theme-set');
-          if (!key) return;
-          doc.setAttribute('data-theme', key);
-          doc.setAttribute('data-theme-mode', key === 'paper-vermilion' ? 'light' : 'dark');
-          try { localStorage.setItem('theme', key); } catch (err) {}
-          syncThemePressed();
+          var btn = e.target.closest?.('[data-theme-toggle]');
+          if (!btn || doc.hasAttribute('data-polar-wave')) return;
+          if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            flipTheme();
+            return;
+          }
+          var box = btn.getBoundingClientRect();
+          var x = box.left + box.width / 2;
+          var y = box.top + box.height / 2;
+          var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          doc.style.setProperty('--polar-origin', x + 'px ' + y + 'px');
+          doc.style.setProperty('--polar-radius', Math.ceil(radius + 2) + 'px');
+          doc.setAttribute('data-polar-wave', '');
+          document.startViewTransition(flipTheme).finished.finally(function () {
+            doc.removeAttribute('data-polar-wave');
+            doc.style.removeProperty('--polar-origin');
+            doc.style.removeProperty('--polar-radius');
+          });
+        });
+
+        window.addEventListener('storage', function (event) {
+          if (event.key !== 'theme') return;
+          lightMode = event.newValue === 'paper-vermilion';
+          applyTheme();
+          document.dispatchEvent(new Event('site:theme-change'));
         });
 
         var io = null;
@@ -227,27 +249,75 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
           var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           if (reduce) return;
-          document.querySelectorAll('[data-spot]:not(.spot-bound)').forEach(function (el) {
+          document.querySelectorAll(':is([data-spot], #main .card, #main .topic-card, #main .account-panel):not(.spot-bound)').forEach(function (el) {
             el.classList.add('spot-bound');
-            var rect = null;
             var x = 0, y = 0, queued = false;
             function flush() {
               queued = false;
               el.style.setProperty('--mx', x + 'px');
               el.style.setProperty('--my', y + 'px');
             }
-            el.addEventListener('pointerenter', function () { rect = el.getBoundingClientRect(); });
             el.addEventListener('pointermove', function (e) {
-              if (!rect) rect = el.getBoundingClientRect();
+              var rect = el.getBoundingClientRect();
               x = e.clientX - rect.left;
               y = e.clientY - rect.top;
+              if (el.classList.contains('slot')) {
+                el.style.setProperty('--tilt-x', (((x / rect.width) - .5) * 5).toFixed(2) + 'deg');
+                el.style.setProperty('--tilt-y', (((.5 - y / rect.height)) * 5).toFixed(2) + 'deg');
+              }
               if (!queued) { queued = true; requestAnimationFrame(flush); }
             });
-            el.addEventListener('pointerleave', function () { rect = null; });
+            el.addEventListener('pointerleave', function () {
+              el.style.setProperty('--tilt-x', '0deg');
+              el.style.setProperty('--tilt-y', '0deg');
+            });
           });
         }
 
+        /* Global viewport-anchored cursor. Client coordinates + fixed positioning keep it
+           attached to the pointer while the document scrolls; only transform is animated. */
+        function initGlobalCursor() {
+          var cursor = document.querySelector('.global-cursor');
+          if (!cursor || cursor.getAttribute('data-bound')) return;
+          cursor.setAttribute('data-bound', 'true');
+          var field = document.querySelector('.pointer-field');
+          if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var targetX = 0, targetY = 0, currentX = 0, currentY = 0, raf = 0;
+          var lastFrame = 0;
+          function draw(now) {
+            var alpha = 1 - Math.exp(-Math.min(64, lastFrame ? now - lastFrame : 16) / 175);
+            lastFrame = now;
+            if (reduce) { currentX = targetX; currentY = targetY; }
+            else { currentX += (targetX - currentX) * alpha; currentY += (targetY - currentY) * alpha; }
+            cursor.style.transform = 'translate3d(' + currentX.toFixed(1) + 'px,' + currentY.toFixed(1) + 'px,0) translate(-50%,-50%)';
+            if (field && !reduce) {
+              field.style.setProperty('--px', currentX.toFixed(1) + 'px');
+              field.style.setProperty('--py', currentY.toFixed(1) + 'px');
+              field.style.setProperty('--wx', ((currentX / window.innerWidth - .5) * 14).toFixed(1) + 'px');
+              field.style.setProperty('--wy', ((currentY / window.innerHeight - .5) * 14).toFixed(1) + 'px');
+            }
+            if (!reduce && (Math.abs(targetX-currentX) > .15 || Math.abs(targetY-currentY) > .15)) raf = requestAnimationFrame(draw);
+            else raf = 0;
+          }
+          var controller = new AbortController();
+          document.addEventListener('astro:before-swap', function () { controller.abort(); cancelAnimationFrame(raf); }, { once:true });
+          window.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            targetX = e.clientX; targetY = e.clientY;
+            if (!cursor.classList.contains('is-active')) { currentX = targetX; currentY = targetY; }
+            cursor.classList.toggle('is-over', !!e.target.closest?.('a,button,input,textarea,select,[role=button]'));
+            cursor.classList.add('is-active');
+            if (field && !reduce) field.classList.add('is-active');
+            if (!raf) raf = requestAnimationFrame(draw);
+          }, { passive: true, signal: controller.signal });
+          window.addEventListener('pointerout', function (e) {
+            if (!e.relatedTarget) { cursor.classList.remove('is-active'); if (field) field.classList.remove('is-active'); }
+          }, { passive: true, signal: controller.signal });
+        }
+
         document.addEventListener('astro:after-swap', function () {
+          applyTheme();
           // 标记「这是一次客户端换页」，供 initReveal 跳过首屏重播（下一帧摘除）
           doc.setAttribute('data-nav', '');
         });
@@ -301,19 +371,8 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
           });
         }
 
-        function applyStoredTheme() {
-          // ClientRouter 每次导航会用新页面 <html> 属性覆盖 root（swapRootAttributes）。
-          // <html> 上不写死 data-theme，这里兜底：导航后把用户已选主题重新应用。
-          var key = '';
-          try { key = localStorage.getItem('theme') || ''; } catch (err) {}
-          if (key) {
-            doc.setAttribute('data-theme', key);
-            doc.setAttribute('data-theme-mode', key === 'paper-vermilion' ? 'light' : 'dark');
-          }
-        }
-
-        function refresh() { applyStoredTheme(); syncThemePressed(); initReveal(); initFade(); initSpotlight(); initMagnets(); }
-        window.__dshRefresh = refresh;
+        function refresh() { applyTheme(); initReveal(); initFade(); initSpotlight(); initMagnets(); initGlobalCursor(); }
+        window.__guguRefresh = refresh;
         document.addEventListener('astro:page-load', refresh);
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', refresh);
@@ -326,12 +385,6 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
 </html>
 
 <style is:global>
-  :root {
-    color-scheme: dark;
-  }
-  :root[data-theme='paper-vermilion'] {
-    color-scheme: light;
-  }
   main {
     padding-top: calc(var(--nav-h) + var(--space-6));
     padding-bottom: var(--space-9);
@@ -347,3 +400,4 @@ const pageTitle = title === '首页' ? `${SITE.brand} · ${title}` : `${title} �
     }
   }
 </style>
+

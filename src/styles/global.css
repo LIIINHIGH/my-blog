@@ -485,6 +485,93 @@
   }
 }
 
+.global-cursor {
+  position:fixed;
+  z-index:1100;
+  top:0;
+  left:0;
+  width:128px;
+  height:128px;
+  display:block;
+  pointer-events:none;
+  opacity:0;
+  transform:translate3d(-100px,-100px,0) translate(-50%,-50%);
+  mix-blend-mode:difference;
+  transition:opacity 180ms ease;
+}
+.global-cursor.is-active { opacity:1; }
+.pointer-field {
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity 420ms ease;
+}
+.pointer-field.is-active { opacity:1; }
+.pointer-field::before {
+  content:'';
+  position:absolute;
+  inset:-20px;
+  --pointer-grid: color-mix(in srgb, var(--text) 8.5%, transparent);
+  background-image:linear-gradient(var(--pointer-grid) 1px,transparent 1px),linear-gradient(90deg,var(--pointer-grid) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(290px circle at var(--px,50%) var(--py,50%),#000 0%,transparent 75%);
+  transform:translate3d(var(--wx,0px),var(--wy,0px),0);
+}
+.pointer-field::after {
+  content:'';
+  position:absolute;
+  left:var(--px,50%);
+  top:var(--py,50%);
+  width:380px;
+  height:380px;
+  border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 9%,transparent),transparent 68%);
+  transform:translate(-50%,-50%);
+}
+.pointer-field i {
+  position:absolute;
+  left:var(--px,50%);
+  top:var(--py,50%);
+  width:2px;
+  height:2px;
+  border-radius:50%;
+  background:color-mix(in srgb, var(--text) 55%, transparent);
+  transform:translate(var(--dx),var(--dy));
+  transition:left var(--lag) ease-out,top var(--lag) ease-out;
+}
+.pointer-field i:nth-child(1) { --dx:-62px; --dy:-36px; --lag:420ms; opacity:.34; }
+.pointer-field i:nth-child(2) { --dx:78px; --dy:25px; --lag:560ms; opacity:.25; }
+.pointer-field i:nth-child(3) { --dx:-24px; --dy:74px; --lag:680ms; opacity:.22; }
+.pointer-field i:nth-child(4) { --dx:49px; --dy:-69px; --lag:800ms; opacity:.18; }
+.pointer-field i:nth-child(5) { --dx:100px; --dy:-12px; --lag:950ms; opacity:.14; }
+main { position:relative; z-index:1; }
+.global-cursor i,.global-cursor b{position:absolute;transition:scale .32s ease}
+.global-cursor i{
+  inset:37.333px;
+  --stroke:linear-gradient(#fffc,#fffc);
+  background:
+    left top/11px 1px,right top/11px 1px,
+    left bottom/11px 1px,right bottom/11px 1px,
+    left top/1px 11px,right top/1px 11px,
+    left bottom/1px 11px,right bottom/1px 11px;
+  background-image:var(--stroke),var(--stroke),var(--stroke),var(--stroke),var(--stroke),var(--stroke),var(--stroke),var(--stroke);
+  background-repeat:no-repeat;
+}
+.global-cursor b{
+  inset:0;
+  background:linear-gradient(#fffa,#fffa) center/9px 1px no-repeat,
+             linear-gradient(#fffa,#fffa) center/1px 9px no-repeat;
+}
+.global-cursor.is-over i{scale:1.16}
+.global-cursor.is-over b{scale:.8}
+@media(prefers-reduced-motion:reduce){.global-cursor{display:none}}
+@media (hover:none),(pointer:coarse) { .global-cursor { display:none; } }
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce) { .pointer-field { display:none; } }
+@media (prefers-reduced-motion:reduce) { .global-cursor,.global-cursor i { animation:none; transition:none; } }
+
 /* ===========================================================================
    装置 6（共享工具类）：主题派生的饱和色块封面 cv-0~3
    —— 文章卡与作品卡共用同一套兜底封面。必须放在全局：卡片组件的
@@ -573,6 +660,20 @@
 }
 
 /* ④ 图片淡入——base 始终可见，仅 JS 可用时先透明再淡入（无 JS 不会白屏） */
+:root[data-polar-wave] * { view-transition-name: none !important; transition-duration: 0s !important; }
+:root[data-polar-wave]::view-transition-old(root),
+:root[data-polar-wave]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-polar-wave]::view-transition-new(root) {
+  animation: polar-reveal 820ms cubic-bezier(.46,.03,.16,1) both;
+}
+@keyframes polar-reveal {
+  from { clip-path: circle(0 at var(--polar-origin)); }
+  to { clip-path: circle(var(--polar-radius) at var(--polar-origin)); }
+}
+
 .js img[data-fade] {
   opacity: 0;
   transition: opacity var(--dur-base) var(--ease-out);
@@ -729,3 +830,45 @@ html[data-nav] .char {
     animation: none !important;
   }
 }
+
+/* Monochrome finish: override legacy component treatments site-wide. */
+@layer base {
+  body {
+    background-color: var(--bg);
+    --canvas-line: color-mix(in srgb,var(--text) 4.5%,transparent);
+    background-image:
+      linear-gradient(var(--canvas-line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--canvas-line) 1px,transparent 1px),
+      radial-gradient(ellipse at 8% 5%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 48%),
+      radial-gradient(ellipse at 88% 85%,color-mix(in srgb,var(--text) 5%,transparent),transparent 58%);
+    background-size:72px 72px,72px 72px,cover,cover;
+    background-attachment:fixed;
+  }
+  body::before,body::after { display:none; }
+  ::-webkit-scrollbar-thumb { background:#686868; border-radius:0; }
+  html { scrollbar-color:#686868 var(--bg-deep); }
+}
+@layer components {
+  .card { background:var(--card-glass); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .card::before { display:none; }
+  a.card:hover,.card-hover:hover { background:var(--card-glass-hover); border-color:var(--border-strong); box-shadow:none; transform:translateY(-2px); }
+  .glass-bar { background:var(--glass-bg); border-bottom:1px solid var(--border); box-shadow:none; backdrop-filter:blur(16px); }
+  .rule-grad { background:var(--border); }
+  .txt-grad,.brand-mark { background-image:var(--grad-accent); animation:none; }
+  .btn-primary { background:var(--accent); color:var(--on-accent); box-shadow:none; }
+  .btn-primary:hover { background:var(--accent-strong); box-shadow:none; }
+}
+
+:root[data-theme-mode='light'] .astro-code,
+:root[data-theme-mode='light'] .astro-code span {
+  color: var(--shiki-light) !important;
+  background-color: var(--shiki-light-bg, transparent) !important;
+}
+
+@keyframes cursor-bracket-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .global-cursor.is-active i{animation:cursor-bracket-pulse 3.6s ease-in-out infinite}
+}
+
+body:has(> .site-foot){display:flex;flex-direction:column}
+body:has(> .site-foot)>main{flex:1 0 auto}

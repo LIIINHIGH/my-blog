@@ -1,7 +1,7 @@
-# dsh × Blog — 骨架期工程
+# GuGuの个人站
 
-用 **dsh（DeepSeek Harness）** 为开发主力、**Astro 7.3.2** 为运行时的个人博客。
-当前状态：**阶段 1–3 完成 + 设计系统 v2.0 重构 + 阶段 4 动效就绪**（`docs/SPEC.md §14`）。
+使用 **Astro 7.3.2** 构建的静态个人博客，内容聚焦工程、设计、视觉实验与日常记录。
+当前状态：Astro 静态博客；首页采用单一黑白灰编辑式网格，社媒视频与文章为静态数据。
 
 ## 快速开始
 
@@ -14,21 +14,33 @@ npm.cmd run preview  # 本地预览构建产物
 npm.cmd run check    # astro check（类型与内容 schema 校验）
 ```
 
+## 首页动态
+
+新版首页的项目分类、照片日志与作品发布说明见 [照片与实践日志](docs/JOURNAL.md)。
+
+动态按时间排列，保存在 `src/data/updates.json`。追加一句话并直接发布到现有 Cloudflare Pages：
+
+```powershell
+npm.cmd run update -- "今天做了什么" --publish
+```
+
+不加 `--publish` 只更新本地文件，可先在本地预览；静态站需要重新构建、部署后线上才会更新。命令限制每条 280 字，不需要编辑页面代码。
+
 ## 文档
 
 | 文件 | 说明 |
 | --- | --- |
 | `docs/SPEC.md` | **开发规范（单一事实来源）**：设计方向、token、路由、内容 schema、组件契约、阶段计划、验收门、待确认清单 |
-| `docs/design-tokens.json` | 设计变量唯一来源（结构 token + 四套配色主题），镜像到 `src/styles/tokens.css` |
+| `docs/design-tokens.json` | 单一黑白灰设计变量与动效规范，镜像到 `src/styles/tokens.css` |
 | 工作区根目录 `博客设计系统与配色主题参考.md` | **权威设计系统输入**（唯一风格 + 10 条铁律 + 四套主题，v2.0 依据） |
-| 工作区根目录三份 HTML | 技术设计文档 + 两份补充调研（架构、选型、dsh 可行性） |
+| 工作区根目录设计资料 | 技术设计文档 + 补充调研（架构与选型） |
 
 ## 骨架包含
 
 - Astro 7.3.2 + Tailwind CSS v4.3（`@tailwindcss/vite`）+ MDX + sitemap，版本全部锁定
-- 设计系统 v2.2：四套配色主题（**墨金 Noir Brass 默认 / 蓝染 Indigo Sumi / 纸与朱 Paper Vermilion 亮 / 酸柠电紫 Violet Acid**——低彩度带温度中性底 + 单一高彩度焦点 + 相邻色相渐变）+ 8 项统一装置（渐变扫光 / 环境光球 / 渐变描边+光晕 / 超大排印 `--fs-mega` / 跑马灯 / 色块封面 / 强玻璃 / 强显现）——每套主题逐项同构，风格统一不杂糅
+- 设计系统：单一黑白灰、宽幅编辑网格、细网格与虚线分隔；首屏有尊重减少动态偏好的鼠标跟随准星
 - 内容集合 `posts` + `pages`（schema 校验），两条样章，`/posts/[slug]` 文章页
-- 首页（真实组件 + 真实数据）：**双栏 Hero（左信息 / 右三张小卡）** / 跑马灯标语带 / **02 作品区（图片 + 视频封面卡）** / Bento 精选 / Lab 实验区 / 最新文章 / **社交链接区** / 标签云
+- 首页：首屏 → 最近视频 → **02 技术栈** → 精选文章 → 最近写作 → **05 作品集**；不以演示项目冒充真实作品
 - 阶段 4 动效：ClientRouter 页面过渡、强显现滚动、无限循环装置（扫光/漂移/跑马灯）、reduced-motion 全降级（无 gsap，JS 预算优先）
 - CI：`.github/workflows/deploy.yml` 构建校验 + Cloudflare Pages 部署钩子说明
 
@@ -58,10 +70,10 @@ npm.cmd run check    # astro check（类型与内容 schema 校验）
 ## 验证命令
 
 ```powershell
-npm.cmd run check     # astro check（0/0/0）+ 令牌镜像一致性 + 四主题对比度 40 项审计
-npm.cmd run build     # 字体装配 → astro build（26 页）→ pagefind 索引
+npm.cmd run check     # astro check（0/0/0）+ 令牌镜像一致性 + WCAG 对比度审计
+npm.cmd run build     # 字体装配 → astro build → pagefind 索引
 npm.cmd run covers    # 视频封面预热（唯一会联网的脚本；构建期零网络）
-node scripts/audit-layout.mjs   # 真实视口布局审计（需先 npm run dev；12 用例 × 4 主题）
+node scripts/audit-layout.mjs   # 真实视口布局审计（需先 npm run dev；含窄屏溢出检查）
 node scripts/probe-transition.mjs   # 过渡诊断：是否软导航 / 换页有无异常亮帧（闪白回归测试）
 ```
 
@@ -70,7 +82,7 @@ node scripts/probe-transition.mjs   # 过渡诊断：是否软导航 / 换页有
 | 脚本 | 守什么 | 为什么必要 |
 | --- | --- | --- |
 | `scripts/check-tokens.mjs` | `docs/design-tokens.json` 与 `tokens.css` 不漂移 | 该文件的规则要求同一次 commit 同步；也防已删除的 token 复现 |
-| `scripts/check-contrast.mjs` | 四主题 WCAG 对比度（正文/次级/弱化 × bg 与 surface） | **v3.1 首次运行就查出 `--text-muted` 四主题全部不达标（亮色主题仅 2.42:1）** |
+| `scripts/check-contrast.mjs` | 黑白灰主题 WCAG 对比度（正文/次级/弱化 × bg 与 surface） | 确保小字和交互文字可读 |
 | `scripts/audit-layout.mjs` | 真实视口布局（横向溢出 / 网格列数 / 宽幅卡 / 渐变兜底层 / 图片） | **v3.2 首次运行就查出网格空洞与封面兜底黑洞**；`--dump-dom` 在 Edge 154 已失效，故走 CDP |
 | `scripts/probe-transition.mjs` | 过渡诊断（ClientRouter 是否接管 / 软硬导航 / 换页期异常亮帧） | **v3.3 用它把「切页闪白」定位到 `html` 无背景 + `::view-transition` 背景透明**；采样必须用 PNG，JPEG 振铃会误报 |
 

@@ -1,7 +1,6 @@
 /**
- * 四主题无障碍对比度审计（SPEC §7.5：正文 ≥ 4.5:1，大字 ≥ 3:1，亮/暗两套都要过）
- * 直接从 src/styles/tokens.css 解析四套主题的颜色 token，按 WCAG 2.1 公式计算，
- * 因此**不依赖浏览器**、可在 CI 里跑，且四主题任何一套退化都会立刻失败。
+ * 深浅模式的无障碍对比度审计（正文 ≥ 4.5:1）。
+ * 直接解析 src/styles/tokens.css，按 WCAG 2.1 公式计算，不依赖浏览器。
  *
  * 用法：node scripts/check-contrast.mjs
  */
@@ -10,12 +9,11 @@ import { readFile } from 'node:fs/promises';
 const css = await readFile('src/styles/tokens.css', 'utf8');
 
 /** 抓取某个主题选择器块内的令牌 */
-function themeBlock(name) {
-  // 形如 [data-theme='noir-brass'] { ... }（可能与其他选择器共用一个块）
-  const re = new RegExp(`\\[data-theme='${name}'\\][^{]*\\{([\\s\\S]*?)\\n\\}`, 'm');
-  const m = css.match(re);
-  if (!m) throw new Error(`未找到主题块：${name}`);
-  return m[1];
+function themeBlock(selector) {
+  const start = css.indexOf(`${selector} {`);
+  const end = css.indexOf('\n}', start);
+  if (start < 0 || end < 0) throw new Error(`未找到 ${selector} 设计令牌`);
+  return css.slice(start, end);
 }
 
 function token(block, name) {
@@ -76,7 +74,10 @@ function contrast(a, b) {
   return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
 }
 
-const THEMES = ['noir-brass', 'indigo-sumi', 'paper-vermilion', 'violet-acid'];
+const THEMES = [
+  ['深色', ':root'],
+  ['浅色', ":root[data-theme-mode='light']"],
+];
 
 /**
  * 每个断言：fg 令牌 / bg 令牌 / 最低要求 / 为什么
@@ -92,14 +93,15 @@ const RULES = [
   { fg: 'accent', bg: 'bg', min: 3, why: '强调色（链接/hover 文字，非正文 3:1）' },
   { fg: 'accent', bg: 'surface', min: 3, why: '卡片内强调色' },
   { fg: 'accent-strong', bg: 'bg', min: 3, why: '强调色 hover 态' },
+  { fg: 'on-accent', bg: 'accent', min: 4.5, why: '主按钮文字' },
   { fg: 'border-strong', bg: 'bg', min: 1.5, why: '交互描边（可见即可，非文字）' },
 ];
 
 let fails = 0;
 const summary = [];
 
-for (const theme of THEMES) {
-  const block = themeBlock(theme);
+for (const [theme, selector] of THEMES) {
+  const block = themeBlock(selector);
   const bg = parseColor(token(block, 'bg'));
   console.log(`\n【${theme}】bg = ${token(block, 'bg')}`);
   for (const rule of RULES) {
@@ -123,7 +125,7 @@ for (const theme of THEMES) {
   }
 }
 
-console.log('\n—— 汇总（四主题同一 token 的对比度区间）——');
+console.log('\n—— 汇总（深浅模式）——');
 const pairs = [...new Set(summary.map((s) => s.pair))];
 for (const p of pairs) {
   const rows = summary.filter((s) => s.pair === p);
@@ -135,7 +137,7 @@ for (const p of pairs) {
 
 console.log(
   fails === 0
-    ? `\n四主题对比度审计通过 ✓（${summary.length} 项断言）`
+    ? `\n深浅模式对比度审计通过 ✓（${summary.length} 项断言）`
     : `\n${fails} 项对比度不达标 ✗`,
 );
 process.exit(fails === 0 ? 0 : 1);

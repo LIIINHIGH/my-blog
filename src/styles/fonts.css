@@ -1,18 +1,16 @@
 /* ============================================================================
    字体声明（自托管 · latin 子集；不引 Google Fonts 外链）
    ────────────────────────────────────────────────────────────────────────────
-   v2.4.2 人类裁决：字体对回到 v1 —— Fraunces（标题）+ Inter（正文）+ JetBrains Mono（代码）。
+   当前视觉语言：Space Grotesk（标题与数据）+ Inter（正文）+ JetBrains Mono（终端）。
    文件由 `npm run fonts`（= scripts/prepare-fonts.mjs）从 @fontsource 官方包复制，
    均为官方 latin 子集；中文沿用 v1 系统栈（见 tokens.css），零外部请求。
    ============================================================================ */
 
-/* Fraunces：可变衬线显示体。standard 轴集含 wght + opsz ——
-   文字元素默认 `font-optical-sizing: auto`，大字号标题自动走光学尺寸（更高对比度），
-   这是 v1 标题观感的来源。声明 100–900 覆盖区间，标题 600/800 用真字重，不做合成加粗。 */
+/* Space Grotesk：几何感与等宽字族的细节呼应，适合黑白网格与数据排版。 */
 @font-face {
-  font-family: 'Fraunces';
-  src: url('/fonts/fraunces.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
   font-style: normal;
   font-display: swap;
 }

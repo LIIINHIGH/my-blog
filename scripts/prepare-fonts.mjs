@@ -1,14 +1,14 @@
 /**
  * 自托管字体装配（SPEC §9.4）
  * ─────────────────────────────────────────────────────────────
- * 字体对（v2.4.2 人类裁决：回到 v1 的字体对）：
- *   · 标题  Fraunces（衬线显示体，可变字体 wght + opsz）      —— --font-display
+ * 字体组（黑白网格与创作数据面板）：
+ *   · 标题  Space Grotesk（几何无衬线，可变字体 wght）         —— --font-display
  *   · 正文  Inter（无衬线，可变字体 wght）                    —— --font-sans
  *   · 代码  JetBrains Mono（等宽，可变字体 wght）             —— --font-mono
  * 三款均取自 @fontsource* 官方包的 **latin 子集**（按 unicode-range 预子集），
  * 复制到 public/fonts/ 由本站托管 —— 不引 Google Fonts 或任何第三方 CDN。
- * 中文不设 webfont：沿用 v1 的系统栈（Noto Serif SC / Songti SC → 系统衬线；
- * Noto Sans SC / PingFang SC / Microsoft YaHei → 系统黑体），零额外下载。
+ * 中文不设 webfont：沿用系统无衬线栈（Noto Sans SC / PingFang SC /
+ * Microsoft YaHei），零额外下载。
  * 如需中文也自托管（跨设备一致），见 SPEC §9.4「可选升级」：装 subset-font +
  * 完整中文字体源，再在 JOBS 里加一条 subset 任务即可。
  */
@@ -21,9 +21,9 @@ const OUT_DIR = path.join(ROOT, 'public', 'fonts');
 
 const JOBS = [
   {
-    out: 'fraunces.woff2',
-    src: 'node_modules/@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2',
-    label: 'Fraunces（标题 · 衬线显示体，wght+opsz 可变）',
+    out: 'space-grotesk.woff2',
+    src: 'node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2',
+    label: 'Space Grotesk（标题 · 几何无衬线，wght 可变）',
   },
   {
     out: 'inter.woff2',

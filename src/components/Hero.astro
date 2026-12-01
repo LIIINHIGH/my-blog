@@ -1,461 +1,291 @@
 ---
-import type { TerminalLine } from '../types/content';
-import type { WorkItem } from '../types/works';
-import type { SocialAccount } from '../config/accounts';
+import type { TagWeight } from '../types/content';
+import TagCloud from './TagCloud.astro';
 import SocialWorks from './SocialWorks.astro';
-import TerminalCard from './TerminalCard.astro';
-import { PLATFORM_META, coverVariant, parseVideo, ratioToPadding, resolveCover } from '../lib/works';
-
-/** 右栏「最新动态」一条：文章 / 作品 / 社媒更新混排 */
-export interface DynamicItem {
-  kind: string;
-  title: string;
-  meta: string;
-  href: string;
-  external?: boolean;
-}
+import type { CompactAccount, SocialAccount } from '../config/accounts';
+import { CREATOR_METRICS } from '../config/metrics';
+import rawUpdates from '../data/updates.json';
+import BuildLog from './BuildLog.astro';
+import HomeTabs from './HomeTabs.astro';
 
 interface Props {
-  /** 顶栏小标签（pill） */
-  kicker: string;
-  /** 主标题：中等字号，保留 h1 语义 */
-  title: string;
-  lead: string;
-  terminal: TerminalLine[];
-  terminalTitle?: string;
-  /** 右栏「最新动态」小卡（文章/作品/社媒混排，最多 3 条） */
-  feed?: DynamicItem[];
-  /** 右栏「最近作品」小卡（1 件） */
-  workPreview?: WorkItem;
-  /** 主入口按钮 */
-  cta?: { label: string; href: string; primary?: boolean }[];
-  /** 左栏「社媒作品流」：5 个账号 × 每号 4 条（SPEC §7.7） */
-  accounts?: SocialAccount[];
-  streamIndex?: string;
-  streamTitle?: string;
-  streamLead?: string;
+  tags?: TagWeight[];
+  accounts: SocialAccount[];
+  moreAccounts?: CompactAccount[];
 }
 
-const {
-  kicker,
-  title,
-  lead,
-  terminal,
-  terminalTitle,
-  feed = [],
-  workPreview,
-  cta = [],
-  accounts = [],
-  streamIndex = '01',
-  streamTitle = '社媒作品流',
-  streamLead,
-} = Astro.props;
-
-// 主标题逐字显现（慢速、可控）；不再是巨型排印
-const chars: { ch: string }[] = Array.from(title).map((ch) => ({ ch: ch === ' ' ? '\u00A0' : ch }));
-const CHAR_STEP = 28;
-const CHAR_CAP = 380;
-
-const wCover = workPreview ? resolveCover(workPreview) : null;
-const wPlatform =
-  workPreview?.platform ?? (workPreview?.video ? parseVideo(workPreview.video).platform : 'other');
-const wPad = ratioToPadding(workPreview?.vertical ? '9/16' : '16/9');
-const wBadge = workPreview
-  ? workPreview.kind === 'video'
-    ? PLATFORM_META[wPlatform].label
-    : (workPreview.category ?? '作品')
-  : '';
+const { tags = [], accounts, moreAccounts = [] } = Astro.props;
+const metrics = CREATOR_METRICS.map(({ label, value }) => {
+  const [, prefix = '', number = value, suffix = ''] = value.match(/^(\D*)([\d,.]+)(.*)$/) ?? [];
+  return { label, prefix, number, suffix };
+});
+const updates = [...rawUpdates]
+  .filter((entry) => !Number.isNaN(Date.parse(entry.publishedAt)))
+  .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hour12: false,
+});
+const latestDate = updates[0] && Object.fromEntries(
+  dateFormatter.formatToParts(new Date(updates[0].publishedAt)).map(({ type, value }) => [type, value]),
+);
 ---
 
-{/* 首屏：上半是身份条（标签 + 站名 + 导语 + 主入口），下半左「社媒作品流」右「最新动态」——
-    两块平行，作品流在左、动态在右。不套大卡片，第一眼就是账号与最近在发的东西。 */}
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-top">
-    <span class="pill" data-reveal>{kicker}</span>
-    <h1 class="hero-title" id="hero-title">
-      {chars.map((c, i) => (
-        <span class="char" style={`--char-delay:${Math.min(i * CHAR_STEP, CHAR_CAP)}ms`}>{c.ch}</span>
-      ))}
-    </h1>
-    <p class="hero-lead" data-reveal>{lead}</p>
-    {
-      cta.length ? (
-        <div class="hero-cta" data-reveal>
-          {cta.map((c) => (
-            <a
-              class:list={['btn', c.primary ? 'btn-primary' : 'btn-secondary']}
-              href={c.href}
-              {...(c.primary ? { 'data-magnet': '' } : {})}
-            >
-              {c.label}
-            </a>
-          ))}
+<HomeTabs>
+  <creator-metrics class="account-panel" role="region" aria-labelledby="stats-title">
+    <header class="stats-head account-panel-head">
+      <h2 id="stats-title">账号概览</h2>
+    </header>
+    <dl class="stats-grid">
+      {metrics.map(({ label, prefix, number, suffix }) => (
+        <div class="stat-cell">
+          <dt>{label}</dt>
+          <dd><small>{prefix}</small><span data-value={number}>{number}</span><small>{suffix}</small></dd>
         </div>
-      ) : null
-    }
-  </div>
-
-  <div class="hero-body">
-    <div class="hero-stream">
-      <SocialWorks
-        accounts={accounts}
-        index={streamIndex}
-        title={streamTitle}
-        lead={streamLead}
-      />
-    </div>
-
-    <aside class="hero-side" aria-label="最新动态">
-    <div class="side-card card" style="--i:0" data-spot>
-      <div class="side-head">
-        <span class="side-title">最新动态</span>
-        <a class="side-more mono" href="/archive/">ALL →</a>
+      ))}
+    </dl>
+  </creator-metrics>
+  <div class="hero-columns">
+    <div class="hero-left">
+      <SocialWorks accounts={accounts} moreAccounts={moreAccounts} showHeading={false} />
+      <div class="side-card side-tags account-panel" aria-label="内容索引">
+        <div class="side-head account-panel-head"><span class="side-title">内容索引</span><a class="side-more mono" href="/tags/">INDEX →</a></div>
+        <TagCloud tags={tags} max={8} />
       </div>
-      {
-        feed.length ? (
-          <div class="mini-list">
-            {feed.map((f, i) => (
-              <a
-                class="mini"
-                href={f.href}
-                style={`--i:${i}`}
-                {...(f.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                <span class="mini-bar" aria-hidden="true" />
-                <span class="mini-body">
-                  <span class="mini-meta mono">
-                    {f.kind} · {f.meta}
-                  </span>
-                  <span class="mini-title">{f.title}</span>
-                </span>
-                <span class="mini-arrow" aria-hidden="true">→</span>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p class="side-empty">还没有动态。</p>
-        )
-      }
     </div>
-
-    {
-      workPreview ? (
-        <a class="side-card card side-work" style="--i:1" href={`/works/${workPreview.key}/`} data-spot>
-          <span class:list={['sw-cover', `cv-${coverVariant(workPreview.key)}`]} style={`--wr:${wPad}`}>
-            <span class="sw-ph" aria-hidden="true">{workPreview.title.slice(0, 1)}</span>
-            {wCover?.src ? (
-              <img
-                class="sw-img"
-                src={wCover.src}
-                alt={workPreview.title}
-                loading="lazy"
-                decoding="async"
-                referrerpolicy="no-referrer"
-                data-fade
-                data-fallback={wCover.fallbackSrc}
-                width="640"
-                height="360"
-              />
-            ) : null}
-            <span class="sw-badge mono">{wBadge}</span>
-          </span>
-          <span class="sw-body">
-            <span class="sw-kicker mono">最近作品 · {workPreview.year}</span>
-            <span class="sw-title">{workPreview.title}</span>
-          </span>
-        </a>
-      ) : null
-    }
-
-    <div class="side-card side-term" style={`--i:${workPreview ? 2 : 1}`}>
-      <TerminalCard title={terminalTitle} lines={terminal} />
-    </div>
+    <aside class="hero-side" aria-label="动态与日志">
+      <section class="update-feed account-panel" aria-labelledby="update-feed-title">
+        <header class="feed-head account-panel-head">
+          <h2 id="update-feed-title">我的动态</h2>
+          <span class="feed-count mono">{updates.length} 条记录</span>
+        </header>
+        <div class="feed-stream account-scroll" role="region" aria-labelledby="update-feed-title" tabindex="0">
+          {updates.length ? updates.map((entry, index) => (
+            <article class="feed-entry" id={`update-${entry.id}`}>
+              <span class="feed-dot" aria-hidden="true"></span>
+              <time class="mono" datetime={entry.publishedAt}>
+                {index === 0 && latestDate ? (
+                  <>
+                    <span class="sr-only">{dateFormatter.format(new Date(entry.publishedAt))}</span>
+                    <span class="feed-date" aria-hidden="true">{latestDate.month}.{latestDate.day}</span>
+                    <span aria-hidden="true">{latestDate.year} · {latestDate.hour}:{latestDate.minute}</span>
+                  </>
+                ) : dateFormatter.format(new Date(entry.publishedAt))}
+              </time>
+              <p>{entry.text}</p>
+            </article>
+          )) : <p class="feed-empty">这里会记录正在做的事。</p>}
+        </div>
+      </section>
+      <BuildLog />
     </aside>
   </div>
-</section>
+</HomeTabs>
 
 <style>
-  .hero {
-    display: grid;
-    gap: var(--space-6);
-  }
-
-  /* 身份条：标签 / 站名 / 导语 / 主入口，横贯整幅 */
-  .hero-top {
-    display: grid;
-    gap: var(--space-4);
-    justify-items: start;
-  }
-
-  /* 下半：左「社媒作品流」右「最新动态」——两块平行，动态在右且刻意收窄 */
-  .hero-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-    gap: var(--space-5);
-    align-items: start;
-  }
-
-  .hero-stream {
-    min-width: 0;
-  }
-
-  /* ≤1140px：右栏落到作品流下方（保住「每个账号 4 条横排」不变形） */
-  @media (max-width: 1140px) {
-    .hero-body {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  .hero {
-    padding-block: var(--space-6) var(--space-4);
-  }
-  .hero-main {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-  .hero-title {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--fs-h1);
-    line-height: 1.1;
-    letter-spacing: var(--tracking-tight);
-    color: var(--text);
-    margin: 0;
-    max-width: 20ch;
-  }
-  .hero-lead {
-    margin: 0;
-    max-width: 46ch;
-    font-size: var(--fs-body-lg);
-    line-height: 1.7;
-    color: var(--text-secondary);
-  }
-  .hero-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  /* 右栏：一列小卡片（信息密度高、第一眼可见） */
-  .hero-side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-  .side-card {
-    padding: var(--space-4);
-    animation: rise-in var(--dur-reveal) var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
-  }
-  .side-term {
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-  }
-  /* 右栏「最近作品」小卡：缩略图 + 标题（视频封面来自本地缓存/直推） */
-  .side-work {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    overflow: hidden;
-    color: var(--text);
-    transition: transform var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
-  }
-  .side-work:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
-  }
-  .sw-cover {
-    position: relative;
+  creator-metrics {
     display: block;
-    height: 0;
-    padding-top: var(--wr, 56.25%);
-    overflow: hidden;
-    background: var(--bg-deep);
+    margin-bottom: var(--layout-gap);
+    padding: clamp(12px, 1.5vw, 20px) var(--panel-pad) clamp(18px, 2vw, 28px);
   }
-  .sw-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--dur-slow) var(--ease-out);
+
+  .stats-head {
+    padding-bottom: 8px;
   }
-  .side-work:hover .sw-img {
-    transform: scale(1.02);
-  }
-  .sw-ph {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 2.5rem;
-    color: rgb(255 255 255 / 0.18);
-    z-index: 0;
-  }
-  .sw-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--dur-slow) var(--ease-out);
-    z-index: 1;
-  }
-  .sw-badge {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(0 0 0 / 0.55);
-    backdrop-filter: blur(8px);
-    color: #fff;
-    font-size: 11px;
-  }
-  .sw-body {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: var(--space-3) var(--space-4) var(--space-4);
-  }
-  .sw-kicker {
-    font-size: var(--fs-caption);
-    color: var(--text-muted);
-  }
-  .sw-title {
-    font-family: var(--font-display);
-    font-weight: 700;
+
+  .stats-head h2 {
+    margin: 0;
     font-size: var(--fs-small);
-    line-height: 1.4;
-    color: var(--text);
-    transition: color var(--dur-fast) var(--ease-ui);
+    letter-spacing: .08em;
   }
-  .side-work:hover .sw-title {
-    color: var(--accent);
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.24fr 1fr .8fr;
+    margin: 0;
   }
-  .side-head {
+
+  .stat-cell {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px clamp(12px, 2.1vw, 28px) 0;
+  }
+
+  .stat-cell:first-child { padding-inline-start: 0; }
+  .stat-cell:first-child dd { color: var(--accent); }
+  .stat-cell:last-child { padding-inline-end: 0; }
+  .stat-cell + .stat-cell { border-inline-start: var(--account-divider); }
+  .stat-cell dt { font-size: var(--fs-small); }
+
+  .stat-cell dd {
+    margin: 0;
+    font: 700 clamp(1.5rem, 3.8vw, 3.4rem)/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.055em;
+    white-space: nowrap;
+  }
+
+  .stat-cell small {
+    font: 500 .46em/1 var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .stat-cell small:not(:empty):first-child { margin-inline-end: .2em; }
+  .stat-cell small:not(:empty):last-child { margin-inline-start: .2em; }
+
+  .hero-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--layout-gap);
+  }
+
+  .hero-left, .hero-side { min-width: 0; }
+
+  .hero-left, .hero-side {
+    display: grid;
+    gap: var(--layout-gap);
+  }
+
+  .hero-side { grid-template-rows: 18rem 12rem; }
+
+  .update-feed {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .feed-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding-bottom: var(--space-3);
-    margin-bottom: var(--space-2);
-    border-bottom: var(--border-w) solid var(--border);
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-inline: var(--panel-pad);
+    padding-block: var(--panel-pad);
   }
-  .side-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--fs-h3);
-    color: var(--text);
-  }
-  .side-more {
-    font-size: var(--fs-caption);
-    color: var(--text-muted);
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-  .side-more:hover {
-    color: var(--accent);
-  }
-  .side-empty {
+
+  .feed-head h2 {
     margin: 0;
-    padding-block: var(--space-2);
-    color: var(--text-muted);
-    font-size: var(--fs-small);
+    font: 600 clamp(1.35rem, 2.45vw, 1.9rem)/1.2 var(--font-display);
+    letter-spacing: -.04em;
   }
 
-  /* 迷你文章行：悬停强调条生长 + 标题位移 + 箭头滑入（联动） */
-  .mini {
-    position: relative;
-    display: grid;
-    grid-template-columns: 3px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) 0 var(--space-3) var(--space-3);
-    color: var(--text);
-    border-bottom: var(--border-w) solid var(--border);
-  }
-  .mini:last-child {
-    border-bottom: 0;
-  }
-  .mini-bar {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 3px;
-    height: 0;
-    border-radius: var(--radius-sm);
-    background: var(--grad-accent);
-    transform: translateY(-50%);
-    transition: height var(--dur-base) var(--ease-out);
-  }
-  .mini:hover .mini-bar,
-  .mini:focus-visible .mini-bar {
-    height: 62%;
-  }
-  .mini-body {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .mini-meta {
-    font-size: var(--fs-caption);
-    color: var(--text-muted);
-  }
-  .mini-title {
-    font-size: var(--fs-small);
-    line-height: 1.45;
+  .feed-count {
+    border-inline-start: var(--account-divider);
+    padding-inline-start: var(--space-2);
     color: var(--text-secondary);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transition: color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
   }
-  .mini:hover .mini-title {
+
+  .feed-stream {
+    min-height: 0;
+    padding-inline: var(--panel-pad);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--account-highlight), var(--border) 50%, transparent) var(--panel-pad) 0 / 1px 100% no-repeat local;
+  }
+
+  .feed-entry {
+    position: relative;
+    padding: 22px 0 24px 20px;
+  }
+
+  .feed-entry:last-child { margin-bottom: var(--panel-pad); }
+  .feed-entry + .feed-entry { border-block-start: var(--account-divider); }
+
+  .feed-dot {
+    position: absolute;
+    inset: 28px auto auto -3px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--account-highlight);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .feed-entry:first-child .feed-dot { background: var(--accent); border-color: var(--accent); }
+  .feed-entry time { display: block; color: var(--text-secondary); font-size: var(--fs-caption); }
+  .feed-date {
+    display: block;
+    margin-block-end: 6px;
     color: var(--text);
-    transform: translateX(2px);
+    font: 600 clamp(2.4rem, 4.2vw, 3.65rem)/.9 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.075em;
   }
-  .mini-arrow {
-    color: var(--accent);
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out);
-  }
-  .mini:hover .mini-arrow,
-  .mini:focus-visible .mini-arrow {
-    opacity: 1;
-    transform: translateX(0);
+  .feed-entry p { margin: 10px 0 0; font-size: 1rem; line-height: 1.75; }
+  .feed-entry:first-child p { font-size: clamp(1.05rem, 1.5vw, 1.25rem); }
+  .feed-empty { margin: var(--panel-pad) 0; color: var(--text-secondary); }
+  .side-card { padding: var(--panel-pad); }
+  .side-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 9px; }
+  .side-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; }
+  .side-more { color: var(--text-secondary); font-size: var(--fs-caption); }
+  .side-more:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  .side-tags :global(.cloud) { padding-top: 12px; gap: 8px; }
+  .side-tags :global(.cloud-item) { font-size: var(--fs-caption) !important; }
+
+  @media (min-width: 1051px) {
+    .hero-columns { grid-template-columns: minmax(0, 2.3fr) minmax(260px, 1fr); }
+    .hero-side {
+      /* The account grid sets the row height. Each feed can scroll as entries are added. */
+      contain: size;
+      grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+    }
   }
 
-  @keyframes rise-in {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @media (max-width: 960px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
-    }
-    .hero-title,
-    .hero-lead {
-      max-width: 100%;
-    }
+  @media (max-width: 680px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-cell + .stat-cell:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
+    .stat-cell:nth-child(n + 3) { margin-top: 12px; border-block-start: var(--account-divider); }
+    .stat-cell dd { font-size: clamp(1.42rem, 6.1vw, 2.25rem); }
   }
 </style>
+
+
+
+<script>
+  class CreatorMetrics extends HTMLElement {
+    private observer?: IntersectionObserver;
+    private frame = 0;
+    connectedCallback() {
+      if (this.dataset.played || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const values = Array.from(this.querySelectorAll<HTMLElement>('[data-value]')).flatMap(el => {
+        const value = el.dataset.value!;
+        const match = value.match(/[\d,]+(?:\.\d+)?/);
+        if (!match) return [];
+        const number = match[0];
+        const decimals = number.split('.')[1]?.length ?? 0;
+        const format = new Intl.NumberFormat('en-US', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+        return [{el,value,number,target:Number(number.replaceAll(',','')),format}];
+      });
+      this.observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.observer?.disconnect();
+        this.dataset.played = 'true';
+        const start = performance.now();
+        const draw = (now:number) => {
+          const progress = Math.min(1, (now-start)/1600);
+          const eased = 1 - Math.pow(1 - progress, 4);
+          for (const {el,value,number,target,format} of values) {
+            el.textContent = progress===1 ? value : value.replace(number,format.format(target * eased));
+          }
+          if (progress<1) this.frame=requestAnimationFrame(draw);
+        };
+        draw(start);
+      });
+      this.observer.observe(this);
+    }
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      cancelAnimationFrame(this.frame);
+      for (const el of this.querySelectorAll<HTMLElement>('[data-value]')) el.textContent=el.dataset.value!;
+    }
+  }
+  if (!customElements.get('creator-metrics')) customElements.define('creator-metrics',CreatorMetrics);
+</script>
+
+
+

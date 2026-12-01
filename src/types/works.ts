@@ -17,6 +17,8 @@ export interface WorkItem {
   /** 简介（1–2 句） */
   desc?: string;
   year: number;
+  /** 已核验的原平台发布日期（ISO 8601）；未知时省略，不能由 year 或视频 ID 猜测。 */
+  publishedAt?: string;
   /** 分类：场景 / 材质 / 特效 / 角色 / 工具…（用于筛选） */
   category?: string;
   /** 软件栈（Unreal Engine 5 / Blender / Substance…） */

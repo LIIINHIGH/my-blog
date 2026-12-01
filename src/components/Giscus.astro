@@ -20,14 +20,27 @@ const giscusData = JSON.stringify({
       <h2 class="giscus-title">评论</h2>
       <p class="giscus-note mono">由 GitHub Discussions 驱动 · giscus</p>
       <div class="giscus" id="giscus" data-giscus={giscusData}></div>
-      <script is:inline>
+      <script is:inline data-astro-rerun>
         (function () {
           var el = document.getElementById('giscus');
           if (!el || !el.dataset.giscus) return;
           var cfg = JSON.parse(el.dataset.giscus);
+          function theme() { return document.documentElement.dataset.themeMode === 'light' ? 'light' : 'dark'; }
+          function syncTheme() {
+            var frame = el.querySelector('iframe.giscus-frame');
+            if (frame && frame.contentWindow) {
+              frame.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+            }
+          }
+          var events = new AbortController();
+          document.addEventListener('site:theme-change', syncTheme, { signal: events.signal });
+          document.addEventListener('astro:before-swap', function () {
+            events.abort();
+            if (io) io.disconnect();
+          }, { once: true });
           function load() {
-            if (window.__giscusLoaded) return;
-            window.__giscusLoaded = true;
+            if (el.dataset.loaded) return;
+            el.dataset.loaded = 'true';
             var s = document.createElement('script');
             s.src = 'https://giscus.app/client.js';
             s.setAttribute('data-repo', cfg.repo);
@@ -39,7 +52,7 @@ const giscusData = JSON.stringify({
             s.setAttribute('data-reactions-enabled', cfg.reactionsEnabled);
             s.setAttribute('data-emit-metadata', '0');
             s.setAttribute('data-input-position', cfg.inputPosition);
-            s.setAttribute('data-theme', 'preferred_color_scheme');
+            s.setAttribute('data-theme', theme());
             s.setAttribute('data-lang', 'zh-CN');
             s.async = true;
             s.crossOrigin = 'anonymous';

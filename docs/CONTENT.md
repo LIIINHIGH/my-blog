@@ -9,7 +9,7 @@
 src/content/posts/<YYYY-MM-DD>-<slug>.md   或 .mdx
 ```
 
-- 文件名即文章 URL：`/posts/2026-09-10-hello-dsh-blog/`
+- 文件名即文章 URL：`/posts/2026-09-10-building-a-personal-site/`
 - 目录按年/月归档自动生成（`/archive/` 时间线）
 
 ## 2. Frontmatter schema（以 `src/content.config.ts` 为准）
@@ -21,7 +21,7 @@ description: 摘要（10–200 字；用于列表卡片、OG/RSS/搜索片段）
 pubDate: 2026-09-10
 updatedDate: 2026-09-12        # 可选：更新日期（PostMeta 展示「更新于」）
 category: 工程                    # 随笔 / 工程 / 设计 / 读书（见下）
-tags: [dsh, Astro, SDD]          # 可选，标签云加权、标签归档
+tags: [Astro, 设计系统, 工程实践] # 可选，标签云加权、标签归档
 cover: ../../assets/xxx.png      # 可选：文章封面图（用 image() 引用，自动优化）
 draft: false                     # true = 开发可见、构建跳过
 featured: false                  # true = 进首页「精选文章」（getFeatured）

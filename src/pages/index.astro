@@ -1,188 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+
 import Hero from '../components/Hero.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import PostList from '../components/PostList.astro';
-import TagCloud from '../components/TagCloud.astro';
-import LabSection from '../components/LabSection.astro';
-import PixelBadge from '../components/PixelBadge.astro';
-import Ticker from '../components/Ticker.astro';
-import Works from '../components/Works.astro';
-import { getPostSummaries, getFeatured, weightTags } from '../lib/posts';
-import { SITE, CATEGORIES, THEMES } from '../config/site';
-import { getFeaturedWorks, WORKS } from '../config/works';
-import { ACCOUNTS } from '../config/accounts';
-import { resolveCover } from '../lib/works';
-
-const all = await getPostSummaries();
-const featured = await getFeatured(5);
-const latest = all.slice(0, 6);
-const tags = weightTags(all);
-const works = getFeaturedWorks(4);
-const worksVideos = WORKS.filter((w) => w.kind === 'video').length;
-/** 右栏「最近作品」优先取有真实封面的那件（第一眼就能看到缩略图） */
-const heroWork = WORKS.find((w) => resolveCover(w).src) ?? WORKS[0];
-
-/**
- * 右栏「最新动态」：文章 / 作品 / 社媒 混排——比单列文章更能说明「这里在动」。
- * 顺序按时间感排：最新一篇 → 最新作品 → 最新一条社媒更新。
- */
-const feed = [
-  ...all.slice(0, 2).map((p) => ({
-    kind: '文章',
-    title: p.title,
-    meta: `${p.pubDate.toLocaleDateString('zh-CN')} · ${p.category}`,
-    href: `/posts/${p.slug}/`,
-  })),
-  ...(heroWork
-    ? [
-        {
-          kind: '作品',
-          title: heroWork.title,
-          meta: `${heroWork.year} · ${heroWork.category ?? '作品'}`,
-          href: `/works/${heroWork.key}/`,
-        },
-      ]
-    : []),
-  ...(() => {
-    const first = ACCOUNTS.flatMap((a) =>
-      a.slots
-        .filter((s) => s.work)
-        .map((s) => ({
-          kind: '社媒',
-          title: s.work!.title,
-          meta: `${a.displayName} · ${a.platform === 'bilibili' ? 'B站' : a.platform === 'douyin' ? '抖音' : 'YouTube'}`,
-          href: s.work!.video || `/works/${s.work!.key}/`,
-          external: Boolean(s.work!.video),
-        })),
-    );
-    return first.slice(0, 1);
-  })(),
-].slice(0, 3);
-
-const TERMINAL = [
-  { text: '$ dsh web --max-brave', tone: 'cmd' as const },
-  { text: `> ${THEMES.length} themes · same devices · system-follow`, tone: 'ok' as const },
-  { text: `> phase 6/7 · fonts self-hosted · ${all.length} posts`, tone: 'accent' as const },
-];
-
-const TICKER_ITEMS = [
-  SITE.title,
-  '一切皆插件',
-  'BUILT WITH DEEPSEEK HARNESS',
-  '玻璃拟态 · 编辑杂志 · 最大胆',
-  'EDITORIAL GLASS',
-];
+import { getPostSummaries, weightTags } from '../lib/posts';
+import { SITE } from '../config/site';
+import { ACCOUNTS, MORE_ACCOUNTS } from '../config/accounts';
+const tags = weightTags(await getPostSummaries());
 ---
+<BaseLayout title="首页" description={SITE.description} ogType="website" navKey="home">
+  <div class="wrap home-wrap">
+    <Hero tags={tags} accounts={ACCOUNTS} moreAccounts={MORE_ACCOUNTS} />
 
-<BaseLayout
-  title="首页"
-  description={SITE.description}
-  ogType="website"
-  navKey="home"
->
-  <div class="wrap">
-    <Hero
-      kicker="PERSONAL BLOG · BUILT WITH DSH"
-      title={SITE.title}
-      lead="一座以 Astro 7 为运行时、由 dsh（DeepSeek Harness）开发的小站：玻璃拟态的皮，编辑杂志的骨，和一点不肯好好排版的艺术家脾气。"
-      terminal={TERMINAL}
-      feed={feed}
-      workPreview={heroWork}
-      accounts={ACCOUNTS}
-      streamIndex="01"
-      streamTitle="社媒作品流"
-      streamLead="5 个账号，每个账号最近 4 条作品横向排开；缩略图直接从视频链接自动取，点开就是原站。"
-      cta={[
-        { label: '读文章', href: '/posts/', primary: true },
-        { label: '看作品', href: '/works/' },
-      ]}
-    />
-
-    <Ticker items={TICKER_ITEMS} transition:persist="ticker" />
-
-    <section class="sec" id="featured">
-      <SectionHeading index="02" title="精选文章" en="FEATURED" lead="置顶与加精的内容优先。Bento 不对称网格——唯一卡片布局体系。" />
-      {
-        featured.length ? (
-          <PostList posts={featured} layout="bento" />
-        ) : (
-          <p class="empty">还没有文章——写第一篇吧（docs/SPEC.md §5）。</p>
-        )
-      }
-    </section>
-
-    <section class="sec" id="works">
-      <SectionHeading
-        index="03"
-        title="作品"
-        en="WORKS"
-        lead={`${WORKS.length} 件作品（含 ${worksVideos} 条视频）——场景、材质与特效。视频封面在构建期预热缓存后本地展示。`}
-      />
-      <Works items={works} featureFirst />
-      <a class="btn btn-secondary more" href="/works/">全部作品 →</a>
-    </section>
-
-    <section class="sec" id="lab">
-      <LabSection
-        title="LAB · 实验区"
-        badge="LAB"
-        caption="SIGNATURE ZONE · 这里只放不值一提的实验与彩蛋"
-      >
-        <div class="lab-inner">
-          <p>
-            这座岛的签名位：小工具、彩蛋、像素徽章——骨架期先立骨架：
-            <PixelBadge text="DPI=96" />
-            <PixelBadge text="PIXEL" tone="muted" />
-          </p>
-        </div>
-      </LabSection>
-    </section>
-
-    <section class="sec" id="latest">
-      <SectionHeading index="04" title="最新文章" en="LATEST" />
-      {
-        latest.length ? (
-          <>
-            <PostList posts={latest} layout="list" />
-            <a class="btn btn-secondary more" href="/posts/">全部文章 →</a>
-          </>
-        ) : (
-          <p class="empty">暂无文章。</p>
-        )
-      }
-    </section>
-
-    {/* 原「社交链接」卡片区已并入上方 01 社媒作品流（账号身份 + 每号 4 条作品），
-        避免同一批账号在首页出现两次；/about/ 仍保留 SocialGrid 卡片墙。 */}
-
-    <section class="sec" id="tags">
-      <SectionHeading index="05" title="标签云" en="TAGS" lead={`默认分类体系：${CATEGORIES.join(' / ')}（SPEC §12 Q14）。`} />
-      {tags.length ? <TagCloud tags={tags} /> : <p class="empty">暂无标签。</p>}
-    </section>
+    
   </div>
 </BaseLayout>
 
 <style>
-  .sec {
-    padding-block: var(--space-7) var(--space-1);
-  }
-  .empty {
-    padding: var(--space-5);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-md);
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-  }
-  .more {
-    margin-top: var(--space-5);
-  }
-  .lab-inner p {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    color: var(--text-secondary);
-  }
+.home-wrap:has(#panel-home:not([hidden])){max-width:none;width:100%;padding-inline:0}
+.home-wrap{display:flex;flex-direction:column;min-height:calc(100svh - var(--nav-h));gap:clamp(64px,10vh,120px)}
 </style>

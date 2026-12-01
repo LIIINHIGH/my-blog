@@ -1,0 +1,173 @@
+---
+import { LANDING_MEDIA as media } from '../config/landing';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const thumbnails = Object.values(import.meta.glob<ImageMetadata>(
+  '../../source/图片/**/*.{png,jpg,jpeg,webp}',
+  { eager: true, import: 'default' }
+));
+const words = [
+  {name:'影像创作',to:'editing',size:'large'},
+  {name:'Blender',to:'three-d',size:'small'},
+  {name:'摄影',to:'photography',size:'medium'},
+  {name:'AI 创作',to:'ai',size:'large'},
+  {name:'3D 打印',to:'printing',size:'medium'},
+  {name:'代码',to:'programming',size:'large'},
+  {name:'剪辑',to:'editing',size:'medium'},
+  {name:'数据可视化',to:'reporting',size:'small'},
+  {name:'三维视觉',to:'three-d',size:'large'},
+  {name:'自动化',to:'programming',size:'small'},
+  {name:'光与构图',to:'photography',size:'medium'},
+];
+---
+<landing-scene>
+  <section class:list={['cinema', { 'has-media': Boolean(media.poster || media.video) }]} aria-labelledby="welcome-title">
+    <div class="cinema-backdrop" aria-hidden="true">
+    <div class="cinema-placeholder"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div></div>
+    {media.poster && <img class="cinema-poster" src={media.poster} alt="" fetchpriority="high" />}
+    {media.video && <video class="cinema-video" data-src={media.video} poster={media.poster || undefined} muted loop playsinline preload="none" aria-hidden="true"></video>}
+    <div class="cinema-shade" aria-hidden="true"></div>
+    </div>
+    <div class="cinema-paper" aria-hidden="true"></div>
+    <div class="welcome"><p class="welcome-eyebrow">GuGu / PERSONAL SPACE</p><h1 id="welcome-title">{media.title}</h1></div>
+    <div class="cinema-bottom"><a href="#render-gallery">向下探索 <span aria-hidden="true" class="scroll-mark"></span></a><span class="media-caption">{media.video ? 'MOTION / 静音循环' : 'MOTION / 影像即将入场'}</span>{media.video && <button type="button" class="video-toggle" aria-label="播放背景视频">播放背景</button>}</div>
+  </section>
+  <section class="render-gallery" id="render-gallery" aria-label="建模与渲染作品缩略图">
+    {thumbnails.map((src, index) => (
+      <div class="gallery-frame"><Image src={src} alt={`建模渲染作品 ${index + 1}`} widths={[360, 720, 1080]}
+        sizes="(max-width: 640px) 90vw, (max-width: 1440px) 55vw, 780px"
+        format="webp" loading="lazy" /></div>
+    ))}
+  </section>
+  <section class="interest-section" id="interest-cloud" aria-labelledby="interest-title">
+    <header><span class="mono">A FEW THINGS I LOVE</span><h2 id="interest-title">好奇心，不止一个方向。</h2><p>一些正在探索的事。点击词语，看看过程与记录。</p></header>
+    <div class="interest-cloud" aria-label="技能与兴趣导航">{words.map(word=><a class={`word word-${word.size}`} href={`/practice/${word.to}/`}>{word.name}</a>)}</div>
+    <div class="cloud-foot"><span>创作 · 计算机 · 日常探索</span><a href="/?section=skills">进入技能＆爱好</a></div>
+  </section>
+</landing-scene>
+<style>
+.render-gallery {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(8, clamp(40px, 5vw, 72px));
+  gap: clamp(8px, 1vw, 15px);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(40px, 7vw, 100px) var(--wrap-pad-x) 0;
+  scroll-margin-top: 60px;
+}
+.gallery-frame {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.gallery-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, center);
+}
+/* The car and castle anchor opposite corners; the narrower frames isolate details. */
+.gallery-frame:nth-child(1) { grid-area: 1 / 1 / 5 / 8; --focus: 53% 55%; }
+.gallery-frame:nth-child(2) { grid-area: 1 / 8 / 6 / 11; --focus: 51% 50%; }
+.gallery-frame:nth-child(3) { grid-area: 1 / 11 / 3 / 13; --focus: 54% 50%; }
+.gallery-frame:nth-child(4) { grid-area: 3 / 11 / 6 / 13; --focus: 43% 50%; }
+.gallery-frame:nth-child(5) { grid-area: 5 / 1 / 7 / 4; }
+.gallery-frame:nth-child(6) { grid-area: 6 / 7 / 9 / 13; --focus: 50% 55%; }
+.gallery-frame:nth-child(7) { grid-area: 5 / 4 / 9 / 7; --focus: 61% 50%; }
+.gallery-frame:nth-child(8) { grid-area: 7 / 1 / 9 / 4; }
+@media (max-width: 640px) {
+  .render-gallery {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(13, clamp(28px, 8vw, 50px));
+  }
+  .gallery-frame:nth-child(1) { grid-area: 1 / 1 / 4 / 7; }
+  .gallery-frame:nth-child(2) { grid-area: 4 / 1 / 8 / 3; }
+  .gallery-frame:nth-child(3) { grid-area: 4 / 3 / 6 / 7; }
+  .gallery-frame:nth-child(4) { grid-area: 6 / 3 / 8 / 7; }
+  .gallery-frame:nth-child(5) { grid-area: 8 / 1 / 10 / 4; }
+  .gallery-frame:nth-child(6) { grid-area: 12 / 1 / 14 / 7; }
+  .gallery-frame:nth-child(7) { grid-area: 8 / 4 / 12 / 7; }
+  .gallery-frame:nth-child(8) { grid-area: 10 / 1 / 12 / 4; }
+}
+landing-scene{display:block}.cinema{--cinema-shade:var(--bg);--cinema-muted:var(--text-secondary);position:relative;isolation:isolate;height:100dvh;display:grid;align-items:center;overflow:hidden;background:var(--bg)}
+.cinema.has-media{--cinema-shade:#101010;--cinema-muted:#c3c3c3;color:#f2f2f2}
+.cinema-placeholder,.cinema-video,.cinema-poster,.cinema-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.cinema-video,.cinema-poster{object-fit:cover}.cinema-video{opacity:0;transition:opacity .6s}.cinema-video.is-playing{opacity:1}
+.cinema-placeholder{overflow:hidden;background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--cinema-shade) 86%,currentColor) 0%,var(--cinema-shade) 44%,var(--bg-deep) 85%)}
+.orbit{position:absolute;left:42%;top:8%;width:70vw;height:70vw;min-width:600px;min-height:600px;border:1px solid var(--border-strong);border-radius:50%;transform:rotate(-30deg) scaleX(.56);box-shadow:inset 20px 0 70px var(--ambient-2),20px 0 80px var(--ambient-3)}.orbit-two{left:46%;transform:rotate(-30deg) scaleX(.56) scale(.85);border-color:var(--border)}.orbit-three{left:50%;transform:rotate(-30deg) scaleX(.56) scale(.7);border-style:dashed;border-color:var(--border)}
+.cinema-shade{background:linear-gradient(90deg,color-mix(in srgb,var(--cinema-shade) 60%,transparent),transparent 85%),linear-gradient(180deg,color-mix(in srgb,var(--cinema-shade) 25%,transparent),transparent 40%)}
+.welcome{width:min(100%,1296px);box-sizing:border-box;margin-inline:auto;padding:130px var(--wrap-pad-x) 120px}.welcome-eyebrow{font:400 .875rem/1.5 var(--font-mono);letter-spacing:.12em;color:var(--cinema-muted);margin:0 0 32px}.welcome h1{font:600 clamp(2.4rem,5.8vw,5.5rem)/1.25 var(--font-display);letter-spacing:-.04em;white-space:nowrap;margin:0}.welcome-description{font-size:clamp(1rem,1.5vw,1.25rem);color:var(--cinema-muted);line-height:1.8;margin:24px 0 0;max-width:35em}
+.cinema-bottom{position:absolute;bottom:48px;left:var(--wrap-pad-x);right:var(--wrap-pad-x);display:flex;align-items:center;gap:24px;font-size:.875rem;color:var(--cinema-muted)}.cinema-bottom>a{display:flex;align-items:center;gap:14px}.scroll-mark{display:block;width:1px;height:28px;background:currentColor}.media-caption{margin-left:auto;font-size:.75rem;letter-spacing:.08em}.video-toggle{background:#1118;border:1px solid #777;color:#eee;padding:10px 14px;cursor:pointer;font:inherit;min-height:44px}
+.interest-section{max-width:1280px;margin:auto;padding:100px var(--wrap-pad-x) 80px;scroll-margin-top:120px}.interest-section header{text-align:center}.interest-section header .mono{color:var(--text-muted);font-size:.75rem;letter-spacing:.12em}.interest-section h2{font:600 clamp(1.7rem,3vw,2.5rem)/1.4 var(--font-display);margin:18px 0}.interest-section header p{font-size:1rem;line-height:1.8;color:var(--text-secondary)}
+.interest-cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px 42px;max-width:1000px;padding:64px 16px;margin:auto}.word{line-height:1.4;color:var(--text-secondary);transition:color .2s,transform .2s}.word:hover,.word:focus-visible{color:var(--accent-strong);transform:translateY(-3px)}.word-large{font-size:clamp(2rem,4.2vw,3.5rem);font-weight:600;color:var(--accent)}.word-medium{font-size:clamp(1.4rem,2.6vw,2.25rem)}.word-small{font:400 clamp(1rem,1.6vw,1.4rem)/1.4 var(--font-sans);color:var(--text-muted)}.cloud-foot{display:flex;justify-content:space-between;gap:16px;border-top:1px dashed var(--border);padding-top:24px;font-size:.875rem;color:var(--text-secondary)}
+@media(max-width:620px){.welcome{padding:120px 24px}.welcome h1{font-size:clamp(1.5rem,8.7vw,2.6rem)}.welcome-eyebrow{font-size:.75rem;margin-bottom:24px}.welcome-description{max-width:19em}.cinema-bottom{bottom:32px;gap:12px}.media-caption{font-size:.75rem;letter-spacing:0}.interest-section{padding:64px 24px}.interest-cloud{padding:40px 0;gap:22px}.cloud-foot{flex-wrap:wrap}.orbit{left:5%;top:10%}}
+.welcome{position:relative;pointer-events:none}
+.has-media .welcome h1 { text-shadow: 0 2px 4px rgb(0 0 0 / .55), 0 6px 22px rgb(0 0 0 / .38); }
+.cinema { background: transparent; overflow: visible; }
+.cinema-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cinema-paper {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: clamp(360px, 90svh, 720px);
+  transform: translateY(-33.3333%);
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--accent) 64%, var(--bg));
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23grain)' d='M0 0h144v144H0z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 64% 33.3333%, var(--accent), transparent 76%);
+  background-blend-mode: soft-light, normal;
+  /* Fade outward from the video edge: cubic above, quadratic below. */
+  mask-image: linear-gradient(to bottom,
+    transparent, rgb(0 0 0 / .002) 4.167%, rgb(0 0 0 / .0156) 8.333%,
+    rgb(0 0 0 / .0527) 12.5%, rgb(0 0 0 / .125) 16.667%, rgb(0 0 0 / .2441) 20.833%,
+    rgb(0 0 0 / .4219) 25%, rgb(0 0 0 / .6699) 29.167%, black 33.3333%,
+    rgb(0 0 0 / .766) 41.667%, rgb(0 0 0 / .5625) 50%, rgb(0 0 0 / .391) 58.333%,
+    rgb(0 0 0 / .25) 66.667%, rgb(0 0 0 / .141) 75%, rgb(0 0 0 / .0625) 83.333%,
+    rgb(0 0 0 / .016) 91.667%, transparent);
+}
+.cinema-bottom { text-shadow: 0 1px 4px #101010; }
+.interest-section { position: relative; }
+</style>
+<script>
+class LandingScene extends HTMLElement {
+  private cleanup?:()=>void;
+  connectedCallback(){
+    // Astro replaces incoming media nodes synchronously during a client-side swap.
+    queueMicrotask(() => {
+      if (this.isConnected && !this.cleanup) this.bindPlayer();
+    });
+  }
+  private bindPlayer(){
+    const video=this.querySelector<HTMLVideoElement>('video');const button=this.querySelector<HTMLButtonElement>('.video-toggle');if(!video||!button)return;
+    let userPaused=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)');const narrow=matchMedia('(max-width: 620px)');
+    const abort=new AbortController();const {signal}=abort;
+    const play=()=>{if(!video.src)video.src=video.dataset.src!;video.muted=true;void video.play().catch(()=>{button.textContent='播放背景';});};
+    const sync=()=>{const visible=!this.closest('[hidden]')&&!document.hidden;if(!visible||userPaused||reduced.matches||narrow.matches)video.pause();else play();};
+    button.addEventListener('click',()=>{if(video.paused){userPaused=false;play();}else{userPaused=true;video.pause();}},{signal});
+    video.addEventListener('playing',()=>{video.classList.add('is-playing');button.textContent='暂停背景';button.setAttribute('aria-label','暂停背景视频');},{signal});
+    video.addEventListener('pause',()=>{button.textContent='播放背景';button.setAttribute('aria-label','播放背景视频');},{signal});
+    video.addEventListener('error',()=>{video.classList.remove('is-playing');button.hidden=true;},{signal});
+    const observer=new MutationObserver(sync);const panel=this.closest('[role=tabpanel]');if(panel)observer.observe(panel,{attributes:true,attributeFilter:['hidden']});
+    document.addEventListener('visibilitychange',sync,{signal});reduced.addEventListener('change',sync,{signal});narrow.addEventListener('change',sync,{signal});sync();
+    this.cleanup=()=>{abort.abort();observer.disconnect();video.pause();};
+  }
+  disconnectedCallback(){this.cleanup?.();this.cleanup=undefined;}
+}
+if(!customElements.get('landing-scene'))customElements.define('landing-scene',LandingScene);
+</script>
+
+
+
+
+

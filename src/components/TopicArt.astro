@@ -1,0 +1,20 @@
+---
+interface Props { kind: string }
+const { kind } = Astro.props;
+---
+<svg class="topic-art" viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g stroke="currentColor" stroke-width="1" opacity=".18">
+    {[80,160,240,320,400,480,560].map(x => <path d={`M${x} 0V360`} />)}
+    {[60,120,180,240,300].map(y => <path d={`M0 ${y}H640`} />)}
+  </g>
+  <g stroke="currentColor" stroke-width="2">
+    {kind === 'editing' && <><rect x="132" y="68" width="376" height="168" rx="2"/><path d="m290 112 72 40-72 40Z" fill="currentColor" fill-opacity=".12"/><path d="M106 276H534M106 302H534M320 252V326"/><rect x="135" y="263" width="126" height="24" fill="currentColor" fill-opacity=".15"/><rect x="278" y="290" width="185" height="24" fill="currentColor" fill-opacity=".08"/></>}
+    {kind === 'ai' && <>{[0,1,2,3].map(i=><ellipse cx="320" cy="180" rx={70+i*28} ry="62" transform={`rotate(${i*45} 320 180)`}/>)}<circle cx="320" cy="180" r="15" fill="currentColor" fill-opacity=".35"/></>}
+    {kind === 'three-d' && <><path d="m320 56 145 80v144l-145 80-145-80V136Z" transform="translate(0 -25)" fill="currentColor" fill-opacity=".08"/><path d="m175 111 145 82 145-82M320 193v142M320 31v162M175 255l145-62 145 62"/><circle cx="320" cy="180" r="145" stroke-dasharray="3 10"/></>}
+    {kind === 'printing' && <><path d="M160 285V65h320v220M135 300h370M180 100h280M320 100v55l-12 18h24l-12-18"/>{[0,1,2,3,4,5].map(i=><path d={`m245 ${228+i*9} 75-34 75 34-75 34Z`} fill="currentColor" fill-opacity=".04"/>)}<path d="M160 65h320v35H160Z"/></>}
+    {kind === 'photography' && <><rect x="145" y="100" width="350" height="190" rx="14"/><path d="m230 100 24-38h132l24 38M180 135h35"/><circle cx="320" cy="192" r="75"/><circle cx="320" cy="192" r="51"/><path d="m320 141 44 26v51l-44 25-44-25v-51Z" fill="currentColor" fill-opacity=".12"/></>}
+    {kind === 'programming' && <><rect x="120" y="65" width="400" height="235" rx="5"/><path d="M120 100h400m-275 55-48 45 48 45m150-90 48 45-48 45m-53-108-44 126"/>{[142,160,178].map(x=><circle cx={x} cy="83" r="3" fill="currentColor"/>)}</>}
+    {kind === 'reporting' && <><rect x="126" y="60" width="388" height="240"/><path d="M126 106h388M240 106v194M264 270h220"/>{[0,1,2,3].map(i=><rect x={276+i*48} y={220-i*29} width="26" height={50+i*29} fill="currentColor" fill-opacity=".15"/>)}<path d="M149 141h66m-66 34h49m-49 34h66m-66 34h38"/></>}
+  </g>
+</svg>
+<style>.topic-art{display:block;width:100%;height:100%;color:var(--text);opacity:.42;transition:opacity .3s,transform .5s} :global(a:hover)>.topic-art{opacity:.7;transform:scale(1.025)} @media(prefers-reduced-motion:reduce){.topic-art{transition:none}}</style>

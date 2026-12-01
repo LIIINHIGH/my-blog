@@ -1,4 +1,5 @@
 ---
+
 import { SITE } from '../config/site';
 
 interface Props {
@@ -14,16 +15,17 @@ const year = new Date().getFullYear();
   <div class="wrap foot-inner">
     <div class="foot-brand">
       <span class="fb-mark">{SITE.brand}</span>
-      <p class="fb-slogan">一切皆插件 · 构建于 dsh</p>
+      <p class="fb-slogan">工程 · 设计 · 视觉实验</p>
     </div>
     <nav class="foot-links" aria-label="页脚链接">
       <a class="fl-note" href="/rss.xml">RSS</a>
       <a class="fl-note" href="https://github.com/LIIINHIGH/my-blog" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <p class="foot-copy mono">
-      © {since}{year > since ? `–${year}` : ''} · {icp ? `${icp} · ` : ''}{SITE.author} · DeepSeek Harness
+      © {since}{year > since ? `–${year}` : ''} · {icp ? `${icp} · ` : ''}{SITE.author}
     </p>
   </div>
+
 </footer>
 
 <style>
@@ -89,3 +91,5 @@ const year = new Date().getFullYear();
     }
   }
 </style>
+
+

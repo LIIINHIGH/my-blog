@@ -1,0 +1,33 @@
+---
+interface Props { filters: {id:string;label:string}[]; label:string; query?:string }
+const {filters,label,query} = Astro.props;
+---
+<filter-list data-query={query}>
+  {filters.length>0 && <div class="filter-chips" role="group" aria-label={label}>
+    <button type="button" data-filter="all" aria-pressed="true">全部</button>
+    {filters.map(f=><button type="button" data-filter={f.id} aria-pressed="false">{f.label}</button>)}
+  </div>}
+  <slot />
+</filter-list>
+<style>
+filter-list{display:block}.filter-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.filter-chips button{padding:9px 16px;min-height:42px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;cursor:pointer}.filter-chips button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}.filter-chips button:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+</style>
+<script>
+  class FilterList extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'true';
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+      const select = (key: string) => {
+        if (!buttons.some(b => b.dataset.filter === key)) key = 'all';
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
+        const items = Array.from(this.querySelectorAll<HTMLElement>('[data-filter-key]'));
+        items.forEach(item => { item.hidden = key !== 'all' && item.dataset.filterKey !== key; });
+        this.querySelectorAll<HTMLElement>('[data-filter-empty]').forEach(el => { el.hidden = items.some(i => !i.hidden); });
+      };
+      buttons.forEach(b => b.addEventListener('click', () => select(b.dataset.filter!)));
+      select(this.dataset.query ? new URL(location.href).searchParams.get(this.dataset.query) ?? 'all' : 'all');
+    }
+  }
+  if (!customElements.get('filter-list')) customElements.define('filter-list', FilterList);
+</script>

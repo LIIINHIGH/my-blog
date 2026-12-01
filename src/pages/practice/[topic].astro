@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PRACTICE_TOPICS } from '../../config/practice';
+import FilterList from '../../components/FilterList.astro';
+import JournalList from '../../components/JournalList.astro';
+import TopicArt from '../../components/TopicArt.astro';
+export function getStaticPaths(){return PRACTICE_TOPICS.map(topic=>({params:{topic:topic.id},props:{topic}}));}
+const {topic}=Astro.props;
+const entries=await getCollection('journal',({data})=>!data.draft&&data.topic===topic.id);
+---
+<BaseLayout title={topic.title} description={topic.description}>
+  <div class="wrap practice-page">
+    <nav class="crumb" aria-label="面包屑"><a href="/?section=skills">技能＆爱好</a><span>/</span><span>{topic.group==='creation'?'创作':'计算机'}</span><span>/ {topic.title}</span></nav>
+    <header class="practice-head"><div><span class="mono">{topic.en} / FIELD NOTES</span><h1>{topic.title}</h1><p>{topic.description}</p><span class="count mono">{entries.length} 篇公开记录</span></div><div class="practice-art"><TopicArt kind={topic.id}/></div></header>
+    <section aria-label={`${topic.title}实践日志`}><FilterList label="日志子项目" filters={topic.tags.map(tag=>({id:tag,label:tag}))} query="sub"><JournalList entries={entries}/></FilterList></section>
+  </div>
+</BaseLayout>
+<style>
+.practice-page{padding-block:32px 80px}.crumb{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-muted)}.crumb a{color:var(--text-secondary)}.practice-head{display:grid;grid-template-columns:1fr .65fr;align-items:center;gap:30px;padding:35px 0;margin-bottom:32px;border-bottom:1px dashed var(--border)}.practice-head h1{font:600 clamp(2.4rem,5vw,4rem)/1.1 var(--font-display);letter-spacing:-.05em;margin:18px 0}.practice-head p{color:var(--text-secondary);font-size:16px;line-height:1.8;max-width:45ch}.practice-head .mono{font-size:11px;letter-spacing:.12em;color:var(--text-muted)}.count{display:block;margin-top:24px}.practice-art{aspect-ratio:16/9;background:var(--surface);border:1px dashed var(--border)}@media(max-width:620px){.practice-head{grid-template-columns:1fr}.practice-art{max-height:180px;overflow:hidden}}
+</style>
+

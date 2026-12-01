@@ -1,10 +1,10 @@
 /**
  * 站点元信息 · 单一来源（docs/SPEC.md §9）
  * Q9 已由人类提供（2026-09-10）：站点名「GuGuの个人站」（v3.4 由「这人谁啊」更名）、作者「谷天骁」。
- * 域名：真实部署域名 `my-blog-8j6.pages.dev`（Cloudflare Pages 免费子域名，2026-09-10 替换占位）；
+ * 域名：真实部署域名 `my-blog-8j6.pages.dev`（Cloudflare Pages 免费子域名）；
  * SITE.url 与 astro.config.mjs 的 site 保持一致，sitemap/RSS/canonical/OG/robots 全部由此派生。
  */
-import type { NavItem, SocialItem, ThemeOption } from '../types/content';
+import type { NavItem, SocialItem } from '../types/content';
 
 export interface SiteConfig {
   /** 品牌名（导航/页脚展示） */
@@ -45,39 +45,26 @@ export const ABOUT = {
   /** 显示名（头像首字） */
   name: '谷天骁',
   /** 一句话身份 */
-  role: '写代码的 · 写字的 · 玩插件的',
+  role: '写代码 · 做视觉 · 记生活',
   /** 简介正文（支持 \n 换行） */
-  bio: '你好，我是谷天骁。「GuGuの个人站」是我的个人博客：记录工程实践、设计思考、随笔与读书笔记。\n这个站点由 dsh（DeepSeek Harness）生成骨架，Astro 7 + Tailwind v4 构建，Fraunces / Inter 自托管字体，四套配色主题可切换。',
+  bio: '你好，我是谷天骁。「GuGuの个人站」是我的个人博客：记录工程实践、设计思考、视觉实验、随笔与读书笔记。\n站点使用 Astro 7 + Tailwind v4 构建，以黑白灰、网格与克制的动效呈现内容。',
   /** 技术栈签名 */
   stack: [
     'Astro 7',
     'Tailwind CSS v4',
     'TypeScript',
     'MDX',
-    'dsh · DeepSeek Harness',
     'Pagefind',
     'Cloudflare Pages',
   ],
   /** 头像渐变（缺省用主题色派生） */
   avatarGradient: 'linear-gradient(135deg, var(--accent), var(--accent-3))',
   /** 终端彩蛋 */
-  motd: '$ dsh whoami → 谷天骁',
+  motd: '$ whoami → 谷天骁',
 } as const;
 
 /** 分类体系（SPEC §12 Q14，待确认） */
 export const CATEGORIES = ['随笔', '工程', '设计', '读书'] as const;
-
-/**
- * 四套配色主题（v2.2 换色；顺序即主题切换器展示顺序）
- * key 与 tokens.css / design-tokens.json 的 data-theme 值一一对应。
- * 设计原则：低彩度暖/冷中性底 + 单一高彩度焦点 + 相邻色相渐变。
- */
-export const THEMES: ThemeOption[] = [
-  { key: 'noir-brass', label: '墨金', mode: 'dark', dot: '#c8a45c' },
-  { key: 'indigo-sumi', label: '蓝染', mode: 'dark', dot: '#5b7fa6' },
-  { key: 'paper-vermilion', label: '纸与朱', mode: 'light', dot: '#a63a2b' },
-  { key: 'violet-acid', label: '酸柠电紫', mode: 'dark', dot: '#7a5cff' },
-];
 
 /** 分页大小（SPEC §4.1） */
 export const PAGE_SIZE = 10;
@@ -141,7 +128,7 @@ export const SOCIALS: SocialItem[] = [
     id: '@吉吉国民道理',
     site: '哔哩哔哩',
     url: 'https://space.bilibili.com/75797102',
-    avatarGradient: 'linear-gradient(135deg, #fb7299, #23ade5)',
+    avatarGradient: 'linear-gradient(135deg, #d8d8d8, #666666)',
     note: '哔哩哔哩 · 吉吉国民道理（space.bilibili.com/75797102）',
   },
   {
@@ -149,7 +136,7 @@ export const SOCIALS: SocialItem[] = [
     id: '@紫色尖刺（啵啵骇灾）',
     site: '抖音',
     url: dySearch('紫色尖刺'),
-    avatarGradient: 'linear-gradient(135deg, #25f4ee, #fe2c55)',
+    avatarGradient: 'linear-gradient(135deg, #d8d8d8, #666666)',
     note: '抖音 · 紫色尖刺（啵啵骇灾）—— 待换成主页分享链接',
   },
   {
@@ -157,7 +144,7 @@ export const SOCIALS: SocialItem[] = [
     id: '@喵酱（特效团）',
     site: '抖音',
     url: dySearch('喵酱 特效团'),
-    avatarGradient: 'linear-gradient(135deg, #fe2c55, #7a5cff)',
+    avatarGradient: 'linear-gradient(135deg, #d8d8d8, #666666)',
     note: '抖音 · 喵酱（特效团）—— 待换成主页分享链接',
   },
   {
@@ -165,7 +152,7 @@ export const SOCIALS: SocialItem[] = [
     id: '@哈夫克小虫',
     site: '抖音',
     url: dySearch('哈夫克小虫'),
-    avatarGradient: 'linear-gradient(135deg, #ffb400, #fe2c55)',
+    avatarGradient: 'linear-gradient(135deg, #d8d8d8, #666666)',
     note: '抖音 · 哈夫克小虫 —— 待换成主页分享链接',
   },
 ];

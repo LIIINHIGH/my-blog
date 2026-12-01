@@ -33,4 +33,17 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+const journal = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/journal' }),
+  schema: z.object({
+    title: z.string().min(1).max(100),
+    description: z.string().default(''),
+    pubDate: z.coerce.date(),
+    topic: z.enum(['editing','ai','three-d','printing','photography','programming','reporting']),
+    subtopic: z.string().optional(),
+    images: z.array(z.object({src:z.string(),alt:z.string()})).default([]),
+    portfolio: z.enum(['three-d','editing','photography']).optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+export const collections = { posts, pages, journal };

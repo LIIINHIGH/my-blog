@@ -1,0 +1,106 @@
+/* Shared editorial hierarchy. */
+:root body h1, body h2 { font-weight:600; }
+:root body .txt-grad, body .brand-mark { background:none; color:var(--text); -webkit-text-fill-color:currentColor; }
+:root body .rail-link { text-shadow:none; border-radius:var(--radius-sm); }
+:root body .rail-link:hover, body .rail-link.is-active, body .rail-link[aria-current=page] { text-shadow:none; }
+:root body .rail-link[aria-current=page] { box-shadow:inset 0 -1px var(--accent); }
+:root body .pill { border-radius:var(--radius-sm); box-shadow:none; background:var(--surface); }
+:root body .btn { border-radius:var(--radius-sm); box-shadow:none; font-weight:500; }
+:root body .btn-secondary { background:transparent; border:1px solid var(--border-strong); box-shadow:none; }
+:root body .rule-grad { height:1px; background:var(--border); animation:none; }
+#main .sec-head { gap:12px; margin-bottom:32px; }
+#main .sec-top { align-items:center; gap:12px; }
+#main .sec-n { font:400 12px/1.5 var(--font-mono); letter-spacing:.08em; padding:0; margin:0; color:var(--text-muted); }
+#main .sec-en { font-size:10px; letter-spacing:.14em; padding-bottom:0; }
+#main .sec-title, #main .catalog-intro h2 { font:600 var(--section-title-size)/1.3 var(--font-display); letter-spacing:-.02em; }
+#main .sec-lead, #main .catalog-intro p { font-size:14px; line-height:1.8; max-width:62ch; }
+#main .hero { gap:48px; padding-top:24px; padding-bottom:64px; }
+#main .hero-title { font-size:clamp(2.4rem,6vw,4.5rem); line-height:1.12; letter-spacing:-.04em; }
+#main .hero-lead { font-size:16px; line-height:1.8; max-width:60ch; }
+#main .hero-top>.pill { padding:0; border:0; background:none; color:var(--text-muted); font:400 10px/1.8 var(--font-mono); letter-spacing:.08em; }
+#main .catalog-intro { padding:0 0 24px; }
+#main .catalog-intro h2 { margin:10px 0; }
+#main .catalog-grid { gap:var(--layout-gap); }
+#main .topic-card { border-color:var(--border); background:var(--surface); transition:border-color 180ms ease,background 180ms ease; }
+#main .topic-card:hover { border-color:var(--border-strong); background:var(--surface-raised); }
+#main .topic-copy { padding:var(--panel-pad); }
+#main .topic-title h3, #main .pc-title { font-weight:600; line-height:1.4; }
+#main .topic-tags span { border:0; padding:0; font-size:11px; }
+#main .topic-tags { gap:8px 14px; }
+#main .topic-index { padding-block:16px; margin-bottom:24px; }
+#main .topic-index a, #panel-accounts .cloud-item { padding:6px 10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); }
+#main .topic-index a:is(:hover,:focus-visible), #panel-accounts .cloud-item:is(:hover,:focus-visible) { color:var(--accent); background:var(--accent-soft); border-color:transparent; }
+#main .filter-chips { gap:8px; margin-bottom:24px; }
+#main .filter-chips button, #main .portfolio-page nav a { min-height:44px; padding:10px 16px; font-size:13px; border-radius:999px; }
+#main .filter-chips button[aria-pressed=true], #main .portfolio-page nav a[aria-current=page] { background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb,var(--accent) 28%,transparent); }
+#main .practice-page, #main .portfolio-page { padding-block:24px 48px; }
+#main .practice-head { padding-block:32px; margin-bottom:32px; gap:var(--layout-gap); }
+#main .practice-head h1, #main .portfolio-page h1, #main .journal-detail h1, #main .post-head h1 { font:600 var(--page-title-size)/1.25 var(--font-display); letter-spacing:-.025em; }
+#main .practice-head p, #main .portfolio-page header p, #main .post-lead, #main .journal-detail header p { font-size:16px; line-height:1.8; color:var(--text-secondary); }
+#main .portfolio-page>header { padding-block:32px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+#main .portfolio-page>nav { flex-wrap:wrap; }
+#main .prose h2 { font-size:var(--section-title-size); border-top:1px dashed var(--border); background:none; font-weight:600; }
+#main .prose h3 { font-size:var(--fs-h3); line-height:1.4; }
+#main .prose hr { height:0; border-top:1px dashed var(--border); background:none; animation:none; }
+#main .prose pre { box-shadow:none; }
+#main .pc-compact { border-style:solid; padding:20px; box-shadow:none; }
+#main .pc-compact:hover { box-shadow:none; transform:none; }
+#main .changelog-section { padding-block:40px; }
+#main .changelog-row { padding-block:24px; }
+@media(max-width:620px){
+  #main .hero { gap:32px; padding-top:16px; padding-bottom:40px; }
+  #main .hero-lead { font-size:14px; }
+  #main .sec-head { margin-bottom:24px; }
+  #main .practice-head { padding-block:24px; }
+  #main .topic-title h3 { font-size:1.25rem; }
+}
+
+#panel-accounts {
+  --account-divider: 1px solid var(--border);
+  --account-highlight: var(--border-strong);
+  --account-motion: var(--dur-base);
+}
+
+#panel-accounts .account-panel-head { border-block-end: var(--account-divider); }
+
+#panel-accounts .account-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) transparent;
+}
+
+#panel-accounts .account-scroll:focus-visible { outline-offset: -3px; }
+
+#panel-accounts .cloud-item {
+  transition: border-color var(--account-motion) var(--ease-ui), background-color var(--account-motion) var(--ease-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #panel-accounts { --account-motion: 0ms; }
+}
+
+#main home-tabs :is(.topic-card,.account-panel) {
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  background:var(--card-glass);
+  box-shadow:none;
+}
+
+#main home-tabs .topic-card:is(:hover,:focus-visible) { border-color:var(--border-strong); background:var(--card-glass-hover); }
+#main home-tabs .topic-cover { margin:12px 12px 0; border:0; border-radius:var(--radius-md); background:var(--surface-raised); }
+#main home-tabs .topic-copy { padding:16px 12px 20px; }
+#main home-tabs .topic-index { border-block:0; padding-top:0; }
+#main home-tabs .topic-tags span { border:0; padding:2px 8px; border-radius:999px; background:var(--surface-raised); }
+#main home-tabs .catalog-grid { gap:var(--layout-gap); }
+#main home-tabs .topic-card:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #main .spot-bound:is(.card,.topic-card,.account-panel):hover,
+  #main home-tabs .spot-bound:is(.topic-card,.account-panel):hover {
+    background: radial-gradient(ellipse 165px 140px at var(--mx,50%) var(--my,50%),
+      color-mix(in srgb,var(--surface) 35%,transparent),var(--card-glass) 100%);
+  }
+}
+
+
+
+

@@ -46,16 +46,16 @@ const { placeholder = '搜索文章、标签、分类…', hotkey = 'K' } = Astr
   // Pagefind 站内搜索（自绘 UI，遵循设计系统 token；索引进 dist/pagefind 由 postbuild 生成）
   (() => {
     const w = window as unknown as {
-      __dshSearchBoundRoot?: Element | null;
-      __dshSearch?: { open: () => void };
+      __guguSearchBoundRoot?: Element | null;
+      __guguSearch?: { open: () => void };
     };
 
     function boot() {
       const root = document.getElementById('search-modal');
       if (!root) return;
       // ClientRouter 导航后 DOM 会换成新根节点：同一根只绑一次，新根重新绑定
-      if (w.__dshSearchBoundRoot === root) return;
-      w.__dshSearchBoundRoot = root;
+      if (w.__guguSearchBoundRoot === root) return;
+      w.__guguSearchBoundRoot = root;
       const input = document.getElementById('search-input') as HTMLInputElement | null;
       const list = root.querySelector('[data-search-results]') as HTMLElement | null;
       const hint = root.querySelector('[data-search-hint]') as HTMLElement | null;
@@ -156,7 +156,7 @@ const { placeholder = '搜索文章、标签、分类…', hotkey = 'K' } = Astr
       root!.hidden = true;
       document.documentElement.style.overflow = '';
     }
-    w.__dshSearch = { open };
+    w.__guguSearch = { open };
 
     document.addEventListener('click', (e) => {
       const t = e.target as HTMLElement | null;

@@ -6,7 +6,7 @@ interface Props {
   lines: TerminalLine[];
 }
 
-const { title = 'TERMINAL', lines } = Astro.props;
+const { title = 'SYSTEM STATUS', lines } = Astro.props;
 
 const toneClass: Record<string, string> = {
   cmd: 't-cmd',
@@ -23,7 +23,7 @@ const toneClass: Record<string, string> = {
       <span class="dot d-success"></span>
     </span>
     <span class="term-title mono">{title}</span>
-    <span class="term-live mono" aria-hidden="true">● LIVE</span>
+    <span class="term-live mono" aria-hidden="true">● LOCAL</span>
   </div>
   <div class="term-body mono">
     {lines.map((l) => (

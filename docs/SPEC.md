@@ -7,8 +7,8 @@
 | 建立日期 | 2026-09-10 |
 | 冻结日期 | 2026-09-10 |
 | 工程根目录 | `blog/`（本仓库） |
-| 关联输入 | `用dsh搭建个人博客 · 技术设计文档.html`（技术设计）<br>`个人博客技术栈选型调研报告（补充）.html`（选型数据）<br>`dsh建站可行性调研报告（补充）.html`（dsh 可行性/插件）<br>**`博客设计系统与配色主题参考.md（可直接喂给dsh）.md`（权威设计系统输入，§2/§3 依据）** |
-| 读者 | **执行者**：dsh Agent；**决策者/验收者**：人类 |
+| 关联输入 | 技术设计文档、技术栈选型调研报告，以及 **`docs/design-system-reference.md`（权威设计系统输入，§2/§3 依据）** |
+| 读者 | **执行者**：开发者；**决策者/验收者**：站点所有者 |
 | 协议 | MIT |
 
 ---
@@ -29,10 +29,10 @@
 
 | 术语 | 含义 |
 | --- | --- |
-| dsh | DeepSeek Harness，AI 开发 Agent，即「开发工具层」，**不在线上运行** |
+| 开发工具层 | 编辑器、自动化脚本与本地开发环境，**不在线上运行** |
 | 运行时层 | 构建产物（纯静态 HTML/CSS/JS）+ CDN + 第三方服务，面向读者 |
 | SDD | Specification-Driven Development，规范驱动开发：先规范 → 再切片 → 后验收 |
-| 切片 | 一次 dsh 会话可完成的独立实现单元（1–2 个组件或 1 个页面） |
+| 切片 | 一次开发迭代可完成的独立实现单元（1–2 个组件或 1 个页面） |
 | token | 设计变量（色值/字号/间距/圆角/动效），单一来源见 `docs/design-tokens.json` |
 | 岛屿 | Astro Islands，唯一允许引入客户端 JS 的位置 |
 | DoD | Definition of Done，阶段验收门（§11.2） |
@@ -67,13 +67,13 @@
 
 ### 1.1 一句话定义
 
-用 **dsh** 作为开发主力，从零构建一座以 **Astro 7.3.2** 静态站点为运行时的个人博客：视觉上达到「个人艺术家」级高级感，工程上保持零 JS 默认与可回滚的确定性产物。
+从零构建一座以 **Astro 7.3.2** 静态站点为运行时的个人博客：视觉上达到「个人艺术家」级高级感，工程上保持零 JS 默认与可回滚的确定性产物。
 
 ### 1.2 两层架构（不可混淆）
 
 ```
-┌─ Layer 0 · dsh 开发工具层（仅开发期存在，127.0.0.1:3080）────────┐
-│  Agent 运行时（DeepSeek 模型 + 工具循环）· 插件/技能 · SDD 工作流  │
+┌─ Layer 0 · 开发工具层（仅开发期存在）───────────────────────────┐
+│  编辑器 · 自动化脚本 · 本地预览 · SDD 工作流                    │
 └───────────────────────────┬──────────────────────────────────────┘
                             │ 产出源码：Astro 工程 + MDX 内容 + 设计 token
                             ▼  git commit / push
@@ -82,7 +82,7 @@
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**红线**：dsh 本体不可部署到 Serverless 平台（需常驻进程 + 读写文件）；只有 `dist/` 产物上线。运行时层对 dsh 零依赖。
+**红线**：开发工具不可部署到 Serverless 平台；只有 `dist/` 产物上线。运行时层对本地工具零依赖。
 
 ### 1.3 技术选型（已定，不再讨论）
 
@@ -338,15 +338,32 @@ export const collections = { posts, pages };
 | `lang` | enum | ✘ | `zh-CN` | 输出 `inLanguage` / `hreflang` |
 | `minutes` | number | ✘ | 自动 | 阅读时长；缺省按「中文字数 / 400」估算 |
 
+#### 实践日志 journal
+
+首页已取消精选文章模块，原文章归档继续保留。新增 `src/content/journal/**/*.md` 集合，用于实践子页和作品集；草稿不公开。
+
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| `title` | string，必填 | 1–100 字 |
+| `description` | string / 空字符串 | 列表摘要 |
+| `pubDate` | date，必填 | 日志时间 |
+| `topic` | enum，必填 | editing / ai / three-d / printing / photography / programming / reporting |
+| `subtopic` | string，可选 | 二级筛选标签 |
+| `images` | {src, alt}[] / [] | 照片路径及替代文本 |
+| `portfolio` | enum，可选 | three-d / editing / photography；选填后收录到作品集 |
+| `draft` | boolean / false | true 时不生成公开页面 |
+
+发布步骤见 `docs/JOURNAL.md`。首页栏目使用 `?section=accounts|skills|portfolio` 定位。
+
 ### 5.3 frontmatter 示例
 
 ```mdx
 ---
-title: 用 dsh 搭一座博客：从规范开始
-description: 记录以 DeepSeek Harness 为开发主力、Astro 为运行时的建站过程与取舍。
+title: 搭一座个人站：从规范开始
+description: 记录以 Astro 为运行时搭建个人站的过程与取舍。
 pubDate: 2026-09-10
 category: 工程
-tags: [Astro, dsh, SDD]
+tags: [Astro, 设计系统, 工程实践]
 featured: true
 lang: zh-CN
 ---
@@ -804,7 +821,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 ```
 
 - 里程碑 tag：`spec-v1`（规范冻结）→ `phase-2` … `phase-7` → `v1.0.0`（上线）。
-- **保底纪律**：每次切片前先 commit 当前可运行状态；出问题可回滚（必要时用 dsh 的 rewind 类插件）。
+- **保底纪律**：每次切片前先 commit 当前可运行状态；出问题可回滚。
 
 ### 10.4 CI/CD（Cloudflare Pages）
 
@@ -826,8 +843,8 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | Node | `v26.4.0` |
 | npm 版本 | 11.17.0（脚本 `npm.ps1` 被执行策略拦截） |
 | **调用方式** | 必须用 **`npm.cmd`**，不能直接写 `npm`（PowerShell `Set-ExecutionPolicy` 未放开） |
-| npm 缓存 | 会话早期沙箱限制下须重定向：`$env:npm_config_cache="D:\DSH\mission3web\.npm-cache"`；全权限模式下可省略，保留则更快 |
-| 工作区 | 工程根 `D:\DSH\mission3web\blog`；dsh 文件权限需 ≥ Workspace Write |
+| npm 缓存 | 默认使用本机 npm 缓存；受限环境可重定向到工作区临时目录 |
+| 工作区 | 工程根目录；开发工具文件权限需 ≥ Workspace Write |
 | 依赖版本 | astro 7.3.2 / @astrojs/mdx 8.0.1 / @astrojs/rss 4.0.19 / @astrojs/sitemap 3.7.4 / tailwindcss 4.3.3 / @tailwindcss/vite 4.3.3 / typescript 6.0.3 / gsap 3.15.0 / pagefind 1.5.2（TS 用 6.0.3 因 @astrojs/check peer 约束） |
 
 ### 10.6 性能预算（阶段 6 用 Lighthouse 断言）
@@ -858,7 +875,7 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 | 6 | 增强功能 | Giscus / Umami / RSS / sitemap / OG / JSON-LD / 字体子集化决策 | 1 人天 |
 | 7 | 部署验收 | Cloudflare Pages 上线 + Lighthouse + E2E 断言 + 回滚演练 | 0.5–1 人天 |
 
-总量 ≈ 6–9 人天（70–140 轮 dsh 对话）；视觉迭代占 50% 以上。
+总量 ≈ 6–9 人天；视觉迭代占 50% 以上。
 
 ### 11.2 各阶段 DoD
 
@@ -924,9 +941,9 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 | 风险 | 等级 | 本项目对策 |
 | --- | --- | --- |
-| dsh 预览版破坏性变更 | 高 | 锁定 dsh 与插件版本（不用 `@latest`）；每阶段 tag；升级前先分支验证；`~/.dsh` 备份 |
-| 第三方插件质量参差 | 中 | 一次只装一个，装完验证再启用；先审源码与 `dsh.bundle`；优先 star 高、近期有提交的 |
-| 纯文本模型视觉判断短板 | 中 | 截图闭环：`dsh-web-review` / `dsh-verify` 出截图证据；审美最终由人类裁决（§12 即该机制的第一次应用） |
+| 开发工具破坏性变更 | 高 | 锁定依赖版本（不用 `@latest`）；每阶段 tag；升级前先分支验证 |
+| 第三方插件质量参差 | 中 | 一次只装一个，装完验证再启用；先审源码；优先维护活跃的工具 |
+| 视觉判断偏差 | 中 | 建立多视口截图闭环；审美最终由站点所有者裁决 |
 | 长任务 token 成本 | 中 | 按 §11.3 切片（每轮 1–2 个组件）；规范驱动减少返工；长阶段分会话执行 |
 | 玻璃拟态性能 | 低 | 模糊 ≤ 2 层、面积受限、移动端降级为实色（§3.4） |
 | View Transitions 兼容 | 低 | 渐进增强，检测 API 后降级为普通导航（§8.2） |
@@ -937,10 +954,10 @@ scope: tokens | layout | home | post | list | motion | content | seo | deploy
 
 ## 14. 参考
 
-- 技术设计文档（架构、选型、七阶段路线图）：`用dsh搭建个人博客 · 技术设计文档.html`
+- 技术设计文档：架构、选型与七阶段路线图
 - 技术栈选型数据（框架/样式/动效/内容/部署/增强）：`个人博客技术栈选型调研报告（补充）.html`
-- dsh 可行性（插件清单、工作流、风险）：`dsh建站可行性调研报告（补充）.html`
-- **设计系统（权威输入，v2.0 依据）**：`博客设计系统与配色主题参考.md（可直接喂给dsh）.md`
+- 工具可行性：插件清单、工作流与风险
+- **设计系统（权威输入，v2.0 依据）**：`docs/design-system-reference.md`
 - 上游官方：Astro / Tailwind CSS / Pagefind / Giscus / Umami / Cloudflare Pages 官方文档（链接见上述 HTML §9 / §sources）
 
 ---

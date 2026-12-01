@@ -1,34 +1,17 @@
-/* ============================================================================
-   设计 Token · CSS 落地层
-   ────────────────────────────────────────────────────────────────────────────
-   依据：
-     · §三「结构 Token」四套主题共用
-     · §四 四套配色主题（v2.2 换色：低彩度中性底 + 单一高彩度焦点 + 相邻色相渐变）
-     · §五「大胆层」（v2.1 人类裁决）：解除克制铁律，装置清单见 SPEC §2.5
-   ============================================================================ */
-
-/* ===========================================================================
-   §三 结构 Token（四套主题共用）
-   =========================================================================== */
+/* Structural tokens and the default dark palette. */
 :root {
-  /* ---- 字体（v2.4.2 人类裁决：回到 v1 字体对 —— Fraunces 衬线标题 + Inter 正文 + JetBrains Mono 代码）
-     Latin 三款自托管（public/fonts/*.woff2，latin 子集）；中文沿用 v1 系统栈，禁 Google Fonts 外链 ---- */
-  --font-display: 'Fraunces', 'Noto Serif SC', 'Songti SC', serif;
+  --font-display: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
-
-  /* ---- 字号阶梯 ---- */
   --fs-display: clamp(2.75rem, 7vw, 5.5rem);
   --fs-h1: clamp(2rem, 4vw, 2.75rem);
   --fs-h2: 1.75rem;
   --fs-h3: 1.375rem;
   --fs-body: 1.0625rem;
   --fs-body-lg: 1.1875rem;
-  --fs-small: 0.875rem;
-  --fs-caption: 0.75rem;
-  --fs-code: 0.9rem;
-
-  /* ---- 间距 ---- */
+  --fs-small: .875rem;
+  --fs-caption: .75rem;
+  --fs-code: .9rem;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -38,206 +21,106 @@
   --space-7: 48px;
   --space-8: 64px;
   --space-9: 96px;
-
-  /* ---- 圆角（唯一三级） ---- */
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-sm: 8px;
-
-  /* ---- 动效基础 ---- */
+  --section-title-size: clamp(1.65rem, 3vw, 2.25rem);
+  --page-title-size: clamp(2rem, 4.5vw, 3rem);
+  --layout-gap: clamp(20px, 2.5vw, 32px);
+  --panel-pad: clamp(16px, 2vw, 24px);
   --dur-fast: 150ms;
   --dur-base: 300ms;
   --dur-slow: 600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  /* 交互专用缓动（调研结论：卡片/按钮 hover 用 .2,.8,.2,1，120–200ms，无 overshoot） */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* ---- 排版参数 ---- */
   --leading-body: 1.75;
   --leading-heading: 1.15;
-  --tracking-tight: -0.02em;
+  --tracking-tight: -.02em;
   --reading-width: 68ch;
-
-  /* ---- 质感 ---- */
-  --noise-opacity: 0.03;
-
-  /* ---- 大胆层 · 结构部分 ---- */
+  --noise-opacity: .015;
   --fs-mega: clamp(3.4rem, 11vw, 8.5rem);
   --fs-numeral: clamp(2.75rem, 7vw, 5.5rem);
-  --tracking-mega: -0.045em;
+  --tracking-mega: -.045em;
   --border-w: 1px;
   --border-w-strong: 2px;
-  --glass-blur-card: 22px;
-  --glass-saturate: 1.6;
-  --dur-reveal: 900ms;
+  --glass-blur-card: 14px;
+  --glass-saturate: 1;
+  --dur-reveal: 700ms;
   --dur-ambient: 30s;
   --dur-sweep: 9s;
   --dur-ticker: 36s;
-
-  /* ---- 布局 ---- */
-  --wrap-max: 1180px;
-  --wrap-pad-x: 24px;
-  --content-max: 1120px;
+  --wrap-max: 1440px;
+  --wrap-pad-x: clamp(20px, 5vw, 72px);
+  --content-max: 1280px;
   --nav-h: 62px;
   --hit-min: 44px;
   --scroll-pad-top: 80px;
+
+  --bg: #121212;
+  --bg-deep: #181818;
+  --card-glass: color-mix(in srgb, var(--surface) 87%, transparent);
+  --card-glass-hover: color-mix(in srgb, var(--surface-raised) 83%, transparent);
+  --surface: #202020;
+  --surface-raised: #262626;
+  --border: rgba(255,255,255,.10);
+  --border-strong: rgba(255,255,255,.30);
+  --text: #f2f2f2;
+  --text-secondary: #b5b5b5;
+  --text-muted: #a0a0a0;
+  --accent: #ec732f;
+  --accent-strong: #ff995e;
+  --on-accent: #161616;
+  --accent-soft: rgba(236,115,47,.12);
+  --accent-2: #aaa;
+  --accent-3: #777;
+  --success: #c8c8c8;
+  --warning: #aaa;
+  --danger: #888;
+  --glass-bg: rgba(18,18,18,.9);
+  --glass-border: rgba(255,255,255,.1);
+  --glass-blur: 16px;
+  --shadow-glass: 0 12px 40px rgba(0,0,0,.24);
+  --grad-accent: linear-gradient(100deg,#ec732f,#ff995e);
+  --grad-card: linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.08));
+  --glow-soft: 0 0 28px rgba(255,255,255,.04);
+  --glow-strong: 0 8px 36px rgba(0,0,0,.3);
+  --glow-cool: 0 0 30px rgba(255,255,255,.035);
+  --ambient-1: rgba(255,255,255,.025);
+  --ambient-2: rgba(255,255,255,.008);
+  --ambient-3: rgba(255,255,255,.012);
+  color-scheme: dark;
 }
 
-/* ===========================================================================
-   §四 四套配色主题（v2.2 换色）
-   设计原则：带温度的低彩度中性底 + 单一高彩度焦点 + 渐变只走相邻色相
-   =========================================================================== */
-
-/* 主题 1 · 墨金 Noir Brass（默认 · 暗 · 安静奢华编辑） */
-:root,
-:root[data-theme='noir-brass'] {
-  --bg: #0c0c0e;
-  --bg-deep: #070708;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-raised: rgba(255, 255, 255, 0.08);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(200, 164, 92, 0.4);
-  --text: #edeae4;
-  --text-secondary: #a39e94;
-  --text-muted: #858176;
-  --accent: #c8a45c;
-  --accent-strong: #d8bc85;
-  --accent-soft: rgba(200, 164, 92, 0.14);
-  --accent-2: #9a6b4f;
-  --accent-3: #8a4a3f;
-  --success: #7c9a72;
-  --warning: #c8913f;
-  --danger: #b4553f;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-blur: 18px;
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.35);
-  --grad-accent: linear-gradient(100deg, #c8a45c 0%, #9a6b4f 55%, #8a4a3f 100%);
-  --grad-card: linear-gradient(
-    145deg,
-    rgba(200, 164, 92, 0.45),
-    rgba(154, 107, 79, 0.32) 48%,
-    rgba(138, 74, 63, 0.4)
-  );
-  --glow-soft: 0 0 38px rgba(200, 164, 92, 0.16);
-  --glow-strong: 0 0 90px rgba(200, 164, 92, 0.32), 0 0 160px rgba(138, 74, 63, 0.16);
-  --glow-cool: 0 0 80px rgba(154, 107, 79, 0.26);
-  --ambient-1: rgba(200, 164, 92, 0.42);
-  --ambient-2: rgba(138, 74, 63, 0.34);
-  --ambient-3: rgba(154, 107, 79, 0.32);
-}
-
-/* 主题 2 · 蓝染 Indigo Sumi（暗 · 和风冷调） */
-:root[data-theme='indigo-sumi'] {
-  --bg: #0c1016;
-  --bg-deep: #070a0f;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-raised: rgba(255, 255, 255, 0.08);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(91, 127, 166, 0.42);
-  --text: #e6ebf2;
-  --text-secondary: #9aa6b5;
-  --text-muted: #788597;
-  --accent: #5b7fa6;
-  --accent-strong: #86a8cc;
-  --accent-soft: rgba(91, 127, 166, 0.16);
-  --accent-2: #5e8b7f;
-  --accent-3: #7e9487;
-  --success: #6e9e86;
-  --warning: #c0975a;
-  --danger: #b06a63;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-blur: 18px;
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.32);
-  --grad-accent: linear-gradient(100deg, #5b7fa6 0%, #5e8b7f 55%, #7e9487 100%);
-  --grad-card: linear-gradient(
-    145deg,
-    rgba(91, 127, 166, 0.45),
-    rgba(94, 139, 127, 0.32) 48%,
-    rgba(126, 148, 135, 0.4)
-  );
-  --glow-soft: 0 0 38px rgba(91, 127, 166, 0.16);
-  --glow-strong: 0 0 90px rgba(91, 127, 166, 0.32), 0 0 160px rgba(94, 139, 127, 0.16);
-  --glow-cool: 0 0 80px rgba(126, 148, 135, 0.26);
-  --ambient-1: rgba(91, 127, 166, 0.44);
-  --ambient-2: rgba(94, 139, 127, 0.32);
-  --ambient-3: rgba(126, 148, 135, 0.3);
-}
-
-/* 主题 3 · 纸与朱 Paper Vermilion（亮 · 暖纸感） */
-:root[data-theme='paper-vermilion'] {
-  --bg: #f6f1e8;
-  --bg-deep: #ede6d9;
-  --surface: rgba(255, 255, 255, 0.66);
-  --surface-raised: rgba(255, 255, 255, 0.92);
-  --border: rgba(30, 30, 28, 0.1);
-  --border-strong: rgba(150, 70, 50, 0.35);
-  --text: #221f1b;
-  --text-secondary: #5e584e;
-  --text-muted: #736c5f;
-  --accent: #a63a2b;
-  --accent-strong: #8c2e22;
-  --accent-soft: rgba(166, 58, 43, 0.08);
-  --accent-2: #b0713f;
-  --accent-3: #a9824e;
-  --success: #587d5e;
-  --warning: #b87a24;
-  --danger: #a63a2b;
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-blur: 14px;
-  --shadow-glass: 0 8px 24px rgba(60, 50, 40, 0.12);
-  --grad-accent: linear-gradient(100deg, #a63a2b 0%, #b0713f 55%, #a9824e 100%);
-  --grad-card: linear-gradient(
-    145deg,
-    rgba(166, 58, 43, 0.42),
-    rgba(176, 113, 63, 0.3) 48%,
-    rgba(169, 130, 78, 0.38)
-  );
-  --glow-soft: 0 0 32px rgba(166, 58, 43, 0.12);
-  --glow-strong: 0 0 70px rgba(166, 58, 43, 0.24), 0 0 130px rgba(176, 113, 63, 0.12);
-  --glow-cool: 0 0 64px rgba(169, 130, 78, 0.2);
-  --ambient-1: rgba(166, 58, 43, 0.28);
-  --ambient-2: rgba(176, 113, 63, 0.24);
-  --ambient-3: rgba(169, 130, 78, 0.22);
-}
-
-/* 主题 4 · 酸柠电紫 Violet Acid（暗 · 激进 · 单一高彩度焦点） */
-:root[data-theme='violet-acid'] {
-  --bg: #0a0812;
-  --bg-deep: #060510;
-  --surface: rgba(255, 255, 255, 0.045);
-  --surface-raised: rgba(255, 255, 255, 0.085);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(122, 92, 255, 0.45);
-  --text: #eeeaf7;
-  --text-secondary: #a79fc4;
-  --text-muted: #827ba0;
-  --accent: #7a5cff;
-  --accent-strong: #9b82ff;
-  --accent-soft: rgba(122, 92, 255, 0.18);
-  --accent-2: #4d7cff;
-  --accent-3: #c9f04d;
-  --success: #4de0a0;
-  --warning: #e0c24d;
-  --danger: #ff5d7a;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-blur: 18px;
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --grad-accent: linear-gradient(100deg, #7a5cff 0%, #9b82ff 45%, #4d7cff 100%);
-  --grad-card: linear-gradient(
-    145deg,
-    rgba(122, 92, 255, 0.55),
-    rgba(155, 130, 255, 0.45) 46%,
-    rgba(77, 124, 255, 0.4)
-  );
-  --glow-soft: 0 0 38px rgba(122, 92, 255, 0.2);
-  --glow-strong: 0 0 90px rgba(122, 92, 255, 0.42), 0 0 170px rgba(201, 240, 77, 0.16);
-  --glow-cool: 0 0 80px rgba(77, 124, 255, 0.34);
-  --ambient-1: rgba(122, 92, 255, 0.5);
-  --ambient-2: rgba(77, 124, 255, 0.4);
-  --ambient-3: rgba(201, 240, 77, 0.2);
+:root[data-theme-mode='light'] {
+  --bg: #efefef;
+  --bg-deep: #e7e7e7;
+  --surface: #f7f7f7;
+  --surface-raised: #e9e9e9;
+  --border: rgba(0,0,0,.10);
+  --border-strong: rgba(0,0,0,.32);
+  --text: #0d0d0d;
+  --text-secondary: #4a4a4a;
+  --text-muted: #616161;
+  --accent: #a74312;
+  --accent-strong: #893308;
+  --on-accent: #fff;
+  --accent-soft: rgba(167,67,18,.10);
+  --accent-2: #555;
+  --accent-3: #666;
+  --success: #373737;
+  --warning: #555;
+  --danger: #666;
+  --glass-bg: rgba(243,243,243,.86);
+  --glass-border: rgba(0,0,0,.10);
+  --shadow-glass: 0 12px 40px rgba(0,0,0,.12);
+  --grad-accent: linear-gradient(100deg,#893308,#a74312);
+  --grad-card: linear-gradient(145deg,rgba(0,0,0,.32),rgba(0,0,0,.08));
+  --glow-soft: 0 0 28px rgba(0,0,0,.04);
+  --glow-strong: 0 8px 36px rgba(0,0,0,.12);
+  --glow-cool: 0 0 30px rgba(0,0,0,.035);
+  --ambient-1: rgba(0,0,0,.025);
+  --ambient-2: rgba(0,0,0,.008);
+  --ambient-3: rgba(0,0,0,.012);
+  color-scheme: light;
 }

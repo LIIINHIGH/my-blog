@@ -88,7 +88,17 @@ const MEASURE = `(() => {
     avatars: document.querySelectorAll('.acc-avatar-img').length,
     gradientUnderThumb: document.querySelectorAll('.slot-cover.cv-0, .slot-cover.cv-1, .slot-cover.cv-2, .slot-cover.cv-3').length,
     sectionCols: accList ? cs(accList).gridTemplateColumns : null,
+    portraitRatio: (() => { const el = document.querySelector('.acc-portrait .slot-cover'); return el ? (el.getBoundingClientRect().width / el.getBoundingClientRect().height).toFixed(2) : null; })(),
+    landscapeRatio: (() => { const el = document.querySelector('.acc:not(.acc-portrait) .slot-cover'); return el ? (el.getBoundingClientRect().width / el.getBoundingClientRect().height).toFixed(2) : null; })(),
+    titlePosition: cs(document.querySelector('.slot-title'))?.position ?? null,
+    nameOverflows: [...document.querySelectorAll('.acc-name')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent),
+    nameWraps: [...document.querySelectorAll('.acc-name')].filter(el => el.getBoundingClientRect().height > parseFloat(cs(el).lineHeight || '0') + 2).map(el => el.textContent),
+    statOverflows: [...document.querySelectorAll('.acc-stats')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent),
   };
+  const left = document.querySelector('.hero-left')?.getBoundingClientRect();
+  const side = document.querySelector('.hero-side')?.getBoundingClientRect();
+  const trace = document.querySelector('.trace-panel')?.getBoundingClientRect();
+  out.heroAlignment = { leftBottom: left?.bottom, sideBottom: side?.bottom, traceBottom: trace?.bottom, traceDisplay: cs(document.querySelector('.trace-panel'))?.display };
   const imgs = [...document.querySelectorAll('img[data-fade]')];
   out.images = {
     total: imgs.length,
@@ -190,6 +200,8 @@ try {
   const cdp = await connect(t.webSocketDebuggerUrl);
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
 
   for (const c of CASES) {
     try {
@@ -200,12 +212,12 @@ try {
         mobile: c.w < 700,
       });
       // 先落到同源首页写入主题，再导航到目标路径
-      await cdp.send('Page.navigate', { url: `${BASE}/` });
+      await cdp.send('Page.navigate', { url: `${BASE}/?audit=${Date.now()}` });
       await cdp.waitForLoad();
       await cdp.send('Runtime.evaluate', {
         expression: `localStorage.setItem('theme', ${JSON.stringify(c.theme)})`,
       });
-      await cdp.send('Page.navigate', { url: `${BASE}${c.to}` });
+      await cdp.send('Page.navigate', { url: `${BASE}${c.to}?audit=${Date.now()}` });
       await cdp.waitForLoad();
       await sleep(1400); // 等 ClientRouter/IO/字体稳定
       // 关掉动画让测量确定化（同时不影响布局事实）
@@ -233,6 +245,10 @@ try {
         console.log(
           `  社媒流: 账号行=${res.accounts.rows} · 每行=${res.accounts.perRow} 条（列=${res.accounts.rowColumns}） · 缩略图=${res.accounts.thumbs} · 待填=${res.accounts.todos} · 头像=${res.accounts.avatars}`,
         );
+        console.log(`  封面宽高比: 抖音=${res.accounts.portraitRatio} · B站=${res.accounts.landscapeRatio} · 标题定位=${res.accounts.titlePosition}`);
+        console.log(`  名称换行/溢出: ${res.accounts.nameWraps.length}/${res.accounts.nameOverflows.length}${res.accounts.nameOverflows.length ? ' · ' + res.accounts.nameOverflows.join('、') : ''}`);
+        console.log(`  账号数据溢出: ${res.accounts.statOverflows.length}`);
+        console.log(`  双栏底线: 左=${res.heroAlignment.leftBottom?.toFixed(1)} · 右=${res.heroAlignment.sideBottom?.toFixed(1)} · 轨迹=${res.heroAlignment.traceBottom?.toFixed(1)} (${res.heroAlignment.traceDisplay})`);
       }
       console.log(`  图片: ${res.images.loaded}/${res.images.total} 加载 · 裂图 ${res.images.broken}`);
       const noise = (res.wideElements || []).filter((s) => !s.startsWith('div.ticker') && !s.startsWith('span.ticker'));
