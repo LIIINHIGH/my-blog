@@ -20,13 +20,13 @@ const groups = groupByYearMonth(all);
       index="04"
       title="归档"
       en="Archive"
-      lead="按年 → 月的时间线归档，年份为锚点。"
+      lead="想翻以前写的，可以按年份找。"
     />
     {
       groups.length > 0 ? (
         <Timeline groups={groups} />
       ) : (
-        <EmptyState title="归档还是空的" body="文章写起来，时间线会自己长出来。" />
+        <EmptyState title="归档还是空的" />
       )
     }
   </div>

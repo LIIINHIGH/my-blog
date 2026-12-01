@@ -28,7 +28,7 @@ const { placeholder = '搜索文章、标签、分类…', hotkey = 'K' } = Astr
 
     <div class="sm-body">
       <p class="sm-hint mono" data-search-hint>
-        输入关键词开始搜索 · 索引由 Pagefind 构建期生成
+        输入关键词，找站内内容。
       </p>
       <ul class="sm-list" id="search-results" role="listbox" aria-label="搜索结果" data-search-results></ul>
     </div>
@@ -126,7 +126,7 @@ const { placeholder = '搜索文章、标签、分类…', hotkey = 'K' } = Astr
         hits = [];
         active = -1;
         render();
-        setHint('输入关键词开始搜索 · 索引由 Pagefind 构建期生成');
+        setHint('输入关键词，找站内内容。');
         return;
       }
       if (!(await ensureIndex()) || !pf) return;
@@ -150,7 +150,7 @@ const { placeholder = '搜索文章、标签、分类…', hotkey = 'K' } = Astr
       root!.hidden = false;
       document.documentElement.style.overflow = 'hidden';
       window.setTimeout(() => input?.focus(), 20);
-      if (!input?.value) setHint('输入关键词开始搜索 · 索引由 Pagefind 构建期生成');
+      if (!input?.value) setHint('输入关键词，找站内内容。');
     }
     function close() {
       root!.hidden = true;

@@ -7,7 +7,6 @@ import { getTagWeights } from '../../lib/posts';
 import { SITE } from '../../config/site';
 
 const tags = await getTagWeights();
-const total = tags.reduce((s, t) => s + t.count, 0);
 ---
 
 <BaseLayout
@@ -20,13 +19,13 @@ const total = tags.reduce((s, t) => s + t.count, 0);
       index="03"
       title="标签"
       en="Tags"
-      lead={`共 ${tags.length} 个标签 · 累计 ${total} 次标注。字号随文章数加权（1–5 级）。`}
+      lead={`一共 ${tags.length} 个标签。字越大，我写得越多。`}
     />
     {
       tags.length > 0 ? (
         <TagCloud tags={tags} />
       ) : (
-        <EmptyState title="还没有标签" body="给文章打上标签后，这里会长出云朵。" />
+        <EmptyState title="还没有标签" />
       )
     }
   </div>

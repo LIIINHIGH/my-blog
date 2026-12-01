@@ -23,7 +23,7 @@ export const SITE: SiteConfig = {
   brand: 'GuGuの个人站',
   title: 'GuGuの个人站',
   author: '谷天骁',
-  description: '「GuGuの个人站」——谷天骁的个人博客：工程、设计、随笔与读书笔记。',
+  description: '我是谷天骁。这里放我做的视频、三维作品，还有写代码和读书时记下来的东西。',
   url: 'https://my-blog-8j6.pages.dev', // Q9：真实部署域名（Cloudflare Pages 免费子域名，已替换占位）
   lang: 'zh-CN',
   since: 2026,
@@ -45,9 +45,9 @@ export const ABOUT = {
   /** 显示名（头像首字） */
   name: '谷天骁',
   /** 一句话身份 */
-  role: '写代码 · 做视觉 · 记生活',
+  role: '平时剪视频、做三维，也写代码。',
   /** 简介正文（支持 \n 换行） */
-  bio: '你好，我是谷天骁。「GuGuの个人站」是我的个人博客：记录工程实践、设计思考、视觉实验、随笔与读书笔记。\n站点使用 Astro 7 + Tailwind v4 构建，以黑白灰、网格与克制的动效呈现内容。',
+  bio: '我把作品和账号放在一起了，找起来方便。做东西的过程、平时的随笔和读书笔记，都放在文章里。\n这个站用 Astro 7 和 Tailwind v4 搭的。',
   /** 技术栈签名 */
   stack: [
     'Astro 7',

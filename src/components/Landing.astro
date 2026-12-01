@@ -30,7 +30,7 @@ const words = [
     </div>
     <div class="cinema-paper" aria-hidden="true"></div>
     <div class="welcome"><p class="welcome-eyebrow">GuGu / PERSONAL SPACE</p><h1 id="welcome-title">{media.title}</h1></div>
-    <div class="cinema-bottom"><a href="#render-gallery">向下探索 <span aria-hidden="true" class="scroll-mark"></span></a><span class="media-caption">{media.video ? 'MOTION / 静音循环' : 'MOTION / 影像即将入场'}</span>{media.video && <button type="button" class="video-toggle" aria-label="播放背景视频">播放背景</button>}</div>
+    <div class="cinema-bottom"><a href="#render-gallery">往下看图 <span aria-hidden="true" class="scroll-mark"></span></a><span class="media-caption">{media.video ? 'MOTION / 静音循环' : '还没放视频'}</span>{media.video && <button type="button" class="video-toggle" aria-label="播放背景视频">播放背景</button>}</div>
   </section>
   <section class="render-gallery" id="render-gallery" aria-label="建模与渲染作品缩略图">
     {thumbnails.map((src, index) => (
@@ -40,9 +40,9 @@ const words = [
     ))}
   </section>
   <section class="interest-section" id="interest-cloud" aria-labelledby="interest-title">
-    <header><span class="mono">A FEW THINGS I LOVE</span><h2 id="interest-title">好奇心，不止一个方向。</h2><p>一些正在探索的事。点击词语，看看过程与记录。</p></header>
+    <header><h2 id="interest-title">我平时都在做什么</h2><p>剪视频、做模型，有时候也写点代码。想看哪一块，直接点。</p></header>
     <div class="interest-cloud" aria-label="技能与兴趣导航">{words.map(word=><a class={`word word-${word.size}`} href={`/practice/${word.to}/`}>{word.name}</a>)}</div>
-    <div class="cloud-foot"><span>创作 · 计算机 · 日常探索</span><a href="/?section=skills">进入技能＆爱好</a></div>
+    <div class="cloud-foot"><a href="/?section=skills">看全部技能和爱好</a></div>
   </section>
 </landing-scene>
 <style>

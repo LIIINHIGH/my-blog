@@ -13,7 +13,7 @@ const bioLines = ABOUT.bio.split('\n');
   navKey="about"
 >
   <div class="wrap">
-    <SectionHeading index="05" title="关于" en="About" lead="一个 OS 隐喻窗口，装下这个站点的全部说明。" />
+    <SectionHeading index="05" title="关于" en="About" />
 
     <div class="about card card-lg" data-reveal>
       <div class="win-bar">
@@ -45,7 +45,7 @@ const bioLines = ABOUT.bio.split('\n');
       </div>
 
       <div class="about-sec">
-        <h3 class="about-h">技术栈签名</h3>
+        <h3 class="about-h">我用的工具</h3>
         <div class="about-stack">
           {ABOUT.stack.map((s) => <span class="pill">{s}</span>)}
         </div>
